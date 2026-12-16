@@ -1,0 +1,25 @@
+<a class="tb-skip-link" href="#auth-form">Vai al modulo di accesso</a>
+<main class="tb-auth-layout">
+  <section class="tb-auth-card" aria-labelledby="auth-title">
+    <div class="tb-auth-brand"><img src="assets/brand/loghi/png/logo_scudetto_compatto.png" alt="Scudetto del Torneo Baone"></div>
+    <h1 id="auth-title" class="tb-auth-title">Area capitano</h1>
+    <p class="tb-auth-subtitle">Accedi per gestire la squadra e gli inviti.</p>
+    <form id="auth-form" class="tb-auth-form" method="post" action="/capitano/login.php">
+      <div class="tb-field">
+        <label class="tb-label" for="email">Email <span aria-hidden="true">*</span></label>
+        <div class="tb-auth-input-wrap"><input class="tb-input" type="email" id="email" name="email" required autofocus autocomplete="username"></div>
+      </div>
+      <div class="tb-field">
+        <label class="tb-label" for="password">Password <span aria-hidden="true">*</span></label>
+        <div class="tb-auth-input-wrap"><input class="tb-input" type="password" id="password" name="password" required autocomplete="current-password"></div>
+      </div>
+      <button class="tb-button tb-button--full tb-button--large" type="submit">Accedi</button>
+    </form>
+    <nav class="tb-auth-links" aria-label="Link utili">
+      <a href="/capitano/password-dimenticata.php">Password dimenticata</a>
+      <a href="/capitano/richiedi-verifica.php">Verifica account</a>
+      <a href="/capitano/registrati.php">Registrati</a>
+      <a routerLink="/">Torna al sito</a>
+    </nav>
+  </section>
+</main>

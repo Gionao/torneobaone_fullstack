@@ -1,0 +1,34 @@
+
+<main class="team-directory-page">
+  <div class="container">
+    <header class="team-directory-heading">
+      <p class="team-profile-kicker">Torneo Baone</p>
+      <h1 class="section-title">Le squadre</h1>
+      <p class="empty-msg">Apri una scheda per scoprire rosa, classifica e partite.</p>
+    </header>
+
+    <ng-container *ngIf="squadre.length === 0">
+      <p class="empty-msg centered">Le squadre non sono ancora state pubblicate.</p>
+    </ng-container><ng-container *ngIf="!(squadre.length === 0)">
+      <div class="team-directory-grid">
+        <ng-container *ngFor="let squadra of squadre">
+          <a class="team-directory-card" href="/squadra/{{squadra.id}}" style="--team-color: {{squadra.colore}}">
+            <div class="team-directory-mark">
+              <ng-container *ngIf="!!(squadra.logo_url)">
+                <img src="{{squadra.logo_url}}" alt="">
+              </ng-container><ng-container *ngIf="!(!!(squadra.logo_url))">
+                
+                <span aria-hidden="true">{{squadra.nome.charAt(0) ?? '?'}}</span>
+              </ng-container>
+            </div>
+            <div class="team-directory-info">
+              <h2>{{squadra.nome}}</h2>
+              <p>{{squadra.numero_giocatori}} giocatori{{squadra.posizione !== null ? ' · posizione #' + squadra.posizione + ' · ' + squadra.punti + ' punti' : ' · classifica in aggiornamento'}}</p>
+            </div>
+            <span class="team-directory-arrow" aria-hidden="true">→</span>
+          </a>
+        </ng-container>
+      </div>
+    </ng-container>
+  </div>
+</main>

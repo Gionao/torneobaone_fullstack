@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "torneo-baone-frontend": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": "dist/torneo-baone-frontend",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "polyfills": ["zone.js"],
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "**/*", "input": "src/assets", "output": "assets" }, "src/favicon.ico"],
+            "styles": ["src/styles/styles.scss"]
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json", "host": "localhost", "port": 4200 },
+          "configurations": { "development": { "buildTarget": "torneo-baone-frontend:build" } },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

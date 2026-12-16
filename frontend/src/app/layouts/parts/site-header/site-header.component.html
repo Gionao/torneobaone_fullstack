@@ -1,0 +1,41 @@
+<header class="site-header" data-site-nav data-nav-breakpoint="820">
+  <div class="nav-shell">
+    <a class="brand" routerLink="/" aria-label="Torneo Baone 2026 — Home">
+      <img class="brand-logo" src="assets/brand/loghi/png/logo_principale.png" alt="" width="48" height="48">
+      <span class="brand-copy">
+        <span class="brand-name">Torneo Baone</span>
+        <span class="brand-year">2026</span>
+      </span>
+    </a>
+    <div class="nav-area">
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-links">
+          <li><a class="nav-link" routerLink="/" routerLinkActive="is-current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact:true}">Home</a></li>
+          <li><a class="nav-link" routerLink="/calendario" routerLinkActive="is-current" ariaCurrentWhenActive="page">Calendario</a></li>
+          <li><a class="nav-link" routerLink="/classifica" routerLinkActive="is-current" ariaCurrentWhenActive="page">Classifica</a></li>
+          <li><a class="nav-link" routerLink="/squadre" routerLinkActive="is-current" ariaCurrentWhenActive="page">Squadre</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+      <a class="nav-action nav-action--primary" routerLink="/iscrizione" ariaCurrentWhenActive="page">Iscrizione<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav-action" routerLink="/auth/login">Login</a>
+      </div>
+    </div>
+    <button class="menu-toggle" type="button" [attr.aria-label]="menuOpen ? 'Chiudi il menu' : 'Apri il menu'" [attr.aria-expanded]="menuOpen" aria-controls="public-navigation-mobile" (click)="toggleMenu()">
+      <svg class="menu-icon menu-icon--open" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="menu-icon menu-icon--close" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-panel" id="public-navigation-mobile" aria-label="Navigazione mobile" [attr.data-open]="menuOpen ? 'true' : 'false'" [attr.aria-hidden]="!menuOpen" [attr.inert]="!menuOpen ? '' : null">
+    <ul class="mobile-links">
+      <li><a class="nav-link" routerLink="/" routerLinkActive="is-current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact:true}">Home</a></li>
+      <li><a class="nav-link" routerLink="/calendario" routerLinkActive="is-current" ariaCurrentWhenActive="page">Calendario</a></li>
+      <li><a class="nav-link" routerLink="/classifica" routerLinkActive="is-current" ariaCurrentWhenActive="page">Classifica</a></li>
+      <li><a class="nav-link" routerLink="/squadre" routerLinkActive="is-current" ariaCurrentWhenActive="page">Squadre</a></li>
+    </ul>
+    <div class="mobile-actions">
+      <a class="nav-action nav-action--primary" routerLink="/iscrizione">Iscrizione<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="nav-action" routerLink="/auth/login">Login</a>
+    </div>
+  </nav>
+</header>

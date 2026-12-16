@@ -1,0 +1,12 @@
+<main class="page-content player-dashboard">
+  <header class="page-header">
+    <div>
+      <h1>Area giocatore</h1>
+      <p>Benvenuto, {{ session.principal()?.displayName }}.</p>
+    </div>
+  </header>
+  <section class="content-card">
+    <h2>La tua squadra</h2>
+    <p>{{ playerTeamName() }}</p>
+  </section>
+</main>

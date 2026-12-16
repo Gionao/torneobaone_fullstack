@@ -1,0 +1,15 @@
+import { Routes } from '@angular/router';
+import { AuthLayoutComponent } from '@layouts/auth-layout/auth-layout.component';
+
+/** Rotte per utenti autenticati, comuni a tutte le aree. */
+export const ACCOUNT_ROUTES: Routes = [
+  {
+    path: '',
+    component: AuthLayoutComponent,
+    children: [
+      { path: 'aree', loadComponent: () => import('./account/selettore-area/selettore-area.component').then(m => m.SelettoreAreaComponent) },
+      { path: 'profilo', loadComponent: () => import('./account/profilo/profilo.component').then(m => m.ProfiloComponent) },
+      { path: 'cambia-password', loadComponent: () => import('./account/cambia-password/cambia-password.component').then(m => m.CambiaPasswordComponent) },
+    ],
+  },
+];

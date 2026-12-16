@@ -1,0 +1,104 @@
+
+
+<ng-container *ngIf="!squadra">
+<main class="section">
+  <div class="container centered">
+    <h1 class="section-title">Squadra non trovata</h1>
+    <p class="empty-msg">La squadra richiesta non è disponibile.</p>
+    <a class="btn btn-gold" href="/squadre">Tutte le squadre</a>
+  </div>
+</main>
+</ng-container><ng-container *ngIf="!(!squadra)">
+<main class="team-page" style="--team-color: {{coloreSquadra}}">
+  <div class="container team-page-container">
+    <nav class="breadcrumb" aria-label="Percorso pagina">
+      <a href="/squadre">Squadre</a><span>/ {{squadra.nome}}</span>
+    </nav>
+
+    <header class="team-profile-hero">
+      <div class="team-profile-mark">
+        <ng-container *ngIf="logoSquadra !== ''">
+          <img src="{{logoSquadra}}" alt="Stemma {{squadra.nome}}">
+        </ng-container><ng-container *ngIf="!(logoSquadra !== '')">
+          <span aria-hidden="true">{{inizialeSquadra}}</span>
+        </ng-container>
+      </div>
+      <div class="team-profile-copy">
+        <p class="team-profile-kicker">Scheda squadra</p>
+        <h1>{{squadra.nome}}</h1>
+        <p>Rosa, classifica e percorso nel torneo</p>
+      </div>
+      <div class="team-rank-badge">
+        <span>{{posizione !== null ? '#' + posizione : '—'}}</span>
+        <small>{{posizione !== null ? 'in classifica' : 'classifica in aggiornamento'}}</small>
+      </div>
+    </header>
+
+    <section class="team-stat-grid" aria-label="Statistiche squadra">
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.punti ?? 0)}}</span><span>Punti</span></div>
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.giocate ?? 0)}}</span><span>Giocate</span></div>
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.vinte ?? 0)}}</span><span>Vinte</span></div>
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.pareggiate ?? 0)}}</span><span>Pareggiate</span></div>
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.perse ?? 0)}}</span><span>Perse</span></div>
+      <div class="team-stat"><span class="team-stat-value">{{(statistiche.diff_reti ?? 0) > 0 ? '+' : ''}}{{(statistiche.diff_reti ?? 0)}}</span><span>Differenza reti</span></div>
+    </section>
+
+    <div class="team-content-grid">
+      <section class="team-panel" aria-labelledby="team-roster-title">
+        <div class="team-panel-heading">
+          <div><p class="team-panel-kicker">La squadra</p><h2 id="team-roster-title">Rosa <span>{{giocatori.length}}</span></h2></div>
+        </div>
+        <ng-container *ngIf="giocatori.length === 0">
+          <p class="empty-msg">La rosa non è ancora disponibile.</p>
+        </ng-container><ng-container *ngIf="!(giocatori.length === 0)">
+          <ul class="team-roster">
+            <ng-container *ngFor="let giocatore of giocatori">
+              <li class="team-player">
+                <span class="team-player-number">{{giocatore.numero_maglia !== null ? giocatore.numero_maglia : '—'}}</span>
+                <span class="team-player-name">{{giocatore.nome + ' ' + giocatore.cognome}}</span>
+                <span class="team-player-role">{{giocatore.ruolo}}</span>
+              </li>
+            </ng-container>
+          </ul>
+        </ng-container>
+      </section>
+
+      <section class="team-panel" aria-labelledby="team-scorers-title">
+        <div class="team-panel-heading"><div><p class="team-panel-kicker">Rendimento</p><h2 id="team-scorers-title">Marcatori</h2></div></div>
+        <ng-container *ngIf="marcatori.length === 0">
+          <p class="empty-msg">I marcatori compariranno dopo le prime partite.</p>
+        </ng-container><ng-container *ngIf="!(marcatori.length === 0)">
+          <ol class="team-scorers">
+            <ng-container *ngFor="let marcatore of marcatori; let i = index">
+              <li><span class="team-scorer-rank">{{i + 1}}</span><span>{{marcatore.giocatore || 'Giocatore'}}</span><strong>{{marcatore.gol}} gol</strong></li>
+            </ng-container>
+          </ol>
+        </ng-container>
+      </section>
+    </div>
+
+    <section class="team-panel team-fixtures-panel" aria-labelledby="team-fixtures-title">
+      <div class="team-panel-heading">
+        <div><p class="team-panel-kicker">Il percorso</p><h2 id="team-fixtures-title">Partite</h2></div>
+        <a href="/calendario">Calendario completo <span aria-hidden="true">→</span></a>
+      </div>
+      <ng-container *ngIf="partite.length === 0">
+        <p class="empty-msg">Non ci sono ancora partite associate a questa squadra.</p>
+      </ng-container><ng-container *ngIf="!(partite.length === 0)">
+        <div class="team-match-list">
+          <ng-container *ngFor="let partita of partite">
+            <article class="team-match-row">
+              <div class="team-match-meta"><span>{{partita.fase_nome}}</span><span>{{partita.data_ora ? formatDate(partita.data_ora, 'd/m/Y · H:i') : 'Data da definire'}}</span></div>
+              <div class="team-match-main">
+                <span class="team-match-opponent"><a href="/squadra/{{avversariaId}}">{{avversaria}}</a><small>{{squadraCasa ? 'In casa' : 'In trasferta'}}</small></span>
+                <strong class="team-match-score {{giocata ? 'is-played' : ''}}">{{giocata ? partita.gol_casa + ' – ' + partita.gol_osp : 'VS'}}</strong>
+                <a class="team-match-link" href="/partita/{{partita.id}}">{{giocata ? 'Tabellino' : 'Dettagli'}} <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </ng-container>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+</main>
+</ng-container>

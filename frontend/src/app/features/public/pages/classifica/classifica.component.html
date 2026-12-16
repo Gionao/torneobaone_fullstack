@@ -1,0 +1,102 @@
+
+
+<!-- CLASSIFICA HERO -->
+<section class="section" style="padding-top:3rem;padding-bottom:1.5rem;">
+  <div class="container">
+    <h1 class="section-title centered">Classifica Girone</h1>
+    <p class="centered empty-msg" style="margin-bottom:2.5rem;">
+      Aggiornata in tempo reale dopo ogni partita
+    </p>
+
+    <ng-container *ngIf="rows.length === 0">
+      <p class="empty-msg centered">{{msgClassificaVuota}}</p>
+    </ng-container><ng-container *ngIf="!(rows.length === 0)">
+
+    <div class="standings-wrap">
+      <div class="standings-table-outer" role="region" aria-label="Classifica, tabella scorrevole" tabindex="0">
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th style="text-align:left;">Squadra</th>
+              <th title="Partite Giocate">PG</th>
+              <th title="Vinte">V</th>
+              <th title="Pareggiate">P</th>
+              <th title="Perse">S</th>
+              <th title="Gol Fatti">GF</th>
+              <th title="Gol Subiti">GS</th>
+              <th title="Differenza Reti">DR</th>
+              <th title="Punti" class="pts-col">PTS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let r of rows; let i = index">
+            <tr class="{{i < 2 ? 'standing-direct' : i < 4 ? 'standing-playoff' : 'standing-out'}}">
+              <td class="pos-num">{{i + 1}}</td>
+              <td>
+                <div class="team-name-cell">
+                  <ng-container *ngIf="!!(r.logo_url)">
+                    <img src="{{r.logo_url}}" alt="" class="team-mini-logo">
+                  </ng-container><ng-container *ngIf="!(!!(r.logo_url))">
+                    <span class="team-color-dot" style="background:{{r.colore_squadra}};"></span>
+                  </ng-container>
+                  <strong><a class="standing-team-link" href="/squadra/{{r.id_squadra}}">{{r.nome_squadra}}</a></strong>
+                </div>
+              </td>
+              <td>{{r.giocate}}</td>
+              <td>{{r.vinte}}</td>
+              <td>{{r.pareggiate}}</td>
+              <td>{{r.perse}}</td>
+              <td>{{r.gol_fatti}}</td>
+              <td>{{r.gol_subiti}}</td>
+              <td>{{r.diff_reti > 0 ? '+' : ''}}{{r.diff_reti}}</td>
+              <td class="pts">{{r.punti}}</td>
+            </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-legend">
+        <span class="legend-item"><span class="legend-dot gold"></span> Passano direttamente</span>
+        <span class="legend-item"><span class="legend-dot blue"></span> Playoff</span>
+      </div>
+    </div>
+
+    </ng-container>
+  </div>
+</section>
+
+<!-- CAPOCANNONIERI -->
+<ng-container *ngIf="cannonieri.length > 0">
+<section class="section partite-strip" style="padding-top:2.5rem;">
+  <div class="container">
+    <h2 class="section-title">Capocannonieri</h2>
+    <div class="standings-table-outer" role="region" aria-label="Capocannonieri, tabella scorrevole" tabindex="0">
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="text-align:left;">Giocatore</th>
+            <th style="text-align:left;">Squadra</th>
+            <th title="Gol">GOL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let c of cannonieri; let i = index">
+          <tr>
+            <td class="pos-num">{{i + 1}}</td>
+            <td><strong>{{c.giocatore}}</strong></td>
+            <td>
+              <span class="team-color-dot" style="background:{{c.colore_squadra}};"></span>
+              {{c.squadra}}
+            </td>
+            <td class="pts">{{c.gol}}</td>
+          </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</ng-container>
