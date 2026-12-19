@@ -1,0 +1,15 @@
+<div class="tb-field">
+  <label class="tb-label" [attr.for]="forId()">
+    {{ label() }}
+    @if (required()) {
+      <span aria-hidden="true">*</span>
+    }
+  </label>
+  <ng-content />
+  @if (hint() && !error()) {
+    <p class="tb-field__hint" [id]="forId() + '-hint'">{{ hint() }}</p>
+  }
+  @if (error()) {
+    <p class="tb-field__error" [id]="forId() + '-error'" role="alert">{{ error() }}</p>
+  }
+</div>

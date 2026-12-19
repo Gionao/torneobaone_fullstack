@@ -1,0 +1,26 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Partite</h1><p>Calendario e gestione risultati/eventi.</p></div>
+    <div class="header-actions"><a routerLink="/admin/partite/nuova" class="btn-gold">Nuova partita</a></div>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessuna partita</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Data</th><th>Fase</th><th>Partita</th><th>Risultato</th><th>Stato</th><th></th></tr></thead><tbody>
+      @for (r of rows(); track r.id) { <tr>
+        <td>{{ r.data_ora ? (r.data_ora | date:'dd/MM/yyyy HH:mm') : 'Da definire' }}@if (r.campo) { <small class="sub">{{ r.campo }}</small> }</td>
+        <td>{{ r.fase_nome }}</td>
+        <td><strong>{{ r.casa_nome }}</strong> <span class="vs">vs</span> <strong>{{ r.ospite_nome }}</strong></td>
+        <td>{{ r.giocata ? (r.gol_casa + ' - ' + r.gol_osp) : '—' }}</td>
+        <td><span class="status-pill" [class.complete]="r.giocata">{{ r.giocata ? 'Giocata' : 'Da giocare' }}</span></td>
+        <td class="actions">
+          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'modifica']">Modifica</a>
+          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'risultato']">Risultato</a>
+          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'eventi']">Eventi</a>
+          <button type="button" class="danger-link" (click)="remove(r)">Elimina</button>
+        </td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+  <p class="list-count">{{ rows().length }} partite</p>
+</main>

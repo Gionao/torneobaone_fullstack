@@ -1,0 +1,143 @@
+@if (loading()) {
+  <main class="section"><div class="container centered"><p class="empty-msg">Caricamento partita…</p></div></main>
+} @else if (error() || !data()) {
+  <main class="section">
+    <div class="container centered">
+      <h1 class="section-title">Partita non trovata</h1>
+      <p class="empty-msg">{{ error() || 'La partita richiesta non è disponibile.' }}</p>
+      <a class="btn btn-gold" routerLink="/calendario">Torna al calendario</a>
+    </div>
+  </main>
+} @else {
+  @let d = data()!;
+  @let p = d.partita;
+  <div class="container" style="padding-top:1.5rem;">
+    <nav class="breadcrumb" aria-label="Percorso pagina">
+      <a routerLink="/calendario">← Calendario</a>
+      <span>/ {{ p.fase_nome }}</span>
+    </nav>
+  </div>
+
+  <section class="match-hero">
+    <div class="container">
+      <div class="match-hero-badge">
+        <span class="fase-badge" [ngClass]="badgeClass(p.fase_nome)">{{ p.fase_nome }}</span>
+        <span class="match-hero-date">{{ formatDate(p.data_ora) }}</span>
+        @if (p.campo) { <span class="match-hero-campo">📍 {{ p.campo }}</span> }
+      </div>
+
+      <div class="match-scoreboard">
+        <div class="msb-team msb-team--home" [class.msb-team--winner]="winner() === 'casa'">
+          @if (p.logo_casa) {
+            <img [src]="p.logo_casa" alt="" class="msb-logo">
+          } @else {
+            <div class="msb-dot" [style.background]="p.colore_casa"></div>
+          }
+          <span class="msb-name">{{ p.nome_casa }}</span>
+          <a class="msb-team-details" [routerLink]="['/squadra', p.id_squadra_casa]">Dettagli squadra <span aria-hidden="true">→</span></a>
+          @if (winner() === 'casa') { <span class="msb-winner-badge">VINCITORE</span> }
+          <ul class="msb-scorers">
+            @for (g of d.gol_casa; track g.id) {
+              <li>
+                @if (g.tipo === 'gol_autorete') { <span class="own-goal">(Aut)</span> } @else { ⚽ }
+                {{ g.giocatore_display || '—' }}
+                @if (g.minuto != null) { <small class="min">{{ g.minuto }}'</small> }
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="msb-center">
+          @if (p.giocata && p.gol_casa != null && p.gol_osp != null) {
+            <div class="msb-score">
+              <span>{{ p.gol_casa }}</span>
+              <span class="msb-dash">:</span>
+              <span>{{ p.gol_osp }}</span>
+            </div>
+            @if (p.shootout_casa != null && p.shootout_osp != null) {
+              <div class="msb-shootout">Rigori: {{ p.shootout_casa }}&ndash;{{ p.shootout_osp }}</div>
+            }
+            <div class="msb-ft">Risultato Finale</div>
+          } @else {
+            <div class="msb-vs">VS</div>
+            <div class="msb-ft">{{ p.giocata ? 'N/D' : 'In programma' }}</div>
+          }
+        </div>
+
+        <div class="msb-team msb-team--away" [class.msb-team--winner]="winner() === 'osp'">
+          @if (p.logo_osp) {
+            <img [src]="p.logo_osp" alt="" class="msb-logo">
+          } @else {
+            <div class="msb-dot" [style.background]="p.colore_osp"></div>
+          }
+          <span class="msb-name">{{ p.nome_osp }}</span>
+          <a class="msb-team-details" [routerLink]="['/squadra', p.id_squadra_osp]">Dettagli squadra <span aria-hidden="true">→</span></a>
+          @if (winner() === 'osp') { <span class="msb-winner-badge">VINCITORE</span> }
+          <ul class="msb-scorers msb-scorers--away">
+            @for (g of d.gol_osp; track g.id) {
+              <li>
+                @if (g.tipo === 'gol_autorete') { <span class="own-goal">(Aut)</span> } @else { ⚽ }
+                {{ g.giocatore_display || '—' }}
+                @if (g.minuto != null) { <small class="min">{{ g.minuto }}'</small> }
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (d.eventi.length > 0) {
+    <section class="section" style="padding-top:2.5rem;">
+      <div class="container">
+        <div class="two-col" style="gap:1.5rem;">
+          @if (d.ammonizioni.length > 0 || d.espulsioni.length > 0) {
+            <div class="tab-block">
+              <h3 class="tab-block-title">🟨 Disciplinare</h3>
+              <ul class="event-list">
+                @for (e of d.eventi; track e.id) {
+                  @if (e.tipo === 'ammonizione' || e.tipo === 'espulsione' || e.tipo === 'doppia_ammonizione') {
+                    <li class="event-item">
+                      <span class="event-icon">{{ e.tipo === 'espulsione' ? '🟥' : '🟨' }}</span>
+                      <span class="event-body">
+                        <strong>{{ e.giocatore_display || '—' }}</strong>
+                        <small style="color:var(--muted)">{{ e.nome_squadra }}</small>
+                      </span>
+                      @if (e.minuto != null) { <span class="event-min">{{ e.minuto }}'</span> }
+                    </li>
+                  }
+                }
+              </ul>
+            </div>
+          }
+
+          @if (d.mvp.length > 0) {
+            <div class="tab-block">
+              <h3 class="tab-block-title">⭐ MVP della Partita</h3>
+              @for (m of d.mvp; track m.id) {
+                <div class="mvp-card">
+                  <div class="mvp-star">⭐</div>
+                  <div>
+                    <strong class="mvp-name">{{ m.giocatore_display || '—' }}</strong>
+                    <span class="mvp-team" [style.color]="m.colore_squadra">{{ m.nome_squadra }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (p.note) {
+          <div class="match-note"><strong>📝 Note:</strong> {{ p.note }}</div>
+        }
+      </div>
+    </section>
+  } @else if (!p.giocata) {
+    <section class="section" style="padding-top:1.5rem;">
+      <div class="container centered">
+        <p class="empty-msg">Questa partita non è ancora stata disputata.</p>
+        <a routerLink="/calendario" class="btn btn-outline btn-sm" style="margin-top:1rem;">← Torna al calendario</a>
+      </div>
+    </section>
+  }
+}

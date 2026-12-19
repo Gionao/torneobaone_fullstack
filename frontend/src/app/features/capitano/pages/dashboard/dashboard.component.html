@@ -1,0 +1,27 @@
+<main class="captain-dashboard">
+  <header class="dashboard-heading"><p class="eyebrow">Area capitano</p><h1>Iscrizione squadra</h1><p>Registra la tua squadra e segui i passaggi necessari per completare l’iscrizione al torneo.</p></header>
+  @if (error()) { <div class="notice error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="notice success" role="status">{{ success() }}</div> }
+  @if (loading()) {
+    <section class="team-card loading">Caricamento dei dati…</section>
+  } @else {
+    @if (team(); as currentTeam) {
+      <section class="team-card">
+        <div class="team-top"><div><p class="eyebrow">La tua squadra</p><h2>{{ currentTeam.nome }}</h2></div><span class="approval" [class.approved]="currentTeam.autorizzata">{{ approvalLabel(currentTeam.stato_approvazione) }}</span></div>
+        <div class="progress-steps"><div class="step done"><span>1</span><div><strong>Account capitano</strong><small>Email verificata</small></div></div><div class="step" [class.done]="currentTeam.stato_approvazione === 'approvata'"><span>2</span><div><strong>Verifica squadra</strong><small>{{ currentTeam.autorizzata ? 'Completata' : 'In revisione dello staff' }}</small></div></div><div class="step" [class.done]="currentTeam.stato_iscrizione === 'completa'"><span>3</span><div><strong>Iscrizione giocatori</strong><small>{{ currentTeam.autorizzata ? 'Invita i giocatori dalla sezione dedicata' : 'Disponibile dopo l’approvazione' }}</small></div></div></div>
+        @if (currentTeam.autorizzata) { <a class="dashboard-link" href="/capitano/giocatori">Gestisci i giocatori <span aria-hidden="true">→</span></a> }
+      </section>
+    } @else {
+      <section class="team-card register-card"><div class="card-icon" aria-hidden="true">⚽</div><h2>Inizia l’iscrizione</h2><p>Inserisci il nome della squadra. Dopo la verifica dello staff potrai invitare i giocatori e completare le loro iscrizioni.</p><form (ngSubmit)="createTeam()"><label for="team-name">Nome squadra</label><div class="team-input"><input id="team-name" name="teamName" [ngModel]="teamName()" (ngModelChange)="teamName.set($event)" maxlength="80" required placeholder="Es. Baone United"><button type="submit" [disabled]="saving()">{{ saving() ? 'Invio…' : 'Invia richiesta' }}</button></div></form></section>
+    }
+
+    <section class="team-card account-card">
+      <p class="eyebrow">Account</p>
+      <h2>Gestione account</h2>
+      <p class="account-text">Se non vuoi più utilizzare l’account capitano, puoi richiederne la disattivazione. L’accesso verrà bloccato e la richiesta verrà gestita dall’organizzazione.</p>
+      <button type="button" class="danger-btn" (click)="requestAccountDeletion()" [disabled]="deleting()">
+        {{ deleting() ? 'Richiesta in corso…' : 'Richiedi cancellazione account' }}
+      </button>
+    </section>
+  }
+</main>

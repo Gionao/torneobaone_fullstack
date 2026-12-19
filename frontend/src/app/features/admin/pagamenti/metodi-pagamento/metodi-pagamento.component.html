@@ -1,0 +1,35 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Metodi di pagamento</h1><p>Configura i metodi disponibili per le transazioni.</p></div>
+    <a routerLink="/admin/pagamenti/transazioni" class="btn-outline">Torna ai pagamenti</a>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  <section class="panel">
+    <h2>{{ editingId() ? 'Modifica metodo' : 'Nuovo metodo' }}</h2>
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Nome *<input class="input" type="text" formControlName="nome" maxlength="100"></label>
+      <label>Ordine<input class="input" type="number" formControlName="ordine"></label>
+      <label class="full">Descrizione<input class="input" type="text" formControlName="descrizione"></label>
+      <label class="full">IBAN<input class="input" type="text" formControlName="iban"></label>
+      <label class="full">Istruzioni<textarea class="input" rows="3" formControlName="istruzioni"></textarea></label>
+      <label class="check"><input type="checkbox" formControlName="attivo"> <span>Attivo</span></label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : (editingId() ? 'Salva modifiche' : 'Aggiungi metodo') }}</button>
+        @if (editingId()) { <button type="button" class="btn-outline" (click)="reset()">Annulla</button> }
+      </div>
+    </form>
+  </section>
+
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun metodo configurato</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Nome</th><th>IBAN</th><th>Ordine</th><th>Stato</th><th></th></tr></thead><tbody>
+      @for (m of rows(); track m.id) { <tr>
+        <td><strong>{{ m.nome }}</strong>@if (m.descrizione) { <small class="sub">{{ m.descrizione }}</small> }</td>
+        <td>{{ m.iban || '—' }}</td><td>{{ m.ordine }}</td>
+        <td><span class="status-pill" [class.complete]="m.attivo">{{ m.attivo ? 'Attivo' : 'Disattivo' }}</span></td>
+        <td class="actions"><button type="button" class="link-action" (click)="edit(m)">Modifica</button><button type="button" class="danger-link" (click)="remove(m)">Elimina</button></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+</main>

@@ -1,0 +1,66 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Staff</h1><p>Gestisci gli utenti staff e le assegnazioni per settore.</p></div>
+    <div class="header-actions">
+      <a routerLink="/admin/staff/settore/torneo" class="btn-outline">Torneo</a>
+      <a routerLink="/admin/staff/settore/partite" class="btn-outline">Partite</a>
+      <button type="button" class="btn-gold" (click)="toggleCreate()">{{ showCreate() ? 'Chiudi' : 'Nuovo utente' }}</button>
+    </div>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  @if (showCreate()) {
+    <section class="panel">
+      <h2>Nuovo utente staff</h2>
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="create()">
+        <label>Username *<input class="input" type="text" formControlName="username" autocomplete="off"></label>
+        <label>Password temporanea *<input class="input" type="password" formControlName="password" autocomplete="new-password"></label>
+        <label>Nome<input class="input" type="text" formControlName="nome"></label>
+        <label>Cognome<input class="input" type="text" formControlName="cognome"></label>
+        <label>Email<input class="input" type="email" formControlName="email"></label>
+        <div></div>
+        <label>Settore (opzionale)
+          <select class="input" formControlName="area">
+            <option value="">Nessuno</option>
+            <option value="torneo">Torneo</option>
+            <option value="partite">Partite</option>
+            <option value="pos">POS</option>
+            <option value="archivio">Archivio</option>
+          </select>
+        </label>
+        <label>Ruolo (opzionale)
+          <select class="input" formControlName="ruolo">
+            <option value="">Nessuno</option>
+            <option value="amministratore">Amministratore</option>
+            <option value="segreteria">Segreteria (torneo)</option>
+            <option value="gestore">Gestore (partite)</option>
+            <option value="telecronista">Telecronista (partite)</option>
+            <option value="operatore">Operatore (POS)</option>
+            <option value="editor">Editor (archivio)</option>
+            <option value="uploader">Uploader (archivio)</option>
+          </select>
+        </label>
+        <div class="actions-row full"><button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Creazione…' : 'Crea utente' }}</button></div>
+      </form>
+      <p class="muted">La password dovrà essere cambiata al primo accesso.</p>
+    </section>
+  }
+
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun utente staff</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Username</th><th>Ruoli</th><th>Stato</th><th></th></tr></thead><tbody>
+      @for (r of rows(); track r.id) { <tr>
+        <td><strong>{{ (r.nome || '') + ' ' + (r.cognome || '') }}</strong>@if (r.email) { <small class="sub">{{ r.email }}</small> }</td>
+        <td>{{ r.username }}</td>
+        <td>{{ roleLabels(r) }}</td>
+        <td><span class="status-pill" [class.complete]="r.attivo" [class.cancelled]="!r.attivo">{{ r.attivo ? 'Attivo' : 'Disattivo' }}</span></td>
+        <td class="actions">
+          @if (!r.is_super_admin) {
+            <button type="button" class="link-action" (click)="toggleActive(r)">{{ r.attivo ? 'Disattiva' : 'Attiva' }}</button>
+            <button type="button" class="danger-link" (click)="remove(r)">Elimina account</button>
+          }
+        </td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+</main>

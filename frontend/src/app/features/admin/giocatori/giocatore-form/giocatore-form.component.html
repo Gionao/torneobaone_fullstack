@@ -1,0 +1,50 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>{{ id() ? 'Modifica giocatore' : 'Nuovo giocatore' }}</h1>
+      <p>Inserisci o aggiorna i dati del giocatore.</p>
+    </div>
+    <a routerLink="/admin/giocatori" class="btn-outline">Torna all'elenco</a>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p class="muted">Caricamento…</p> }
+
+  <section class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Nome *<input class="input" type="text" formControlName="nome"></label>
+      <label>Cognome *<input class="input" type="text" formControlName="cognome"></label>
+      <label>Email<input class="input" type="email" formControlName="email"></label>
+      <label>Telefono<input class="input" type="text" formControlName="telefono"></label>
+      <label>Data di nascita<input class="input" type="date" formControlName="data_nascita"></label>
+      <label>Numero maglia<input class="input" type="number" formControlName="numero_maglia"></label>
+      <label>Squadra *
+        <select class="input" formControlName="id_squadra">
+          <option [ngValue]="0">Seleziona squadra</option>
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+        </select>
+      </label>
+      <label>Ruolo
+        <select class="input" formControlName="ruolo">
+          <option value="Giocatore">Giocatore</option>
+          <option value="Portiere">Portiere</option>
+          <option value="Capitano">Capitano</option>
+        </select>
+      </label>
+      <label>Stato iscrizione
+        <select class="input" formControlName="stato_iscrizione">
+          <option value="invitato">Invitato</option>
+          <option value="email_da_verificare">Email da verificare</option>
+          <option value="in_attesa_genitore">In attesa genitore</option>
+          <option value="completo">Completo</option>
+          <option value="annullato">Annullato</option>
+        </select>
+      </label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva giocatore' }}</button>
+        <a routerLink="/admin/giocatori" class="btn-outline">Annulla</a>
+      </div>
+    </form>
+  </section>
+</main>

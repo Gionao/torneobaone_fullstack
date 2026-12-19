@@ -1,0 +1,15 @@
+<div class="app-shell">
+  <div class="card-shell">
+    <div class="brand-row">
+      <img src="assets/brand/01_loghi/png/logo_scudetto_compatto.png" alt="">
+      <h1>Verifica</h1>
+    </div>
+    @if (loading()) { <p class="subtle">Verifica del link in corso…</p> }
+    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+    @if (warning()) { <div class="alert alert-error" role="alert">{{ warning() }}</div> }
+    <div class="inline-actions" style="justify-content:center;">
+      <a routerLink="/" class="btn btn-gold">Torna al sito</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<section class="track-page">
+  <div class="track-shell">
+    <p class="eyebrow">POS Torneo</p>
+    <h1>Stato ordine</h1>
+    <p class="lead">Inserisci il codice di tracciamento per vedere lo stato del tuo ordine.</p>
+
+    <form class="track-form" (ngSubmit)="search()">
+      <label class="field">
+        <span>Codice ordine</span>
+        <input class="input" type="text" name="code" [ngModel]="code()" (ngModelChange)="code.set($event)" placeholder="Es. codice ricevuto alla cassa" autocomplete="off">
+      </label>
+      <button class="btn-gold" type="submit" [disabled]="loading()">{{ loading() ? 'Ricerca…' : 'Controlla stato' }}</button>
+    </form>
+
+    @if (error()) { <div class="alert error" role="alert">{{ error() }}</div> }
+
+    @if (result(); as r) {
+      <article class="order-card">
+        <div class="order-head">
+          <div>
+            <p class="order-num">Ordine #{{ r.order.daily_number }}</p>
+            <p class="muted">{{ r.order.created_at | date:'dd/MM/yyyy HH:mm' }} @if (r.order.customer_name) { · {{ r.order.customer_name }} }</p>
+          </div>
+          <span class="status-pill" [class]="statusClass(r.order.status)">{{ statusLabel(r.order.status) }}</span>
+        </div>
+
+        <div class="order-meta">
+          <span>{{ r.order.is_takeaway ? 'Asporto' : 'Al tavolo' }}</span>
+          @if (r.order.table_number) { <span>Tavolo {{ r.order.table_number }}</span> }
+          <span>Coperti: {{ r.order.covers }}</span>
+        </div>
+
+        <div class="items">
+          <h2>Dettaglio</h2>
+          <ul>
+            @for (it of r.items; track it.id) {
+              <li>
+                <span class="item-name"><strong>{{ it.quantity }}x</strong> {{ it.product_name }} @if (it.item_note) { <small class="note">({{ it.item_note }})</small> }</span>
+                <span class="item-price">€ {{ (it.unit_price * it.quantity) | number:'1.2-2' }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="order-total">
+          <span>Totale</span>
+          <strong>€ {{ r.order.total_amount | number:'1.2-2' }}</strong>
+        </div>
+      </article>
+    }
+  </div>
+</section>

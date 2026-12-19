@@ -1,0 +1,60 @@
+@if (errorMessage()) {
+  <app-alert variant="error">
+    {{ errorMessage() }}
+  </app-alert>
+}
+
+<form id="auth-form" class="tb-auth-form tb-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-form-field
+    label="Email o username"
+    forId="login-identifier"
+    [required]="true"
+    [error]="fieldError('identifier')">
+    <div class="tb-auth-input-wrap">
+      <input
+        id="login-identifier"
+        class="tb-input"
+        type="text"
+        formControlName="identifier"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        autofocus
+        [attr.aria-invalid]="fieldError('identifier') !== null"
+        [attr.aria-describedby]="fieldError('identifier') ? 'login-identifier-error' : null">
+    </div>
+  </app-form-field>
+
+  <app-form-field
+    label="Password"
+    forId="login-password"
+    [required]="true"
+    [error]="fieldError('password')">
+    <div class="tb-auth-input-wrap tb-auth-input-wrap--password">
+      <input
+        id="login-password"
+        class="tb-input"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        [attr.aria-invalid]="fieldError('password') !== null"
+        [attr.aria-describedby]="fieldError('password') ? 'login-password-error' : null">
+      <button
+        type="button"
+        class="tb-auth-password-toggle"
+        [attr.aria-pressed]="showPassword()"
+        (click)="togglePassword()">
+        {{ showPassword() ? 'Nascondi' : 'Mostra' }}
+      </button>
+    </div>
+  </app-form-field>
+
+  <app-button
+    type="submit"
+    size="large"
+    [full]="true"
+    [loading]="submitting()"
+    loadingLabel="Accesso in corso">
+    Accedi
+  </app-button>
+</form>

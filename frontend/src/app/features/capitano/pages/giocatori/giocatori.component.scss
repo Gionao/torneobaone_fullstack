@@ -1,0 +1,14 @@
+:host { display: block; }
+.captain-page { display: grid; gap: 1rem; }
+.captain-panel__header { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.muted { color: var(--tb-text-muted, #9fb0bf); font-size: .9rem; }
+.invite-grid { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.email-cell { word-break: break-word; overflow-wrap: anywhere; }
+
+@media (max-width: 800px) {
+  .invite-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  :host .admin-table.tb-table--stack { min-width: 0 !important; }
+  .admin-table-wrap { overflow-x: visible; }
+}

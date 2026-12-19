@@ -1,0 +1,24 @@
+<div class="tb-ui tb-private-shell" [attr.data-area]="area()">
+  <a class="tb-skip-link" href="#private-main">Vai al contenuto</a>
+
+  <app-private-topbar [area]="area()" />
+  <span class="tb-visually-hidden" aria-live="polite">{{ areaLabel() }}</span>
+
+  @if (mustChangePassword()) {
+    <main id="private-main" class="tb-private-main" tabindex="-1">
+      <div class="tb-private-container">
+        <app-alert variant="warning" title="Cambio password richiesto">
+          Per continuare devi impostare una nuova password.
+          <a routerLink="/account/cambia-password">Cambia password</a>
+        </app-alert>
+      </div>
+    </main>
+  } @else {
+    <app-site-nav [area]="area()" />
+    <main id="private-main" class="tb-private-main" tabindex="-1">
+      <div class="tb-private-container">
+        <router-outlet />
+      </div>
+    </main>
+  }
+</div>

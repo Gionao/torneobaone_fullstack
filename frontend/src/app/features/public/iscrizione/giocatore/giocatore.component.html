@@ -1,0 +1,97 @@
+<div class="iscrizione-page">
+  <div class="iscrizione-shell">
+    <div class="iscrizione-card">
+      <div class="iscrizione-brand">
+        <img src="assets/brand/01_loghi/png/logo_scudetto_compatto.png" alt="Torneo di Baone">
+      </div>
+      <p class="iscrizione-eyebrow">Torneo di Baone</p>
+      <h1 class="iscrizione-title">Iscrizione giocatore</h1>
+      <p class="iscrizione-subtitle">
+        @if (teamName()) { Completa i tuoi dati per entrare nella rosa di <strong>{{ teamName() }}</strong>. }
+        @else { Completa i tuoi dati personali per proseguire con l'iscrizione. }
+      </p>
+
+      @if (error()) { <div class="iscrizione-alert iscrizione-alert--error" role="alert">{{ error() }}</div> }
+      @if (success()) { <div class="iscrizione-alert iscrizione-alert--success" role="status">{{ success() }}</div> }
+
+      @if (loading()) {
+        <p class="iscrizione-muted">Caricamento invito…</p>
+      } @else if (inviteReady() && !success()) {
+        <form class="iscrizione-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <p class="iscrizione-muted">I campi contrassegnati con <span class="req">*</span> sono obbligatori. Nome e cognome sono precompilati dal capitano: controllali prima di inviare.</p>
+
+          <div class="iscrizione-grid">
+            <div class="field">
+              <label for="nome">Nome <span class="req">*</span></label>
+              <input id="nome" type="text" formControlName="nome" maxlength="100" [attr.aria-invalid]="invalid('nome')" />
+              @if (invalid('nome')) { <small class="field-error">Inserisci il nome.</small> }
+            </div>
+            <div class="field">
+              <label for="cognome">Cognome <span class="req">*</span></label>
+              <input id="cognome" type="text" formControlName="cognome" maxlength="100" [attr.aria-invalid]="invalid('cognome')" />
+              @if (invalid('cognome')) { <small class="field-error">Inserisci il cognome.</small> }
+            </div>
+          </div>
+
+          <div class="iscrizione-grid">
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input id="email" type="email" formControlName="email" maxlength="190" autocomplete="email" [attr.aria-invalid]="invalid('email')" />
+              @if (invalid('email')) { <small class="field-error">Inserisci un’email valida.</small> }
+            </div>
+            <div class="field">
+              <label for="telefono">Telefono <span class="req">*</span></label>
+              <input id="telefono" type="tel" formControlName="telefono" maxlength="30" autocomplete="tel" [attr.aria-invalid]="invalid('telefono')" />
+              @if (invalid('telefono')) { <small class="field-error">Inserisci il telefono.</small> }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="data_nascita">Data di nascita <span class="req">*</span></label>
+            <input id="data_nascita" type="date" formControlName="data_nascita" [attr.aria-invalid]="invalid('data_nascita')" />
+            @if (invalid('data_nascita')) { <small class="field-error">Inserisci la data di nascita.</small> }
+          </div>
+
+          <div class="field">
+            <label for="indirizzo">Indirizzo (via/piazza - civico - paese) <span class="req">*</span></label>
+            <input id="indirizzo" type="text" formControlName="indirizzo" maxlength="255" placeholder="Via Roma - 10 - Baone" autocomplete="street-address" [attr.aria-invalid]="invalid('indirizzo')" />
+            @if (invalid('indirizzo')) { <small class="field-error">Inserisci l’indirizzo.</small> }
+          </div>
+
+          @if (isMinor()) {
+            <section class="iscrizione-section">
+              <h2>Iscrizione minorenne</h2>
+              <p class="iscrizione-muted">Inserisci i dati del genitore, che riceverà il link per completare e confermare l’iscrizione.</p>
+              <div class="iscrizione-grid">
+                <div class="field">
+                  <label for="genitore_nome">Nome genitore <span class="req">*</span></label>
+                  <input id="genitore_nome" type="text" formControlName="genitore_nome" maxlength="100" [attr.aria-invalid]="invalid('genitore_nome')" />
+                </div>
+                <div class="field">
+                  <label for="genitore_cognome">Cognome genitore <span class="req">*</span></label>
+                  <input id="genitore_cognome" type="text" formControlName="genitore_cognome" maxlength="100" [attr.aria-invalid]="invalid('genitore_cognome')" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="genitore_email">Email genitore <span class="req">*</span></label>
+                <input id="genitore_email" type="email" formControlName="genitore_email" maxlength="190" aria-describedby="genitore_email_hint" [attr.aria-invalid]="invalid('genitore_email')" />
+                <small id="genitore_email_hint" class="field-hint">Usa un indirizzo diverso da quello del minorenne e non utilizzato da giocatori o capitani.</small>
+              </div>
+            </section>
+          }
+
+          <section class="iscrizione-section">
+            <h2>Consensi</h2>
+            <label class="check-item"><input type="checkbox" formControlName="accetta_privacy"> <span>Accetto l’informativa privacy. <span class="req">*</span></span></label>
+            <label class="check-item"><input type="checkbox" formControlName="accetta_regolamento"> <span>Accetto il regolamento del torneo. <span class="req">*</span></span></label>
+            <label class="check-item"><input type="checkbox" formControlName="accetta_foto"> <span>Acconsento all’uso di foto e video (facoltativo).</span></label>
+          </section>
+
+          <button type="submit" class="iscrizione-submit" [disabled]="submitting()">{{ submitting() ? 'Invio in corso…' : 'Salva dati' }}</button>
+        </form>
+      } @else if (!inviteReady()) {
+        <div class="iscrizione-actions"><a routerLink="/" class="iscrizione-link">Torna al sito</a></div>
+      }
+    </div>
+  </div>
+</div>

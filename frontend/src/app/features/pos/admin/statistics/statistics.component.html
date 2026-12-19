@@ -1,0 +1,20 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Statistiche</h1><p>Andamento ordini e incassi.</p></div></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p class="muted">Caricamento…</p> }
+  @else if (data()) {
+    <section class="stats-grid">
+      <div class="stat-card"><span class="stat-label">Ordini totali</span><strong class="stat-value">{{ data()!.summary?.orders_total ?? 0 }}</strong></div>
+      <div class="stat-card"><span class="stat-label">Incasso</span><strong class="stat-value">€ {{ (data()!.summary?.revenue ?? 0) | number:'1.2-2' }}</strong></div>
+      <div class="stat-card"><span class="stat-label">Consegnati</span><strong class="stat-value">{{ data()!.summary?.delivered ?? 0 }}</strong></div>
+      <div class="stat-card"><span class="stat-label">Annullati</span><strong class="stat-value">{{ data()!.summary?.cancelled ?? 0 }}</strong></div>
+    </section>
+    <section class="panel">
+      <h2>Prodotti più venduti</h2>
+      @if (!(data()!.topProducts?.length)) { <p class="muted">Nessun dato disponibile.</p> }
+      @else { <div class="table-scroll"><table><thead><tr><th>Prodotto</th><th>Quantità</th><th>Ricavo</th></tr></thead><tbody>
+        @for (p of data()!.topProducts; track p.name) { <tr><td><strong>{{ p.name }}</strong></td><td>{{ p.qty }}</td><td>€ {{ p.revenue | number:'1.2-2' }}</td></tr> }
+      </tbody></table></div> }
+    </section>
+  }
+</main>

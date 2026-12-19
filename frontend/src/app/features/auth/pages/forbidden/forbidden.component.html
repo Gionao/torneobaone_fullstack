@@ -1,0 +1,25 @@
+<div class="tb-ui tb-auth-page">
+  <main class="tb-auth-layout">
+    <section class="tb-auth-card" aria-labelledby="forbidden-title">
+      <app-auth-header
+        titleId="forbidden-title"
+        title="Accesso negato"
+        subtitle="Non hai i permessi necessari per accedere a questa pagina." />
+
+      <app-alert variant="error" title="Errore 403">
+        La richiesta non può essere completata con le autorizzazioni del tuo account. Se ritieni che si tratti di un
+        errore, contatta un amministratore.
+      </app-alert>
+
+      <nav class="tb-auth-links" aria-label="Link utili">
+        @if (authenticated()) {
+          <a [routerLink]="landingRoute()">Vai alla tua area</a>
+          <a routerLink="/account/profilo">Profilo e sessione</a>
+        } @else {
+          <a routerLink="/auth/login">Accedi</a>
+        }
+        <a routerLink="/">Torna al sito</a>
+      </nav>
+    </section>
+  </main>
+</div>

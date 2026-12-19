@@ -1,0 +1,35 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Utenti POS</h1><p>Crea utenti e assegna ruoli POS.</p></div></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="panel">
+    <h2>Nuovo utente POS</h2>
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="create()">
+      <label>Username *<input class="input" formControlName="username"></label>
+      <label>Password temporanea *<input class="input" type="password" formControlName="password"></label>
+      <label>Nome<input class="input" formControlName="nome"></label>
+      <label>Cognome<input class="input" formControlName="cognome"></label>
+      <label>Ruolo *
+        <select class="input" formControlName="role">
+          <option value="amministratore">Amministratore POS</option>
+          <option value="operatore">Operatore</option>
+          <option value="bar">Bar</option>
+          <option value="cucina">Cucina</option>
+        </select>
+      </label>
+      <label>Nome postazione<input class="input" formControlName="station_name"></label>
+      <div class="actions-row full"><button class="btn-gold" type="submit" [disabled]="saving()">{{ saving() ? 'Creazione…' : 'Crea utente' }}</button></div>
+    </form>
+  </section>
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun utente POS</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Username</th><th>Ruolo</th><th>Postazione</th><th>Stato</th><th></th></tr></thead><tbody>
+      @for (u of rows(); track u.id) { <tr>
+        <td><strong>{{ (u.nome || '') + ' ' + (u.cognome || '') }}</strong></td>
+        <td>{{ u.username }}</td><td>{{ u.ruolo }}</td><td>{{ u.station_name || '—' }}</td>
+        <td><span class="status-pill" [class.complete]="u.attivo" [class.cancelled]="!u.attivo">{{ u.attivo ? 'Attivo' : 'Disattivo' }}</span></td>
+        <td class="actions"><button type="button" class="link-action" (click)="toggle(u)">{{ u.attivo ? 'Disattiva' : 'Attiva' }}</button></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+</main>

@@ -1,0 +1,50 @@
+<header class="tb-private-topbar">
+  <div class="tb-private-topbar__inner">
+    <a class="tb-private-brand" [routerLink]="landingRoute()" aria-label="Torneo Baone - Torna alla tua area">
+      <img src="assets/brand/loghi/png/logo_scudetto_compatto.png" alt="" width="40" height="40">
+      <span class="tb-private-brand__copy">
+        <span class="tb-private-brand__name">Torneo Baone</span>
+        <span class="tb-private-brand__area">{{ areaLabel() }}</span>
+      </span>
+    </a>
+
+    <app-area-switcher [area]="resolvedArea()" />
+
+    <div class="tb-private-session">
+      <div class="tb-private-identity">
+        <span class="tb-private-identity__name">{{ principal()?.displayName ?? 'Utente' }}</span>
+        <span class="tb-private-identity__meta">{{ accountKindLabel() }}</span>
+      </div>
+
+      <div class="tb-private-badges" aria-label="Stato sessione">
+        @for (badge of statusBadges(); track badge.label) {
+          <app-badge-status [label]="badge.label" [variant]="badge.variant" />
+        }
+      </div>
+
+      <nav class="tb-private-account" aria-label="Account e sessione">
+        @if (mustChangePassword()) {
+          <a routerLink="/account/cambia-password">Cambia password</a>
+        } @else {
+          <a routerLink="/account/profilo">Profilo</a>
+          @if (showAreaSelector()) {
+            <a routerLink="/account/aree">Scegli area</a>
+          }
+          <a routerLink="/account/cambia-password">Cambia password</a>
+        }
+      </nav>
+
+      <app-button
+        class="tb-private-logout"
+        type="button"
+        variant="danger"
+        size="small"
+        [loading]="loggingOut()"
+        [disabled]="loggingOut()"
+        loadingLabel="Uscita in corso"
+        (click)="logout()">
+        Esci
+      </app-button>
+    </div>
+  </div>
+</header>

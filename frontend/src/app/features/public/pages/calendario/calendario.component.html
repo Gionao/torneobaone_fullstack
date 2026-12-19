@@ -1,0 +1,120 @@
+
+
+<!-- HEADER -->
+<section class="section" style="padding-top:3rem;padding-bottom:1rem;">
+  <div class="container">
+    <h1 class="section-title">Calendario partite</h1>
+
+    <!-- Filtri fase -->
+    <ng-container *ngIf="totalePartite > 0">
+    <div class="fase-filter">
+      <a href="?fase=tutte&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="filtro === 'tutte'" [attr.aria-current]="filtro === 'tutte' ? 'page' : null">Tutte</a>
+      <ng-container *ngFor="let faseNome of fasiDisponibili">
+        <a href="?fase={{encodeValue(faseNome)}}&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}"
+           class="fase-filter-btn" [class.active]="filtro === faseNome" [attr.aria-current]="filtro === faseNome ? 'page' : null">
+          {{faseNome}}
+        </a>
+      </ng-container>
+    </div>
+    <nav class="status-filter" aria-label="Filtra le partite per stato">
+      <a href="?fase={{encodeValue(filtro)}}&amp;stato=tutte&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'tutte'" [attr.aria-current]="stato === 'tutte' ? 'page' : null">Tutte le partite</a>
+      <a href="?fase={{encodeValue(filtro)}}&amp;stato=programmate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'programmate'" [attr.aria-current]="stato === 'programmate' ? 'page' : null">In programma</a>
+      <a href="?fase={{encodeValue(filtro)}}&amp;stato=giocate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'giocate'" [attr.aria-current]="stato === 'giocate' ? 'page' : null">Risultati</a>
+    </nav>
+    <div class="team-filter" aria-label="Filtra le partite per squadra">
+      <label for="filtro-squadra">Squadra</label>
+      <select id="filtro-squadra" name="squadra" (change)="navigate({squadra: $any($event.target).value})">
+        <option value="tutte" [selected]="squadra === 'tutte'">Tutte le squadre</option>
+        <ng-container *ngFor="let sq of squadreDisponibili">
+          <option [value]="sq.id" [selected]="squadra + '' === sq.id + ''">{{sq.nome}}</option>
+        </ng-container>
+      </select>
+    </div>
+    </ng-container>
+  </div>
+</section>
+
+<!-- PARTITE -->
+<section class="section" style="padding-top:1rem;">
+  <div class="container">
+
+    <ng-container *ngIf="totalePartite === 0">
+      <p class="empty-msg centered">Il calendario non è ancora stato pubblicato. Torna presto!</p>
+    </ng-container><ng-container *ngIf="!(totalePartite === 0)">
+
+    <ng-container *ngIf="partite.length === 0 || fasiMostrate.length === 0"><p class="empty-msg centered">Nessuna partita corrisponde ai filtri selezionati.</p></ng-container>
+    <ng-container *ngFor="let fase of fasiMostrate">
+    <div class="cal-fase-block">
+      <h2 class="cal-fase-title">
+        <span class="fase-badge {{phaseClass(fase.nome)}}">{{fase.nome}}</span>
+      </h2>
+
+      <div class="cal-cards">
+        <ng-container *ngFor="let m of fase.partite">
+        <a href="/partita/{{m.id}}" class="cal-card {{m.giocata ? 'cal-card--played' : ''}}">
+          <div class="cal-card-meta">
+            <span class="cal-date">{{formatDate(m.data_ora, 'd/m/Y H:i')}}</span>
+            <ng-container *ngIf="!!(m.campo)">
+              <span class="cal-campo">📍 {{m.campo}}</span>
+            </ng-container>
+            <ng-container *ngIf="m.partitaDisabilitata">
+              <span class="cal-status cal-status--disabled">Squadra non autorizzata</span>
+            </ng-container>
+            <ng-container *ngIf="!m.partitaDisabilitata && m.giocata"><span class="cal-status cal-status--done">✓ Giocata</span></ng-container>
+            <ng-container *ngIf="!m.partitaDisabilitata && !m.giocata">
+              <span class="cal-status cal-status--pending">In programma</span>
+            </ng-container>
+          </div>
+
+          <div class="cal-matchup">
+            <!-- Squadra Casa -->
+            <div class="cal-team cal-team--home {{winner(m) === 'casa' ? 'cal-team--winner' : ''}}">
+              <ng-container *ngIf="!!(m.logo_casa)">
+                <img src="{{m.logo_casa}}" alt="" class="cal-team-logo">
+              </ng-container><ng-container *ngIf="!(!!(m.logo_casa))">
+                <span class="cal-team-dot" style="background:{{m.colore_casa}}"></span>
+              </ng-container>
+              <span class="cal-team-name">{{m.nome_casa}}</span>
+            </div>
+
+            <!-- Score -->
+            <div class="cal-score">
+              <ng-container *ngIf="m.giocata && m.gol_casa !== null">
+                <span class="score-badge">
+                  {{m.gol_casa}} &ndash; {{m.gol_osp}}
+                </span>
+                <ng-container *ngIf="m.shootout_casa !== null">
+                  <span class="cal-shootout">
+                    ({{m.shootout_casa}}&ndash;{{m.shootout_osp}} dcr)
+                  </span>
+                </ng-container>
+              </ng-container><ng-container *ngIf="!(m.giocata && m.gol_casa !== null)">
+                <span class="cal-vs">VS</span>
+              </ng-container>
+            </div>
+
+            <!-- Squadra Ospite -->
+            <div class="cal-team cal-team--away {{winner(m) === 'osp' ? 'cal-team--winner' : ''}}">
+              <span class="cal-team-name">{{m.nome_osp}}</span>
+              <ng-container *ngIf="!!(m.logo_osp)">
+                <img src="{{m.logo_osp}}" alt="" class="cal-team-logo">
+              </ng-container><ng-container *ngIf="!(!!(m.logo_osp))">
+                <span class="cal-team-dot" style="background:{{m.colore_osp}}"></span>
+              </ng-container>
+            </div>
+          </div>
+
+          <ng-container *ngIf="m.giocata">
+            <div class="cal-detail-hint">Vedi tabellino →</div>
+          </ng-container>
+        </a>
+        </ng-container>
+      </div>
+    </div>
+    </ng-container>
+
+    </ng-container>
+  </div>
+</section>
+
+<!-- FOOTER -->

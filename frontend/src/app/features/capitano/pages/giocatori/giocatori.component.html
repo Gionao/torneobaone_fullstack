@@ -1,0 +1,100 @@
+<main class="captain-page">
+  <header class="admin-page-header">
+    <div>
+      <p class="eyebrow">Area capitano</p>
+      <h1>Giocatori</h1>
+      <p>Invita i giocatori della tua squadra. Ogni giocatore riceverà un link per completare i propri dati.</p>
+    </div>
+    <a routerLink="/capitano/dashboard" class="btn btn-outline btn-sm">Torna alla dashboard</a>
+  </header>
+
+  @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+
+  @if (loading()) {
+    <p class="empty-msg">Caricamento…</p>
+  } @else if (!team()) {
+    <section class="admin-form captain-panel">
+      <h2>Nessuna squadra associata</h2>
+      <p class="empty-msg">Completa prima la registrazione della squadra.</p>
+      <a routerLink="/capitano/dashboard" class="btn btn-gold">Vai alla dashboard</a>
+    </section>
+  } @else if (!team()!.autorizzata) {
+    <section class="admin-form captain-panel">
+      <h2>{{ team()!.nome }}</h2>
+      <p class="empty-msg">La squadra è in attesa di approvazione da parte dello staff. Potrai invitare i giocatori quando la richiesta sarà approvata.</p>
+      <p><strong>Stato:</strong> {{ team()!.stato_approvazione === 'in_attesa' ? 'In attesa di approvazione' : team()!.stato_approvazione }}</p>
+    </section>
+  } @else {
+    <section class="admin-form captain-panel" style="margin-bottom:1.5rem;">
+      <div class="captain-panel__header">
+        <div>
+          <p class="eyebrow">Squadra</p>
+          <h2 style="margin:0;">{{ team()!.nome }}</h2>
+        </div>
+        <span class="state-pill ok">Approvata</span>
+      </div>
+      <p class="empty-msg" style="margin-top:.5rem;">Aggiungi un giocatore per inviare il link di iscrizione via email.</p>
+
+      <form class="tb-form" [formGroup]="form" (ngSubmit)="invite()" novalidate>
+        <div class="invite-grid">
+          <div class="form-group">
+            <label for="g-nome">Nome *</label>
+            <input id="g-nome" type="text" class="tb-input" formControlName="nome" maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="g-cognome">Cognome *</label>
+            <input id="g-cognome" type="text" class="tb-input" formControlName="cognome" maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="g-email">Email *</label>
+            <input id="g-email" type="email" class="tb-input" formControlName="email" maxlength="190">
+          </div>
+        </div>
+        <div class="inline-actions" style="margin-top:1rem;">
+          <button type="submit" class="btn btn-gold" [disabled]="saving()">{{ saving() ? 'Invio…' : 'Invia invito' }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-form captain-panel">
+      <div class="captain-panel__header">
+        <h2 style="margin:0;">Rosa giocatori</h2>
+        <span class="muted">{{ giocatori().length }} giocatori</span>
+      </div>
+
+      @if (giocatori().length === 0) {
+        <p class="empty-msg">Nessun giocatore in rosa. Invia il primo invito.</p>
+      } @else {
+        <div class="admin-table-wrap tb-table-wrap">
+          <table class="admin-table tb-table tb-table--stack">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Stato</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (g of giocatori(); track g.id) {
+                <tr>
+                  <td data-label="Nome"><strong>{{ g.nome }} {{ g.cognome }}</strong></td>
+                  <td data-label="Email" class="email-cell">{{ g.email || '—' }}</td>
+                  <td data-label="Stato">
+                    <span class="state-pill" [class.ok]="g.stato_iscrizione === 'completo'" [class.warn]="g.stato_iscrizione === 'in_attesa_genitore' || g.stato_iscrizione === 'email_da_verificare'">
+                      {{ statusLabel(g.stato_iscrizione) }}
+                    </span>
+                  </td>
+                  <td data-label="Azioni">
+                    <button type="button" class="btn btn-sm btn-danger" (click)="revoke(g)" [disabled]="saving()">Rimuovi</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,19 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione staff</p><h1>Staff {{ label() }}</h1><p>Utenti assegnati al settore {{ label().toLowerCase() }}.</p></div>
+    <a routerLink="/admin/staff" class="btn-outline">Torna a staff</a>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun utente nel settore</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Utente</th><th>Username</th><th>Ruolo</th><th>Stato</th></tr></thead><tbody>
+      @for (r of rows(); track r.id) { <tr>
+        <td><strong>{{ (r.nome || '') + ' ' + (r.cognome || '') }}</strong>@if (r.email) { <small class="sub">{{ r.email }}</small> }</td>
+        <td>{{ r.username }}</td>
+        <td>{{ r.is_super_admin ? 'Super Admin' : (r.ruolo || '—') }}</td>
+        <td><span class="status-pill" [class.complete]="r.attivo" [class.cancelled]="!r.attivo">{{ r.attivo ? 'Attivo' : 'Disattivo' }}</span></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+  @if (ruoli().length) { <p class="muted">Ruoli disponibili: {{ ruoli().join(', ') }}</p> }
+</main>

@@ -1,0 +1,22 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Pagamenti</h1><p>Transazioni registrate per le squadre.</p></div>
+    <div class="header-actions"><a routerLink="/admin/pagamenti/metodi" class="btn-outline">Metodi pagamento</a><a routerLink="/admin/pagamenti/nuovo" class="btn-gold">Nuova transazione</a></div>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessuna transazione</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Data</th><th>Squadra</th><th>Importo</th><th>Metodo</th><th>Stato</th><th>Note</th><th></th></tr></thead><tbody>
+      @for (r of rows(); track r.id) { <tr>
+        <td>{{ r.data_pagamento | date:'dd/MM/yyyy' }}</td>
+        <td><strong>{{ r.nome_squadra }}</strong></td>
+        <td>€ {{ r.importo | number:'1.2-2' }}</td>
+        <td>{{ r.metodo_nome || '—' }}</td>
+        <td><span class="status-pill" [class.complete]="r.stato==='confermata'" [class.cancelled]="r.stato==='annullata'" [class.pending]="r.stato==='in_attesa'">{{ label(r.stato) }}</span></td>
+        <td>{{ r.note || '—' }}</td>
+        <td class="actions"><a class="link-action" [routerLink]="['/admin/pagamenti', r.id, 'modifica']">Modifica</a><button type="button" class="danger-link" (click)="remove(r)">Elimina</button></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+  <p class="list-count">{{ rows().length }} transazioni</p>
+</main>

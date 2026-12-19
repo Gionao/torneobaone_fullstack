@@ -1,0 +1,79 @@
+<main class="captain-page">
+  <header class="admin-page-header">
+    <div>
+      <p class="eyebrow">Area capitano</p>
+      <h1>Pagamenti</h1>
+      <p>Controlla la quota della tua squadra e lo storico dei pagamenti registrati.</p>
+    </div>
+    <a routerLink="/capitano/dashboard" class="btn btn-outline btn-sm">Torna alla dashboard</a>
+  </header>
+
+  @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+
+  @if (loading()) {
+    <p class="empty-msg">Caricamento…</p>
+  } @else if (data()) {
+    <section class="stat-grid captain-overview-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-card stat-card--highlight">
+        <div class="stat-num">€ {{ data()!.quota_residua | number:'1.2-2' }}</div>
+        <div class="stat-lbl">Quota residua</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">€ {{ data()!.totale_pagato | number:'1.2-2' }}</div>
+        <div class="stat-lbl">Totale versato</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">€ {{ (data()!.squadra?.quota_iscrizione ?? 0) | number:'1.2-2' }}</div>
+        <div class="stat-lbl">Quota iscrizione</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Stato pagamento</div>
+        <div style="margin-top:.5rem;">
+          <span class="state-pill" [class.ok]="data()!.squadra?.stato_pagamento === 'pagato'" [class.warn]="data()!.squadra?.stato_pagamento === 'parziale'" [class.bad]="data()!.squadra?.stato_pagamento === 'non_pagato'">
+            {{ statoLabel(data()!.squadra?.stato_pagamento || 'non_pagato') }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-form captain-panel">
+      <div class="captain-panel__header">
+        <h2 style="margin:0;">Movimenti registrati</h2>
+        <span class="muted">{{ data()!.transazioni.length }} movimenti</span>
+      </div>
+
+      @if (data()!.transazioni.length === 0) {
+        <p class="empty-msg">Non risultano pagamenti registrati per la tua squadra.</p>
+      } @else {
+        <div class="admin-table-wrap tb-table-wrap">
+          <table class="admin-table tb-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Importo</th>
+                <th>Metodo</th>
+                <th>Stato</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of data()!.transazioni; track t.id) {
+                <tr>
+                  <td>{{ t.data_pagamento | date:'dd/MM/yyyy' }}</td>
+                  <td><strong>€ {{ t.importo | number:'1.2-2' }}</strong></td>
+                  <td>{{ t.metodo_nome || '—' }}</td>
+                  <td>
+                    <span class="state-pill" [class.ok]="t.stato === 'confermata'" [class.warn]="t.stato === 'in_attesa'" [class.bad]="t.stato === 'annullata'">
+                      {{ txLabel(t.stato) }}
+                    </span>
+                  </td>
+                  <td>{{ t.note || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,33 @@
+<section class="tb-auth-card tb-auth-card--wide" aria-labelledby="area-selector-title">
+  <app-auth-header
+    titleId="area-selector-title"
+    title="Scegli area"
+    [subtitle]="'Accesso come ' + (principal()?.displayName ?? 'utente')"
+    description="Seleziona l'area in cui vuoi operare." />
+
+  @if (areas().length > 0) {
+    <ul class="tb-auth-area-list" aria-label="Aree disponibili">
+      @for (area of areas(); track area.key) {
+        <li>
+          <a class="tb-auth-area-card" [routerLink]="area.path">
+            <span class="tb-auth-area-card__body">
+              <span class="tb-auth-area-card__label">{{ area.label }}</span>
+              <span class="tb-auth-area-card__description">{{ area.description }}</span>
+            </span>
+            <span class="tb-auth-area-card__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-alert variant="warning" title="Nessuna area disponibile">
+      Il tuo account non ha aree abilitate. Contatta un amministratore.
+    </app-alert>
+  }
+
+  <nav class="tb-auth-links" aria-label="Link utili">
+    <a routerLink="/account/profilo">Profilo e sessione</a>
+    <a routerLink="/account/cambia-password">Cambia password</a>
+    <a routerLink="/">Torna al sito</a>
+  </nav>
+</section>

@@ -1,0 +1,20 @@
+@if (items().length > 0) {
+  <nav class="tb-site-nav" [attr.aria-label]="'Navigazione ' + areaLabel()">
+    <div class="tb-site-nav__inner">
+      <ul class="tb-site-nav__list">
+        @for (item of items(); track item.path) {
+          <li>
+            <a
+              class="tb-site-nav__link"
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </nav>
+}

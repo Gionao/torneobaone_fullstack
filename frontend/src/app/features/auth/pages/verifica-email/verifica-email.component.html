@@ -1,0 +1,42 @@
+<section class="tb-auth-card" aria-labelledby="verify-email-title">
+  <app-auth-header
+    titleId="verify-email-title"
+    title="Verifica email"
+    subtitle="Conferma dell'indirizzo email associato al tuo account." />
+
+  @switch (status()) {
+    @case ('verifying') {
+      <app-alert variant="info" title="Verifica in corso">
+        <div class="tb-auth-status" role="status">
+          <app-spinner label="Verifica email in corso" />
+          <span>Stiamo verificando il link ricevuto via email.</span>
+        </div>
+      </app-alert>
+    }
+    @case ('success') {
+      <app-alert variant="success" title="Email verificata">
+        Il tuo indirizzo email è stato verificato. Ora puoi accedere all'area riservata.
+      </app-alert>
+    }
+    @case ('missing') {
+      <app-alert variant="error" title="Link incompleto">
+        Manca il codice di verifica. Apri il link ricevuto via email oppure richiedi un nuovo invio.
+      </app-alert>
+    }
+    @case ('error') {
+      <app-alert variant="error" title="Verifica non riuscita">
+        {{ errorMessage() }}
+      </app-alert>
+    }
+  }
+
+  <nav class="tb-auth-links" aria-label="Link utili">
+    @if (status() === 'success' && authenticated()) {
+      <a [routerLink]="landingRoute()">Vai alla tua area</a>
+    } @else {
+      <a routerLink="/auth/login">Vai al login</a>
+    }
+    <a routerLink="/auth/richiedi-verifica">Richiedi nuovo link</a>
+    <a routerLink="/">Torna al sito</a>
+  </nav>
+</section>

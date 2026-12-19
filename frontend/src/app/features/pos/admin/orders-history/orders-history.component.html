@@ -1,0 +1,19 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Storico ordini</h1><p>Ultimi ordini registrati.</p></div>
+    <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna' }}</button>
+  </header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun ordine</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>#</th><th>Data</th><th>Cliente</th><th>Totale</th><th>Stato</th></tr></thead><tbody>
+      @for (o of rows(); track o.id) { <tr>
+        <td><strong>{{ o.daily_number }}</strong></td>
+        <td>{{ o.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ o.customer_name || '—' }} @if (o.table_number) { <small class="sub">Tavolo {{ o.table_number }}</small> }</td>
+        <td>€ {{ o.total_amount | number:'1.2-2' }}</td>
+        <td><span class="status-pill" [class.complete]="o.status==='delivered'" [class.cancelled]="o.status==='cancelled'" [class.pending]="o.status==='pending' || o.status==='preparing' || o.status==='ready'">{{ label(o.status) }}</span></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+</main>

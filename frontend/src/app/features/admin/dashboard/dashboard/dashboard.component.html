@@ -1,0 +1,81 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>Dashboard</h1>
+      <p>Panoramica rapida su squadre, giocatori, partite e pagamenti.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna' }}</button>
+    </div>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  @if (loading() && !data()) {
+    <p class="empty">Caricamento dashboard…</p>
+  } @else if (data()) {
+    <section class="stats-grid" aria-label="Statistiche">
+      <a class="stat-card" routerLink="/admin/squadre">
+        <span class="stat-label">Squadre</span>
+        <strong class="stat-value">{{ data()!.stats.squadre.total }}</strong>
+        <span class="stat-meta">{{ data()!.stats.squadre.approvate }} approvate · {{ data()!.stats.squadre.in_attesa }} in attesa</span>
+      </a>
+      <a class="stat-card" routerLink="/admin/giocatori">
+        <span class="stat-label">Giocatori</span>
+        <strong class="stat-value">{{ data()!.stats.giocatori.total }}</strong>
+        <span class="stat-meta">{{ data()!.stats.giocatori.completi }} iscrizioni complete</span>
+      </a>
+      <a class="stat-card" routerLink="/admin/partite">
+        <span class="stat-label">Partite</span>
+        <strong class="stat-value">{{ data()!.stats.partite.total }}</strong>
+        <span class="stat-meta">{{ data()!.stats.partite.giocate }} giocate · {{ data()!.stats.partite.da_giocare }} da giocare</span>
+      </a>
+      <a class="stat-card" routerLink="/admin/pagamenti/transazioni">
+        <span class="stat-label">Incassato</span>
+        <strong class="stat-value">€ {{ data()!.stats.pagamenti.incassato | number:'1.2-2' }}</strong>
+        <span class="stat-meta">{{ data()!.stats.pagamenti.confermati }} transazioni confermate</span>
+      </a>
+    </section>
+
+    <div class="dash-panels">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Squadre in attesa</h2>
+          <a routerLink="/admin/squadre" class="panel-link">Vedi tutte</a>
+        </div>
+        @if (data()!.squadreInAttesa.length === 0) {
+          <p class="empty">Nessuna richiesta in attesa.</p>
+        } @else {
+          <ul class="simple-list">
+            @for (s of data()!.squadreInAttesa; track s.id) {
+              <li>
+                <span class="name">{{ s.nome }}</span>
+                <span class="badge pending">In attesa</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Prossime partite</h2>
+          <a routerLink="/admin/partite" class="panel-link">Vedi calendario</a>
+        </div>
+        @if (data()!.prossimePartite.length === 0) {
+          <p class="empty">Nessuna partita da giocare.</p>
+        } @else {
+          <ul class="simple-list">
+            @for (p of data()!.prossimePartite; track p.id) {
+              <li class="match-row">
+                <span class="name">{{ p.casa_nome }} <span class="vs">vs</span> {{ p.ospite_nome }}</span>
+                <span class="meta">{{ p.fase_nome }}{{ p.data_ora ? (' · ' + (p.data_ora | date:'dd/MM HH:mm')) : '' }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</main>

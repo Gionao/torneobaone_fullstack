@@ -1,0 +1,69 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>Squadre</h1>
+      <p>Esamina le richieste dei capitani e gestisci le squadre iscritte.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna' }}</button>
+      <a routerLink="/admin/squadre/nuova" class="btn-gold">Nuova squadra</a>
+    </div>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  <section class="table-card" aria-label="Squadre registrate">
+    @if (loading() && rows().length === 0) {
+      <div class="empty-state">Caricamento squadre…</div>
+    } @else if (rows().length === 0) {
+      <div class="empty-state"><strong>Nessuna squadra trovata</strong><span>Non ci sono ancora richieste di iscrizione.</span></div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Squadra</th>
+              <th>Capitano</th>
+              <th>Giocatori</th>
+              <th>Stato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (team of rows(); track team.id) {
+              <tr>
+                <td>
+                  <strong>{{ team.nome }}</strong>
+                  <small class="sub">{{ team.nome_torneo || 'Torneo attivo' }}</small>
+                </td>
+                <td>
+                  <span>{{ team.capitano_nome || '' }} {{ team.capitano_cognome || '' }}</span>
+                  <small class="sub">{{ team.capitano_email || 'Email non disponibile' }}</small>
+                </td>
+                <td>{{ team.giocatori }} <span class="muted">({{ team.giocatori_completi }} completi)</span></td>
+                <td>
+                  <span class="status-pill"
+                    [class.complete]="team.stato_approvazione === 'approvata'"
+                    [class.pending]="team.stato_approvazione === 'in_attesa'"
+                    [class.cancelled]="team.stato_approvazione === 'respinta' || team.stato_approvazione === 'sospesa'">
+                    {{ statusLabel(team.stato_approvazione) }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <a class="link-action" [routerLink]="['/admin/squadre', team.id]">Dettaglio</a>
+                  <a class="link-action" [routerLink]="['/admin/squadre', team.id, 'modifica']">Modifica</a>
+                  @if (team.stato_approvazione === 'in_attesa') {
+                    <button type="button" class="link-action" [disabled]="busy() !== null" (click)="review(team, true)">{{ busy() === team.id ? 'Attendi…' : 'Approva' }}</button>
+                    <button type="button" class="danger-link" [disabled]="busy() !== null" (click)="review(team, false)">{{ busy() === team.id ? 'Attendi…' : 'Respingi' }}</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+  <p class="list-count">{{ rows().length }} squadre</p>
+</main>

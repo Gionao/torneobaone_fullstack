@@ -1,0 +1,112 @@
+<a class="tb-skip-link" href="#profile-details">Vai ai dati del profilo</a>
+<section class="tb-auth-card tb-auth-card--wide" aria-labelledby="profile-title">
+  <app-auth-header
+    titleId="profile-title"
+    title="Profilo e sessione"
+    [subtitle]="'Accesso come ' + (principal()?.displayName ?? 'utente')" />
+
+  @if (successMessage()) {
+    <app-alert variant="success" title="Sessione aggiornata">
+      {{ successMessage() }}
+    </app-alert>
+  }
+  @if (errorMessage()) {
+    <app-alert variant="error" title="Operazione non riuscita">
+      {{ errorMessage() }}
+    </app-alert>
+  }
+
+  @if (principal()) {
+    <div id="profile-details" class="tb-auth-section">
+      <div class="tb-auth-badges" aria-label="Stato account">
+        @for (badge of statusBadges(); track badge.label) {
+          <app-badge-status [label]="badge.label" [variant]="badge.variant" />
+        }
+      </div>
+
+      <dl class="tb-auth-details">
+        @for (row of identityDetails(); track row.label) {
+          <div class="tb-auth-detail">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="tb-auth-section">
+      <h2 class="tb-auth-section__title">Aree disponibili</h2>
+      @if (areas().length > 0) {
+        <ul class="tb-auth-chip-list" aria-label="Aree disponibili">
+          @for (area of areas(); track area.key) {
+            <li><a class="tb-auth-chip" [routerLink]="area.path">{{ area.label }}</a></li>
+          }
+        </ul>
+      } @else {
+        <p class="tb-auth-muted">Nessuna area disponibile per questo account.</p>
+      }
+    </div>
+
+    <div class="tb-auth-section">
+      <h2 class="tb-auth-section__title">Ruoli</h2>
+      @if (roles().length > 0) {
+        <ul class="tb-auth-chip-list" aria-label="Ruoli assegnati">
+          @for (role of roles(); track role) {
+            <li><span class="tb-auth-chip tb-auth-chip--static">{{ role }}</span></li>
+          }
+        </ul>
+      } @else {
+        <p class="tb-auth-muted">Nessun ruolo assegnato.</p>
+      }
+    </div>
+
+    <div class="tb-auth-section">
+      <h2 class="tb-auth-section__title">Capability</h2>
+      @if (capabilities().length > 0) {
+        <ul class="tb-auth-chip-list" aria-label="Capability disponibili">
+          @for (capability of capabilities(); track capability) {
+            <li><span class="tb-auth-chip tb-auth-chip--static">{{ capability }}</span></li>
+          }
+        </ul>
+      } @else {
+        <p class="tb-auth-muted">Nessuna capability aggiuntiva.</p>
+      }
+    </div>
+
+    <div class="tb-auth-actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [loading]="refreshing()"
+        [disabled]="loggingOut()"
+        loadingLabel="Aggiornamento sessione"
+        (click)="refreshSession()">
+        Aggiorna sessione
+      </app-button>
+      <app-button
+        type="button"
+        variant="danger"
+        [loading]="loggingOut()"
+        [disabled]="refreshing()"
+        loadingLabel="Uscita in corso"
+        (click)="logout()">
+        Esci
+      </app-button>
+    </div>
+
+    <nav class="tb-auth-links" aria-label="Link utili">
+      @if (showAreaSelector()) {
+        <a routerLink="/account/aree">Scegli area</a>
+      }
+      <a routerLink="/account/cambia-password">Cambia password</a>
+      <a [routerLink]="landingRoute()">Vai alla tua area</a>
+    </nav>
+  } @else {
+    <app-alert variant="warning" title="Sessione non disponibile">
+      Non risulta una sessione attiva. Accedi di nuovo per visualizzare il profilo.
+    </app-alert>
+    <nav class="tb-auth-links" aria-label="Link utili">
+      <a routerLink="/auth/login">Vai al login</a>
+    </nav>
+  }
+</section>

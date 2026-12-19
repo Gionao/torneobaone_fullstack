@@ -1,0 +1,16 @@
+:host { display: block; }
+.legal-page { padding: clamp(1rem, 4vw, 3rem) 1rem; }
+.legal-shell { max-width: 56rem; margin: 0 auto; }
+.eyebrow { margin:0 0 .35rem; color:#e8c76a; font:700 .78rem/1.2 'Barlow Condensed',sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+h1 { margin:0; color:#fff; font:800 clamp(2rem,6vw,3.2rem)/1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.lead { margin:.75rem 0 0; color:#c7d3de; line-height:1.7; max-width:48rem; }
+.legal-card { margin-top:1.5rem; padding:1.25rem 1.25rem 1rem; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:#122338; }
+h2 { margin:1.25rem 0 .5rem; color:#f0f4f8; font:700 1.1rem/1.2 'Barlow Condensed',sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+h2:first-child { margin-top:0; }
+p { margin:0; color:#c7d3de; line-height:1.75; }
+a { color:#e8c76a; }
+.meta { margin-top:1.25rem; color:#9fb0c2; font-size:.9rem; }
+.actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.25rem; }
+.btn-gold,.btn-outline { display:inline-flex; align-items:center; min-height:44px; padding:.75rem 1rem; border-radius:8px; text-decoration:none; font:800 .9rem/1 'Barlow Condensed',sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+.btn-gold { background:#c9a84c; color:#0d1b2a; }
+.btn-outline { border:1px solid rgba(201,168,76,.35); color:#e8c76a; }

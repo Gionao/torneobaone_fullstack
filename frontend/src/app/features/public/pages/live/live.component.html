@@ -1,0 +1,67 @@
+<div class="live-container">
+  <h1 class="live-title"><span class="live-pill"><span aria-hidden="true"></span> Diretta</span><br>Partita live</h1>
+
+  @if (loading()) {
+    <p class="empty-msg centered">Caricamento diretta…</p>
+  } @else if (error()) {
+    <p class="empty-msg centered">{{ error() }}</p>
+  } @else if (data()?.partita) {
+    @if (data()!.partita; as p) {
+      <div class="scoreboard">
+        <div class="team">
+          @if (p.logo_casa) {
+            <img [src]="p.logo_casa" [alt]="p.casa" width="180" height="180">
+          }
+          <div class="team-name">{{ p.casa }}</div>
+        </div>
+
+        <div class="score">
+          <div class="score-number">{{ data()!.gol_casa }} - {{ data()!.gol_osp }}</div>
+          <div class="phase">{{ p.fase }}</div>
+        </div>
+
+        <div class="team">
+          @if (p.logo_ospite) {
+            <img [src]="p.logo_ospite" [alt]="p.ospite" width="180" height="180">
+          }
+          <div class="team-name">{{ p.ospite }}</div>
+        </div>
+      </div>
+
+      <div class="events">
+        <div>
+          <h3>{{ p.casa }}</h3>
+          @for (e of eventiSquadra(p.id_casa); track e.id) {
+            <div class="event-item">
+              {{ e.minuto ?? '' }}' - {{ iconeEvento[e.tipo] || e.tipo }}
+              @if (e.giocatore_display) { <span> - {{ e.giocatore_display }}</span> }
+            </div>
+          } @empty {
+            <div class="empty-msg">Nessun evento.</div>
+          }
+        </div>
+        <div>
+          <h3>{{ p.ospite }}</h3>
+          @for (e of eventiSquadra(p.id_ospite); track e.id) {
+            <div class="event-item">
+              {{ e.minuto ?? '' }}' - {{ iconeEvento[e.tipo] || e.tipo }}
+              @if (e.giocatore_display) { <span> - {{ e.giocatore_display }}</span> }
+            </div>
+          } @empty {
+            <div class="empty-msg">Nessun evento.</div>
+          }
+        </div>
+      </div>
+
+      <div class="info">
+        📅 {{ formatDate(p.data_ora) }}
+        @if (p.campo) { <br>📍 Campo {{ p.campo }} }
+        <div style="margin-top:1rem;"><a class="btn btn-outline btn-sm" [routerLink]="['/partita', p.id]">Apri il tabellino</a></div>
+      </div>
+    }
+  } @else {
+    <h2 style="text-align:center">Nessuna partita disponibile.</h2>
+  }
+
+  <div class="refresh">Aggiornamento automatico ogni 10 secondi</div>
+</div>

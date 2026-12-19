@@ -1,0 +1,10 @@
+<button
+  [type]="type()"
+  [class]="cssClass()"
+  [disabled]="disabled() || loading()"
+  [attr.aria-busy]="loading()">
+  @if (loading()) {
+    <app-spinner [label]="loadingLabel()" />
+  }
+  <ng-content />
+</button>

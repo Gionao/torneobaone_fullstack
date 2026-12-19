@@ -1,0 +1,39 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>{{ id() ? 'Modifica squadra' : 'Nuova squadra' }}</h1>
+      <p>Inserisci o aggiorna i dati della squadra.</p>
+    </div>
+    <a routerLink="/admin/squadre" class="btn-outline">Torna all'elenco</a>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p class="muted">Caricamento…</p> }
+
+  <section class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Nome squadra *<input class="input" type="text" formControlName="nome" maxlength="80"></label>
+      <label>Colore<input class="input" type="color" formControlName="colore" style="padding:.25rem;"></label>
+      <label>Quota iscrizione (€)<input class="input" type="number" step="0.01" formControlName="quota_iscrizione"></label>
+      <label>Numero giocatori previsto<input class="input" type="number" min="1" max="20" formControlName="numero_giocatori_previsto"></label>
+      <label>Stato approvazione
+        <select class="input" formControlName="stato_approvazione">
+          <option value="in_attesa">In attesa</option>
+          <option value="approvata">Approvata</option>
+          <option value="respinta">Respinta</option>
+          <option value="sospesa">Sospesa</option>
+        </select>
+      </label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" formControlName="autorizzata"> <span>Autorizzata</span></label>
+        <label class="check"><input type="checkbox" formControlName="attiva"> <span>Attiva</span></label>
+      </div>
+      <label class="full">Note approvazione<textarea class="input" rows="3" formControlName="approvazione_note"></textarea></label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva squadra' }}</button>
+        <a routerLink="/admin/squadre" class="btn-outline">Annulla</a>
+      </div>
+    </form>
+  </section>
+</main>

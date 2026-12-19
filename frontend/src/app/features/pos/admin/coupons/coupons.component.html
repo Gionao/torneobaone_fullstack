@@ -1,0 +1,32 @@
+<main class="admin-page">
+  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Coupon</h1><p>Crea e gestisci i coupon sconto.</p></div></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="panel">
+    <h2>{{ editingId() ? 'Modifica coupon' : 'Nuovo coupon' }}</h2>
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Codice *<input class="input" type="text" formControlName="code"></label>
+      <label>Valore sconto *<input class="input" type="number" step="0.01" formControlName="discount_value"></label>
+      <label>Tipo sconto
+        <select class="input" formControlName="discount_type"><option value="fixed">Fisso (€)</option><option value="percent">Percentuale (%)</option></select>
+      </label>
+      <label>Restrizione prodotto
+        <select class="input" formControlName="product_type_restriction"><option value="any">Tutti</option><option value="food">Cibo</option><option value="drink">Bevande</option></select>
+      </label>
+      <label class="check"><input type="checkbox" formControlName="is_used"> <span>Già usato</span></label>
+      <div class="actions-row full"><button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : (editingId() ? 'Salva' : 'Crea coupon') }}</button>@if (editingId()) { <button type="button" class="btn-outline" (click)="reset()">Annulla</button> }</div>
+    </form>
+  </section>
+  <section class="table-card">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun coupon</strong></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Codice</th><th>Sconto</th><th>Restrizione</th><th>Stato</th><th></th></tr></thead><tbody>
+      @for (c of rows(); track c.id) { <tr>
+        <td><strong>{{ c.code }}</strong></td>
+        <td>{{ c.discount_type === 'percent' ? (c.discount_value + '%') : ('€ ' + (c.discount_value | number:'1.2-2')) }}</td>
+        <td>{{ c.product_type_restriction }}</td>
+        <td><span class="status-pill" [class.cancelled]="c.is_used" [class.complete]="!c.is_used">{{ c.is_used ? 'Usato' : 'Disponibile' }}</span></td>
+        <td class="actions"><button type="button" class="link-action" (click)="edit(c)">Modifica</button><button type="button" class="danger-link" (click)="remove(c)">Elimina</button></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+</main>

@@ -1,0 +1,31 @@
+@if (principal()) {
+  <div class="tb-area-switcher">
+    <div class="tb-area-switcher__current" aria-live="polite">
+      <span class="tb-area-switcher__eyebrow">Area corrente</span>
+      <strong class="tb-area-switcher__area">{{ currentArea()?.label ?? 'Area privata' }}</strong>
+      @if (roleLabel()) {
+        <span class="tb-area-switcher__role">Ruolo: {{ roleLabel() }}</span>
+      }
+    </div>
+
+    @if (canSwitch()) {
+      <details class="tb-area-switcher__menu">
+        <summary class="tb-area-switcher__summary">Cambia area</summary>
+        <ul class="tb-area-switcher__list" aria-label="Aree disponibili">
+          @for (option of areas(); track option.key) {
+            <li>
+              <a
+                class="tb-area-switcher__option"
+                [class.is-current]="option.current"
+                [routerLink]="option.path"
+                [attr.aria-current]="option.current ? 'page' : null">
+                <span class="tb-area-switcher__option-label">{{ option.label }}</span>
+                <span class="tb-area-switcher__option-description">{{ option.description }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  </div>
+}

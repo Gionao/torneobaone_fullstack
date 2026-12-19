@@ -1,0 +1,65 @@
+<main class="pos-page">
+  <header class="page-header"><div><p class="eyebrow">POS</p><h1>Operatore</h1><p>Crea ordini e gestisci il servizio.</p></div><button class="btn-outline" type="button" (click)="load()">Aggiorna</button></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
+  <div class="pos-layout">
+    <section class="panel">
+      <h2>Prodotti</h2>
+      <div class="products-grid">
+        @for (p of products(); track p.id) {
+          <button type="button" class="product-btn" (click)="add(p)">
+            <span class="pname">{{ p.name }}</span>
+            <span class="pmeta">{{ p.category_name }}</span>
+            <strong>€ {{ p.price | number:'1.2-2' }}</strong>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Nuovo ordine</h2>
+      <div class="form-grid">
+        <label>Cliente<input class="input" [ngModel]="customerName()" (ngModelChange)="customerName.set($event)"></label>
+        <label>Tavolo<input class="input" [ngModel]="tableNumber()" (ngModelChange)="tableNumber.set($event)"></label>
+        <label>Coperti<input class="input" type="number" min="1" [ngModel]="covers()" (ngModelChange)="covers.set($event)"></label>
+        <label class="check"><input type="checkbox" [ngModel]="isTakeaway()" (ngModelChange)="isTakeaway.set($event)"> <span>Asporto</span></label>
+      </div>
+      @if (cart().length === 0) { <p class="muted">Nessun prodotto nel carrello.</p> }
+      @else {
+        <ul class="cart-list">
+          @for (i of cart(); track i.product.id + '-' + i.note) {
+            <li><span>{{ i.product.name }} <small class="muted">x{{ i.quantity }}</small></span><span class="cart-actions"><button type="button" class="mini" (click)="dec(i)">-</button><button type="button" class="mini" (click)="inc(i)">+</button><button type="button" class="mini danger" (click)="remove(i)">x</button></span></li>
+          }
+        </ul>
+        <p class="total">Totale prodotti: <strong>€ {{ total() | number:'1.2-2' }}</strong></p>
+      }
+      <div class="actions-row">
+        <button class="btn-gold" type="button" (click)="submit()" [disabled]="saving() || cart().length === 0">{{ saving() ? 'Invio…' : 'Invia ordine' }}</button>
+        <button class="btn-outline" type="button" (click)="clear()">Svuota</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Ordini attivi</h2>
+    @if (orders().length === 0) { <p class="muted">Nessun ordine attivo.</p> }
+    @else {
+      <div class="orders-grid">
+        @for (o of orders(); track o.id) {
+          <article class="order-card">
+            <div class="order-head"><strong>#{{ o.daily_number }} {{ o.customer_name || '' }}</strong><span class="status-pill pending">{{ o.status }}</span></div>
+            <p class="muted">{{ o.table_number ? ('Tavolo ' + o.table_number) : '' }} {{ o.is_takeaway ? '· Asporto' : '' }}</p>
+            <ul class="simple-list">@for (it of (o.items || []); track it.id) { <li><span>{{ it.quantity }}x {{ it.product_name }}</span></li> }</ul>
+            <p><strong>€ {{ o.total_amount | number:'1.2-2' }}</strong></p>
+            <div class="actions-row">
+              <button class="mini" type="button" (click)="setStatus(o,'preparing')">In prep.</button>
+              <button class="mini" type="button" (click)="setStatus(o,'ready')">Pronto</button>
+              <button class="mini" type="button" (click)="setStatus(o,'delivered')">Consegnato</button>
+              <button class="mini danger" type="button" (click)="cancel(o)">Annulla</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

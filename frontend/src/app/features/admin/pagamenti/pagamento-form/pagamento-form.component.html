@@ -1,0 +1,45 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>{{ id() ? 'Modifica transazione' : 'Nuova transazione' }}</h1>
+      <p>Registra un pagamento per una squadra.</p>
+    </div>
+    <a routerLink="/admin/pagamenti/transazioni" class="btn-outline">Torna ai pagamenti</a>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p class="muted">Caricamento…</p> }
+
+  <section class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Squadra *
+        <select class="input" formControlName="id_squadra">
+          <option [ngValue]="0">Seleziona squadra</option>
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+        </select>
+      </label>
+      <label>Metodo pagamento *
+        <select class="input" formControlName="id_metodo_pagamento">
+          <option [ngValue]="0">Seleziona metodo</option>
+          @for (m of metodi(); track m.id) { <option [ngValue]="m.id">{{ m.nome }}</option> }
+        </select>
+      </label>
+      <label>Importo (€) *<input class="input" type="number" step="0.01" min="0.01" formControlName="importo"></label>
+      <label>Data pagamento *<input class="input" type="date" formControlName="data_pagamento"></label>
+      <label>Stato
+        <select class="input" formControlName="stato">
+          <option value="confermata">Confermata</option>
+          <option value="in_attesa">In attesa</option>
+          <option value="annullata">Annullata</option>
+        </select>
+      </label>
+      <div></div>
+      <label class="full">Note<textarea class="input" rows="3" formControlName="note"></textarea></label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva transazione' }}</button>
+        <a routerLink="/admin/pagamenti/transazioni" class="btn-outline">Annulla</a>
+      </div>
+    </form>
+  </section>
+</main>

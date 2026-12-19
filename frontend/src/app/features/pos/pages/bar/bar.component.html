@@ -1,0 +1,19 @@
+<main class="pos-page">
+  <header class="page-header"><div><p class="eyebrow">POS</p><h1>Bar</h1><p>Ordini bar da preparare.</p></div><button class="btn-outline" type="button" (click)="load()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna' }}</button></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (!loading() && orders().length === 0) { <p class="muted">Nessun ordine bar attivo.</p> }
+  <div class="orders-grid">
+    @for (o of orders(); track o.id) {
+      <article class="order-card">
+        <div class="order-head"><strong>#{{ o.daily_number }} {{ o.customer_name || '' }}</strong><span class="status-pill">{{ o.status }}</span></div>
+        <p class="muted">{{ o.created_at | date:'HH:mm' }} {{ o.table_number ? ('· Tavolo ' + o.table_number) : '' }}</p>
+        <ul class="simple-list">@for (it of o.items; track it.id) { <li><span><strong>{{ it.quantity }}x</strong> {{ it.product_name }}</span></li> }</ul>
+        <div class="actions-row">
+          <button class="mini" type="button" (click)="setStatus(o,'preparing')">In preparazione</button>
+          <button class="mini" type="button" (click)="setStatus(o,'ready')">Pronto</button>
+          <button class="mini" type="button" (click)="setStatus(o,'delivered')">Consegnato</button>
+        </div>
+      </article>
+    }
+  </div>
+</main>

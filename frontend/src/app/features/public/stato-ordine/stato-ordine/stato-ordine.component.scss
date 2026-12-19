@@ -1,0 +1,30 @@
+:host { display: block; }
+.track-page { padding: clamp(1rem, 4vw, 3rem) 1rem; }
+.track-shell { max-width: 48rem; margin: 0 auto; }
+.eyebrow { margin:0 0 .35rem; color:#e8c76a; font:700 .78rem/1.2 'Barlow Condensed',sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+h1 { margin:0; color:#fff; font:800 clamp(2rem,6vw,3.2rem)/1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.lead { margin:.75rem 0 0; color:#c7d3de; line-height:1.6; }
+.track-form { display:flex; gap:.75rem; align-items:end; margin-top:1.5rem; flex-wrap:wrap; }
+.field { display:grid; gap:.35rem; flex:1 1 260px; color:#dbe5ee; font-size:.9rem; }
+.input { min-height:48px; padding:.75rem .9rem; border-radius:8px; border:1px solid rgba(240,244,248,.18); background:#0a1724; color:#f0f4f8; font:inherit; width:100%; box-sizing:border-box; }
+.btn-gold { min-height:48px; padding:.8rem 1.2rem; border:0; border-radius:8px; background:#c9a84c; color:#0d1b2a; font:800 .95rem/1 'Barlow Condensed',sans-serif; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+.btn-gold:disabled { opacity:.7; }
+.alert.error { margin-top:1rem; padding:.9rem 1rem; border-radius:10px; background:rgba(180,50,50,.14); border:1px solid rgba(220,90,90,.35); color:#ffd7d7; }
+.order-card { margin-top:1.5rem; padding:1.25rem; border:1px solid rgba(201,168,76,.2); border-radius:14px; background:linear-gradient(160deg,#16263a,#122338); }
+.order-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; flex-wrap:wrap; }
+.order-num { margin:0; color:#fff; font:800 1.6rem/1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.muted { margin:.35rem 0 0; color:#aebccc; }
+.status-pill { display:inline-flex; padding:.35rem .75rem; border-radius:999px; font-size:.8rem; font-weight:800; }
+.status-pill.pending { background:rgba(201,168,76,.14); color:#e8c76a; }
+.status-pill.ready { background:rgba(90,160,255,.16); color:#b9d7ff; }
+.status-pill.ok { background:rgba(70,170,100,.18); color:#bfe8c9; }
+.status-pill.bad { background:rgba(180,80,80,.18); color:#ffbcbc; }
+.order-meta { display:flex; gap:.75rem 1.25rem; flex-wrap:wrap; margin-top:1rem; color:#d7e2ec; font-size:.92rem; }
+.items { margin-top:1.25rem; }
+.items h2 { margin:0 0 .75rem; color:#e8c76a; font:700 1.1rem/1.1 'Barlow Condensed',sans-serif; text-transform:uppercase; }
+.items ul { list-style:none; margin:0; padding:0; display:grid; gap:.55rem; }
+.items li { display:flex; justify-content:space-between; gap:1rem; padding:.6rem 0; border-bottom:1px solid rgba(255,255,255,.07); color:#eaf0f5; }
+.item-price { white-space:nowrap; color:#d7e2ec; }
+.note { color:#aebccc; }
+.order-total { display:flex; justify-content:space-between; gap:1rem; margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(201,168,76,.2); color:#fff; font-size:1.05rem; }
+@media (max-width:640px){ .track-form{flex-direction:column;align-items:stretch;} .items li,.order-total,.order-head{flex-direction:column;align-items:flex-start;} }

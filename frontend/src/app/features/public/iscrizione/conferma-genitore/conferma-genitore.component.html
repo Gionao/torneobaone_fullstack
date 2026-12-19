@@ -1,0 +1,23 @@
+<main class="app-shell">
+  <section class="card-shell">
+    <div class="brand-row">
+      <img src="assets/brand/01_loghi/png/logo_scudetto_compatto.png" alt="">
+      <h1>Conferma iscrizione</h1>
+    </div>
+    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+    @if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+
+    @if (token() && !success()) {
+      <p class="subtle">Conferma i consensi per completare l'iscrizione del minorenne.</p>
+      <form class="player-form" [formGroup]="form" (ngSubmit)="submit()">
+        <p class="required-note">Privacy e regolamento sono necessari per confermare. Il consenso a foto e video è facoltativo.</p>
+        <label class="check-item"><input type="checkbox" formControlName="accetta_privacy"> Accetto l'informativa privacy. <span class="required-mark" aria-hidden="true">*</span></label>
+        <label class="check-item"><input type="checkbox" formControlName="accetta_regolamento"> Accetto il regolamento del torneo. <span class="required-mark" aria-hidden="true">*</span></label>
+        <label class="check-item"><input type="checkbox" formControlName="accetta_foto"> Acconsento all'uso di foto e video (facoltativo).</label>
+        <button class="btn btn-gold" type="submit" [disabled]="submitting()">{{ submitting() ? 'Invio…' : 'Conferma iscrizione' }}</button>
+      </form>
+    } @else {
+      <div class="inline-actions" style="justify-content:center;"><a routerLink="/" class="btn btn-gold">Torna al sito</a></div>
+    }
+  </section>
+</main>

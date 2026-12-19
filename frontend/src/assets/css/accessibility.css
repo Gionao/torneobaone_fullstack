@@ -1,0 +1,25 @@
+/* Global keyboard/focus accessibility */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
+}
+:where(a, button, [role='button']) {
+  cursor: pointer;
+}
+:where(button:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+}
+.skip-link:focus-visible {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10000;
+  padding: .75rem 1rem;
+  background: #e8c76a;
+  color: #0d1b2a;
+  border-radius: 8px;
+}

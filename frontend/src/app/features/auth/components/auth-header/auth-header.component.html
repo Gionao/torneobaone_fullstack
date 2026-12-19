@@ -1,0 +1,11 @@
+<div class="tb-auth-brand">
+  <img src="assets/brand/loghi/png/logo_scudetto_compatto.png" alt="Scudetto del Torneo Baone">
+</div>
+<p class="tb-auth-eyebrow">Torneo Calcio a 5 Baone</p>
+<h1 [id]="titleId()" class="tb-auth-title">{{ title() }}</h1>
+@if (subtitle()) {
+  <p class="tb-auth-subtitle">{{ subtitle() }}</p>
+}
+@if (description()) {
+  <p class="tb-auth-description">{{ description() }}</p>
+}

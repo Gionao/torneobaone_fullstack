@@ -1,0 +1,13 @@
+<main class="registrations">
+  <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Iscrizioni</h1><p>Controlla le verifiche e lo stato delle registrazioni dei giocatori.</p></div><button class="refresh" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna elenco' }}</button></header>
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  <section class="filter-panel" aria-label="Filtri iscrizioni"><form class="filters" (ngSubmit)="load()"><label class="search-field">Cerca<input type="search" name="q" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Giocatore, email o squadra"></label><label>Stato<select name="status" [ngModel]="status()" (ngModelChange)="status.set($event)"><option value="">Tutti gli stati</option><option value="invitato">Invitato</option><option value="email_da_verificare">Email da verificare</option><option value="in_attesa_genitore">In attesa genitore</option><option value="completo">Completa</option><option value="annullato">Annullata</option></select></label><button class="filter-button" type="submit">Filtra</button></form></section>
+  <section class="table-card" aria-label="Elenco iscrizioni">
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento iscrizioni…</div> }
+    @else if (rows().length === 0) { <div class="empty-state"><strong>Nessuna iscrizione trovata</strong><span>Prova a modificare i filtri oppure aggiorna l’elenco.</span></div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Giocatore</th><th>Squadra</th><th>Stato</th><th>Email</th><th>Età</th><th><span class="visually-hidden">Azioni</span></th></tr></thead><tbody>
+      @for (row of rows(); track row.id) { <tr><td><strong>{{ row.nome }} {{ row.cognome }}</strong><small>#{{ row.id }}</small></td><td>{{ row.nome_squadra }}</td><td><span class="status-pill" [class.complete]="row.stato_iscrizione === 'completo'" [class.cancelled]="row.stato_iscrizione === 'annullato'">{{ statusLabel(row.stato_iscrizione) }}</span></td><td><span [class.email-ok]="row.stato_email">{{ row.email || '—' }}</span><small>{{ row.stato_email ? 'Verificata' : 'Non verificata' }}</small></td><td>{{ row.minorenne ? 'Minorenne' : 'Maggiorenne' }}</td><td class="actions"><button type="button" class="cancel-button" [disabled]="row.stato_iscrizione === 'annullato' || updating() !== null" (click)="cancel(row)">{{ updating() === row.id ? 'Attendi…' : row.stato_iscrizione === 'annullato' ? 'Annullata' : 'Annulla' }}</button></td></tr> }
+    </tbody></table></div> }
+  </section>
+  <p class="list-count">{{ rows().length }} {{ rows().length === 1 ? 'iscrizione' : 'iscrizioni' }}</p>
+</main>

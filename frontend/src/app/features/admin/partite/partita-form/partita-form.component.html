@@ -1,0 +1,44 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>{{ id() ? 'Modifica partita' : 'Nuova partita' }}</h1>
+      <p>Imposta fase, squadre e data della partita.</p>
+    </div>
+    <a routerLink="/admin/partite" class="btn-outline">Torna all'elenco</a>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (loading()) { <p class="muted">Caricamento…</p> }
+
+  <section class="panel">
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Fase *
+        <select class="input" formControlName="id_fase">
+          <option [ngValue]="0">Seleziona fase</option>
+          @for (f of fasi(); track f.id) { <option [ngValue]="f.id">{{ f.nome }}</option> }
+        </select>
+      </label>
+      <label>Data e ora<input class="input" type="datetime-local" formControlName="data_ora"></label>
+      <label>Squadra casa *
+        <select class="input" formControlName="id_squadra_casa">
+          <option [ngValue]="0">Seleziona squadra</option>
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+        </select>
+      </label>
+      <label>Squadra ospite *
+        <select class="input" formControlName="id_squadra_osp">
+          <option [ngValue]="0">Seleziona squadra</option>
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+        </select>
+      </label>
+      <label>Campo<input class="input" type="text" formControlName="campo" maxlength="80"></label>
+      <div></div>
+      <label class="full">Note<textarea class="input" rows="3" formControlName="note"></textarea></label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva partita' }}</button>
+        <a routerLink="/admin/partite" class="btn-outline">Annulla</a>
+      </div>
+    </form>
+  </section>
+</main>

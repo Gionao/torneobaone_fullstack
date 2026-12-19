@@ -1,0 +1,11 @@
+<div [class]="cssClass()" [attr.role]="role()" aria-live="polite">
+  <span aria-hidden="true">{{ variant() === 'error' ? '!' : variant() === 'success' ? '✓' : 'i' }}</span>
+  <div>
+    @if (title()) {
+      <p class="tb-alert__title">{{ title() }}</p>
+    }
+    <div class="tb-alert__body">
+      <ng-content />
+    </div>
+  </div>
+</div>
