@@ -78,7 +78,7 @@
         type="button"
         variant="secondary"
         [loading]="refreshing()"
-        [disabled]="loggingOut()"
+        [disabled]="loggingOut() || deletingAccount()"
         loadingLabel="Aggiornamento sessione"
         (click)="refreshSession()">
         Aggiorna sessione
@@ -87,11 +87,27 @@
         type="button"
         variant="danger"
         [loading]="loggingOut()"
-        [disabled]="refreshing()"
+        [disabled]="refreshing() || deletingAccount()"
         loadingLabel="Uscita in corso"
         (click)="logout()">
         Esci
       </app-button>
+    </div>
+
+    <div class="tb-auth-section tb-auth-section--danger">
+      <h2 class="tb-auth-section__title">Gestione account</h2>
+      <p class="tb-auth-muted">Puoi richiedere la disattivazione del tuo account. Dopo la richiesta l’accesso verrà bloccato e l’organizzazione potrà gestire la cancellazione.</p>
+      <div class="tb-auth-actions">
+        <app-button
+          type="button"
+          variant="danger"
+          [loading]="deletingAccount()"
+          [disabled]="refreshing() || loggingOut()"
+          loadingLabel="Invio richiesta"
+          (click)="requestAccountDeletion()">
+          Richiedi cancellazione account
+        </app-button>
+      </div>
     </div>
 
     <nav class="tb-auth-links" aria-label="Link utili">

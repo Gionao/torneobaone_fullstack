@@ -273,12 +273,24 @@ export async function resetPassword(token: string, password: string): Promise<vo
 }
 
 export async function requestAccountDeletion(principal: Principal): Promise<void> {
+  const user = await queryOne<{ id: number; nome: string | null; cognome: string | null; email: string | null; username: string | null }>(
+    `SELECT id, nome, cognome, email, username FROM utenti WHERE id = $1`,
+    [principal.userId],
+  );
   await withTransaction(async (client) => {
     await client.query(
       `UPDATE utenti SET attivo = FALSE, accesso_abilitato = FALSE, token_version = token_version + 1 WHERE id = $1`,
       [principal.userId],
     );
     await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [principal.userId]);
+  });
+
+  const displayName = [user?.nome, user?.cognome].filter(Boolean).join(' ').trim() || user?.username || principal.displayName || `Utente #${principal.userId}`;
+  await mailer.sendAccountDeletionRequest({
+    userId: principal.userId,
+    displayName,
+    email: user?.email ?? (principal.kind !== 'staff' ? principal.email : null),
+    kind: principal.kind,
   });
 }
 

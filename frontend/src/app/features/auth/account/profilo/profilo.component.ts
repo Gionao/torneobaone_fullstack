@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { AREAS } from '@core/config/areas.config';
 import { AreaRedirectService } from '@core/auth/services/area-redirect.service';
 import { AuthService } from '@core/auth/services/auth.service';
@@ -33,6 +34,7 @@ export class ProfiloComponent {
   private readonly router = inject(Router);
   private readonly session = inject(SessionStore);
   private readonly areaRedirect = inject(AreaRedirectService);
+  private readonly http = inject(HttpClient);
 
   readonly principal = this.session.principal;
   readonly roles = this.session.roles;
@@ -40,6 +42,7 @@ export class ProfiloComponent {
   readonly mustChangePassword = this.session.mustChangePassword;
   readonly refreshing = signal(false);
   readonly loggingOut = signal(false);
+  readonly deletingAccount = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -145,6 +148,26 @@ export class ProfiloComponent {
     ).subscribe({
       next: () => { void this.router.navigate(['/auth/login']); },
       error: () => { void this.router.navigate(['/auth/login']); },
+    });
+  }
+
+  requestAccountDeletion(): void {
+    if (this.deletingAccount() || this.loggingOut() || this.refreshing()) return;
+    if (!confirm('Vuoi richiedere la cancellazione del tuo account? L’accesso verrà disattivato.')) return;
+    this.deletingAccount.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    this.http.post('/api/auth/account-deletion-request', {}).pipe(
+      finalize(() => this.deletingAccount.set(false)),
+    ).subscribe({
+      next: () => {
+        this.auth.clearSession();
+        void this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        this.errorMessage.set(extractAuthError(err, 'Richiesta di cancellazione non riuscita. Riprova.'));
+      },
     });
   }
 }

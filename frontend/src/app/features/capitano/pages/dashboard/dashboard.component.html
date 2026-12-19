@@ -15,13 +15,6 @@
       <section class="team-card register-card"><div class="card-icon" aria-hidden="true">⚽</div><h2>Inizia l’iscrizione</h2><p>Inserisci il nome della squadra. Dopo la verifica dello staff potrai invitare i giocatori e completare le loro iscrizioni.</p><form (ngSubmit)="createTeam()"><label for="team-name">Nome squadra</label><div class="team-input"><input id="team-name" name="teamName" [ngModel]="teamName()" (ngModelChange)="teamName.set($event)" maxlength="80" required placeholder="Es. Baone United"><button type="submit" [disabled]="saving()">{{ saving() ? 'Invio…' : 'Invia richiesta' }}</button></div></form></section>
     }
 
-    <section class="team-card account-card">
-      <p class="eyebrow">Account</p>
-      <h2>Gestione account</h2>
-      <p class="account-text">Se non vuoi più utilizzare l’account capitano, puoi richiederne la disattivazione. L’accesso verrà bloccato e la richiesta verrà gestita dall’organizzazione.</p>
-      <button type="button" class="danger-btn" (click)="requestAccountDeletion()" [disabled]="deleting()">
-        {{ deleting() ? 'Richiesta in corso…' : 'Richiedi cancellazione account' }}
-      </button>
-    </section>
+
   }
 </main>

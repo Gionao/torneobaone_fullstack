@@ -98,3 +98,12 @@ export const sendParentConsent = (to: string, nome: string, nomeGiocatore: strin
     buttonUrl: link('/iscrizione/conferma-genitore', token),
     note: 'Il link è valido per 72 ore.',
   }));
+
+export const sendAccountDeletionRequest = (details: { userId: number; displayName: string; email: string | null; kind: string }) =>
+  send('torneobaone@gmail.com', 'Richiesta cancellazione account', renderEmail({
+    preheader: 'Un utente ha richiesto la cancellazione del proprio account.',
+    title: 'Richiesta cancellazione account',
+    intro: `È stata ricevuta una richiesta di cancellazione/disattivazione account. Utente: ${details.displayName} (ID utente: ${details.userId}, tipo: ${details.kind}${details.email ? `, email: ${details.email}` : ''}). L’accesso è stato disattivato automaticamente; verifica la richiesta e procedi con l’eventuale cancellazione definitiva dai dati amministrativi.`,
+    note: 'Questa email è stata generata automaticamente dal sistema Torneo Baone.',
+    footer: 'Messaggio interno di gestione account.',
+  }));
