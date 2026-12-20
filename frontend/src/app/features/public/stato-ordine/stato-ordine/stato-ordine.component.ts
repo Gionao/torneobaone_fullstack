@@ -25,19 +25,20 @@ export class StatoOrdineComponent implements OnInit {
   readonly result = signal<{ order: Order; items: OrderItem[] } | null>(null);
 
   ngOnInit(): void {
-    const q = this.route.snapshot.queryParamMap.get('codice') || this.route.snapshot.queryParamMap.get('token') || this.route.snapshot.queryParamMap.get('t');
+    const q = this.route.snapshot.queryParamMap.get('id') || this.route.snapshot.queryParamMap.get('codice') || this.route.snapshot.queryParamMap.get('token') || this.route.snapshot.queryParamMap.get('t');
     if (q) { this.code.set(q.trim()); this.search(); }
   }
 
   search(): void {
-    const token = this.code().trim();
-    if (!token) { this.error.set('Inserisci il codice ordine.'); return; }
+    const raw = String(this.code() ?? '').trim();
+    const id = Number(raw);
+    if (!raw || !Number.isSafeInteger(id) || id < 1) { this.error.set('Inserisci un ID ordine valido.'); return; }
     this.loading.set(true); this.error.set(''); this.result.set(null);
-    this.http.get<{ order: Order; items: OrderItem[] }>(`/api/public/ordini/${encodeURIComponent(token)}`)
+    this.http.get<{ order: Order; items: OrderItem[] }>(`/api/public/ordini/${encodeURIComponent(String(id))}`)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (r) => this.result.set(r),
-        error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Ordine non trovato. Controlla il codice.'),
+        error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Ordine non trovato. Controlla l’ID.'),
       });
   }
 

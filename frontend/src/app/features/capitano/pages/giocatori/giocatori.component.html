@@ -72,6 +72,7 @@
               <tr>
                 <th>Nome</th>
                 <th>Email</th>
+                <th>Maglia</th>
                 <th>Stato</th>
                 <th>Azioni</th>
               </tr>
@@ -81,6 +82,15 @@
                 <tr>
                   <td data-label="Nome"><strong>{{ g.nome }} {{ g.cognome }}</strong></td>
                   <td data-label="Email" class="email-cell">{{ g.email || '—' }}</td>
+                  <td data-label="Maglia">
+                    <div class="number-cell">
+                      <input class="tb-input tb-input--sm number-input" type="number" min="0" max="99" inputmode="numeric"
+                        [value]="draftNumbers()[g.id] || ''"
+                        (input)="setDraftNumber(g.id, $any($event.target).value)"
+                        placeholder="N°">
+                      <button type="button" class="btn btn-sm btn-outline" (click)="saveNumber(g)" [disabled]="saving()">Salva</button>
+                    </div>
+                  </td>
                   <td data-label="Stato">
                     <span class="state-pill" [class.ok]="g.stato_iscrizione === 'completo'" [class.warn]="g.stato_iscrizione === 'in_attesa_genitore' || g.stato_iscrizione === 'email_da_verificare'">
                       {{ statusLabel(g.stato_iscrizione) }}

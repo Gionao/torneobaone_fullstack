@@ -2,3 +2,7 @@
 .captain-page { display: grid; gap: 1rem; }
 .captain-panel__header { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
 .muted { color: var(--tb-text-muted, #9fb0bf); font-size: .9rem; }
+@media (max-width: 40rem) {
+  :host .admin-table.tb-table--stack { min-width: 0 !important; }
+  .admin-table-wrap { overflow-x: visible; }
+}

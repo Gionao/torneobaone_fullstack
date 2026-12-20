@@ -1,19 +1,59 @@
 <main class="pos-page">
   <header class="page-header"><div><p class="eyebrow">POS</p><h1>Operatore</h1><p>Crea ordini e gestisci il servizio.</p></div><button class="btn-outline" type="button" (click)="load()">Aggiorna</button></header>
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (lastOrder(); as t) {
+    <div class="success-banner" role="status">
+      Ordine #{{ t.dailyNumber }} creato. ID ordine: <strong>{{ t.id }}</strong>
+      <span class="muted"> (stato ordine: /stato-ordine?id={{ t.id }})</span>
+    </div>
+  }
 
   <div class="pos-layout">
     <section class="panel">
       <h2>Prodotti</h2>
-      <div class="products-grid">
-        @for (p of products(); track p.id) {
-          <button type="button" class="product-btn" (click)="add(p)">
-            <span class="pname">{{ p.name }}</span>
-            <span class="pmeta">{{ p.category_name }}</span>
-            <strong>€ {{ p.price | number:'1.2-2' }}</strong>
-          </button>
-        }
-      </div>
+      @for (group of productsByCategory(); track group.name) {
+        <div class="category-block">
+          <h3 class="category-title">{{ group.name }}</h3>
+          <div class="products-grid">
+            @for (p of group.products; track p.id) {
+              <button type="button" class="product-btn" (click)="add(p)">
+                <span class="pname">{{ p.name }}</span>
+                <strong>€ {{ p.price | number:'1.2-2' }}</strong>
+                @if (p.ingredients?.length) { <small class="pmeta">Personalizzabile</small> }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (customizing(); as cp) {
+        <div class="customize-box">
+          <h3>Personalizza: {{ cp.name }}</h3>
+          <div class="customize-cols">
+            <div>
+              <p class="field-label">Rimuovi ingredienti</p>
+              @for (ing of (cp.ingredients || []); track ing.id) {
+                @if (ing.is_removable) {
+                  <label class="check"><input type="checkbox" [checked]="removedIds().includes(ing.id)" (change)="toggleRemoved(ing)"> <span>Senza {{ ing.name }}</span></label>
+                }
+              }
+            </div>
+            <div>
+              <p class="field-label">Aggiungi / extra</p>
+              @for (ing of (cp.ingredients || []); track ing.id) {
+                @if (ing.is_extra) {
+                  <label class="check"><input type="checkbox" [checked]="addedIds().includes(ing.id)" (change)="toggleAdded(ing)"> <span>+ {{ ing.name }} @if (ing.extra_price) { <small class="muted">(€ {{ ing.extra_price | number:'1.2-2' }})</small> }</span></label>
+                }
+              }
+              @if (!(cp.ingredients || []).length) { <p class="muted">Nessun ingrediente configurato.</p> }
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn-gold" (click)="confirmCustomization()">Aggiungi al carrello</button>
+            <button type="button" class="btn-outline" (click)="closeCustomization()">Annulla</button>
+          </div>
+        </div>
+      }
     </section>
 
     <section class="panel">
@@ -27,8 +67,14 @@
       @if (cart().length === 0) { <p class="muted">Nessun prodotto nel carrello.</p> }
       @else {
         <ul class="cart-list">
-          @for (i of cart(); track i.product.id + '-' + i.note) {
-            <li><span>{{ i.product.name }} <small class="muted">x{{ i.quantity }}</small></span><span class="cart-actions"><button type="button" class="mini" (click)="dec(i)">-</button><button type="button" class="mini" (click)="inc(i)">+</button><button type="button" class="mini danger" (click)="remove(i)">x</button></span></li>
+          @for (i of cart(); track i.product.id + '-' + i.note + '-' + modLabel(i)) {
+            <li>
+              <span>
+                {{ i.product.name }} <small class="muted">x{{ i.quantity }}</small>
+                @if (modLabel(i)) { <small class="sub mod">{{ modLabel(i) }}</small> }
+              </span>
+              <span class="cart-actions"><button type="button" class="mini" (click)="dec(i)">-</button><button type="button" class="mini" (click)="inc(i)">+</button><button type="button" class="mini danger" (click)="remove(i)">x</button></span>
+            </li>
           }
         </ul>
         <p class="total">Totale prodotti: <strong>€ {{ total() | number:'1.2-2' }}</strong></p>

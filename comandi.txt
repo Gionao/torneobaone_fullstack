@@ -1,0 +1,2 @@
+avviare il FE in modo che tutti possano collagarsi dalla LAN:
+ npx ng serve --host 0.0.0.0 --port 4200

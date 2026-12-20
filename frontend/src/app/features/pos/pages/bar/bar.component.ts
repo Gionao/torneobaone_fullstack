@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
@@ -10,15 +10,25 @@ import { finalize } from 'rxjs';
   templateUrl: './bar.component.html',
   styleUrl: './bar.component.scss',
 })
-export class BarComponent implements OnInit {
+export class BarComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly orders = signal<any[]>([]);
-  ngOnInit(): void { this.load(); }
-  load(): void {
-    this.loading.set(true);
-    this.http.get<{ orders: any[] }>('/api/pos/orders/active').pipe(finalize(() => this.loading.set(false))).subscribe({
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
+
+  ngOnInit(): void {
+    this.load();
+    this.refreshTimer = setInterval(() => this.load(true), 6500);
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshTimer) clearInterval(this.refreshTimer);
+  }
+
+  load(silent = false): void {
+    if (!silent) this.loading.set(true);
+    this.http.get<{ orders: any[] }>('/api/pos/orders/active').pipe(finalize(() => { if (!silent) this.loading.set(false); })).subscribe({
       next: (r) => { this.orders.set((r.orders ?? []).map((o: any) => ({ ...o, items: (o.items ?? []).filter((i: any) => i.department === 'bar') })).filter((o: any) => o.items.length > 0)); this.error.set(''); },
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile caricare gli ordini.'),
     });

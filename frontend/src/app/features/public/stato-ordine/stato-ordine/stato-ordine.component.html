@@ -2,12 +2,12 @@
   <div class="track-shell">
     <p class="eyebrow">POS Torneo</p>
     <h1>Stato ordine</h1>
-    <p class="lead">Inserisci il codice di tracciamento per vedere lo stato del tuo ordine.</p>
+    <p class="lead">Inserisci l’ID ordine per vedere lo stato del tuo ordine.</p>
 
     <form class="track-form" (ngSubmit)="search()">
       <label class="field">
-        <span>Codice ordine</span>
-        <input class="input" type="text" name="code" [ngModel]="code()" (ngModelChange)="code.set($event)" placeholder="Es. codice ricevuto alla cassa" autocomplete="off">
+        <span>ID ordine</span>
+        <input class="input" type="text" name="code" [ngModel]="code()" (ngModelChange)="code.set($event)" placeholder="Es. 123" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
       </label>
       <button class="btn-gold" type="submit" [disabled]="loading()">{{ loading() ? 'Ricerca…' : 'Controlla stato' }}</button>
     </form>

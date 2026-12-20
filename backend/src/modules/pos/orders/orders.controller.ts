@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express';
-import { badRequest, notFound } from '../../../common/errors';
+import { badRequest, forbidden, notFound } from '../../../common/errors';
 import { query, queryOne, withTransaction } from '../../../db/pool';
 
 async function nextDailyNumber(): Promise<number> {
@@ -36,8 +36,23 @@ export const create: RequestHandler = async (req, res) => {
       if (!p) throw badRequest('Prodotto non valido.');
       const qty = Math.max(1, Number(item.quantity ?? 1));
       const unit = Number(p.price);
-      total += unit * qty;
-      pricedItems.push({ product_id: p.id, quantity: qty, unit_price: unit, note: item.item_note ?? item.note ?? null });
+      const mods = Array.isArray(item.modifications) ? item.modifications : [];
+      const normalizedMods: Array<{ ingredient_id: number; action: 'removed' | 'added'; extra_price: number }> = [];
+      let extras = 0;
+      for (const m of mods) {
+        const ingId = Number(m?.ingredient_id);
+        const action = m?.action === 'removed' ? 'removed' : m?.action === 'added' ? 'added' : null;
+        if (!Number.isSafeInteger(ingId) || ingId < 1 || !action) continue;
+        const ing = await client.query('SELECT id, extra_price, is_removable, is_extra FROM pos_ingredients WHERE id = $1', [ingId]);
+        const ingRow = ing.rows[0];
+        if (!ingRow) continue;
+        if (action === 'removed' && !ingRow.is_removable) continue;
+        const extra = action === 'added' ? Number(ingRow.extra_price ?? 0) : 0;
+        extras += extra;
+        normalizedMods.push({ ingredient_id: ingRow.id, action, extra_price: extra });
+      }
+      total += (unit + extras) * qty;
+      pricedItems.push({ product_id: p.id, quantity: qty, unit_price: unit + extras, note: item.item_note ?? item.note ?? null, modifications: normalizedMods });
     }
     if (!isStaff) {
       total += covers * coverFee;
@@ -50,10 +65,17 @@ export const create: RequestHandler = async (req, res) => {
        (req.principal as any)?.legacyProfileId ?? 1, (req.principal as any)?.stationName ?? null, total]);
     const orderRow = order.rows[0];
     for (const it of pricedItems) {
-      await client.query(
+      const inserted = await client.query(
         `INSERT INTO pos_order_items (order_id, product_id, quantity, item_note, unit_price, discount_applied, status)
-         VALUES ($1,$2,$3,$4,$5,0,'pending')`,
+         VALUES ($1,$2,$3,$4,$5,0,'pending') RETURNING id`,
         [orderRow.id, it.product_id, it.quantity, it.note, it.unit_price]);
+      const itemId = inserted.rows[0].id;
+      for (const mod of (it.modifications ?? [])) {
+        await client.query(
+          `INSERT INTO pos_order_item_modifications (order_item_id, ingredient_id, action, extra_price)
+           VALUES ($1,$2,$3,$4)`,
+          [itemId, mod.ingredient_id, mod.action, mod.extra_price]);
+      }
     }
     return orderRow;
   });
@@ -97,6 +119,13 @@ export const updateStatus: RequestHandler = async (req, res) => {
   const status = String((req.body ?? {}).status ?? '');
   const allowed = new Set(['pending','preparing','ready','delivered','cancelled']);
   if (!allowed.has(status)) throw badRequest('Stato non valido.');
+
+  const caps = req.principal?.capabilities ?? [];
+  const canDeliver = caps.includes('pos.operator') || caps.includes('pos.admin');
+  if ((status === 'delivered' || status === 'cancelled' || status === 'pending') && !canDeliver) {
+    throw forbidden('Solo l’operatore può impostare questo stato.');
+  }
+
   const row = await queryOne(
     `UPDATE pos_orders SET status=$2, was_delivered = (was_delivered OR $2 = 'delivered') WHERE id=$1 RETURNING *`,
     [id, status]);

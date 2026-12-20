@@ -46,7 +46,7 @@
         <p class="empty-msg">Non risultano pagamenti registrati per la tua squadra.</p>
       } @else {
         <div class="admin-table-wrap tb-table-wrap">
-          <table class="admin-table tb-table">
+          <table class="admin-table tb-table tb-table--stack">
             <thead>
               <tr>
                 <th>Data</th>
@@ -59,15 +59,15 @@
             <tbody>
               @for (t of data()!.transazioni; track t.id) {
                 <tr>
-                  <td>{{ t.data_pagamento | date:'dd/MM/yyyy' }}</td>
-                  <td><strong>€ {{ t.importo | number:'1.2-2' }}</strong></td>
-                  <td>{{ t.metodo_nome || '—' }}</td>
-                  <td>
+                  <td data-label="Data">{{ t.data_pagamento | date:'dd/MM/yyyy' }}</td>
+                  <td data-label="Importo"><strong>€ {{ t.importo | number:'1.2-2' }}</strong></td>
+                  <td data-label="Metodo">{{ t.metodo_nome || '—' }}</td>
+                  <td data-label="Stato">
                     <span class="state-pill" [class.ok]="t.stato === 'confermata'" [class.warn]="t.stato === 'in_attesa'" [class.bad]="t.stato === 'annullata'">
                       {{ txLabel(t.stato) }}
                     </span>
                   </td>
-                  <td>{{ t.note || '—' }}</td>
+                  <td data-label="Note">{{ t.note || '—' }}</td>
                 </tr>
               }
             </tbody>

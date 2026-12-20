@@ -8,7 +8,26 @@
     @if (team(); as currentTeam) {
       <section class="team-card">
         <div class="team-top"><div><p class="eyebrow">La tua squadra</p><h2>{{ currentTeam.nome }}</h2></div><span class="approval" [class.approved]="currentTeam.autorizzata">{{ approvalLabel(currentTeam.stato_approvazione) }}</span></div>
-        <div class="progress-steps"><div class="step done"><span>1</span><div><strong>Account capitano</strong><small>Email verificata</small></div></div><div class="step" [class.done]="currentTeam.stato_approvazione === 'approvata'"><span>2</span><div><strong>Verifica squadra</strong><small>{{ currentTeam.autorizzata ? 'Completata' : 'In revisione dello staff' }}</small></div></div><div class="step" [class.done]="currentTeam.stato_iscrizione === 'completa'"><span>3</span><div><strong>Iscrizione giocatori</strong><small>{{ currentTeam.autorizzata ? 'Invita i giocatori dalla sezione dedicata' : 'Disponibile dopo l’approvazione' }}</small></div></div></div>
+        <div class="progress-steps">
+          <div class="step done"><span>1</span><div><strong>Account capitano</strong><small>Email verificata</small></div></div>
+          <div class="step" [class.done]="currentTeam.stato_approvazione === 'approvata'"><span>2</span><div><strong>Verifica squadra</strong><small>{{ currentTeam.autorizzata ? 'Completata' : 'In revisione dello staff' }}</small></div></div>
+          <div class="step" [class.done]="currentTeam.stato_iscrizione === 'completa'"><span>3</span><div><strong>Iscrizione giocatori</strong><small>{{ currentTeam.autorizzata ? 'Invita i giocatori dalla sezione dedicata' : 'Disponibile dopo l’approvazione' }}</small></div></div>
+          <div class="step" [class.done]="(payment()?.percent ?? 0) >= 100">
+            <span>4</span>
+            <div>
+              <strong>Pagamenti</strong>
+              <small>{{ paymentLabel() }}</small>
+              @if (payment(); as p) {
+                @if (p.percent < 100) {
+                  <div class="pay-progress" aria-label="Percentuale pagamento">
+                    <div class="pay-progress__bar" [style.width.%]="p.percent"></div>
+                  </div>
+                  <small class="pay-percent">{{ p.percent }}%</small>
+                }
+              }
+            </div>
+          </div>
+        </div>
         @if (currentTeam.autorizzata) { <a class="dashboard-link" href="/capitano/giocatori">Gestisci i giocatori <span aria-hidden="true">→</span></a> }
       </section>
     } @else {

@@ -22,6 +22,7 @@ export class GiocatoriComponent implements OnInit {
   readonly success = signal('');
   readonly team = signal<CapitanoTeam | null>(null);
   readonly giocatori = signal<CapitanoGiocatore[]>([]);
+  readonly draftNumbers = signal<Record<number, string>>({});
 
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(100)]],
@@ -46,7 +47,13 @@ export class GiocatoriComponent implements OnInit {
   loadPlayers(teamId: number): void {
     this.loading.set(true);
     this.api.list(teamId).pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: ({ giocatori }) => this.giocatori.set(giocatori ?? []),
+      next: ({ giocatori }) => {
+        const list = giocatori ?? [];
+        this.giocatori.set(list);
+        const drafts: Record<number, string> = {};
+        for (const g of list) drafts[g.id] = g.numero_maglia === null || g.numero_maglia === undefined ? '' : String(g.numero_maglia);
+        this.draftNumbers.set(drafts);
+      },
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile caricare i giocatori.'),
     });
   }
@@ -67,6 +74,26 @@ export class GiocatoriComponent implements OnInit {
         },
         error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile inviare l’invito.'),
       });
+  }
+
+  setDraftNumber(id: number, value: string): void {
+    this.draftNumbers.set({ ...this.draftNumbers(), [id]: value });
+  }
+
+  saveNumber(player: CapitanoGiocatore): void {
+    const team = this.team();
+    if (!team || this.saving()) return;
+    const raw = (this.draftNumbers()[player.id] ?? '').trim();
+    const numero = raw === '' ? null : Number(raw);
+    if (numero !== null && (!Number.isInteger(numero) || numero < 0 || numero > 99)) {
+      this.error.set('Numero maglia non valido (0-99).');
+      return;
+    }
+    this.saving.set(true); this.error.set(''); this.success.set('');
+    this.api.updateNumeroMaglia(player.id, numero).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: () => { this.success.set(`Numero maglia aggiornato per ${player.nome} ${player.cognome}.`); this.loadPlayers(team.id); },
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile salvare il numero maglia.'),
+    });
   }
 
   revoke(player: CapitanoGiocatore): void {

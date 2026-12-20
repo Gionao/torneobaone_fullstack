@@ -4,8 +4,8 @@
   @if (loading()) { <p class="muted">Caricamento…</p> }
 
   <section class="panel">
-    <h2>Prodotti</h2>
-    <form class="form-grid" [formGroup]="productForm" (ngSubmit)="addProduct()">
+    <h2>{{ editingProductId() ? 'Modifica prodotto' : 'Prodotti' }}</h2>
+    <form class="form-grid" [formGroup]="productForm" (ngSubmit)="saveProduct()">
       <label>Nome *<input class="input" formControlName="name"></label>
       <label>Categoria *
         <select class="input" formControlName="category_id">
@@ -16,17 +16,40 @@
       <label>Prezzo (€)<input class="input" type="number" step="0.01" formControlName="price"></label>
       <label>Tipo prodotto<input class="input" formControlName="product_kind" placeholder="es. panino, bibita"></label>
       <label class="full">Descrizione<input class="input" formControlName="description"></label>
-      <div class="actions-row full"><button class="btn-gold" type="submit">Aggiungi prodotto</button></div>
+
+      <div class="full">
+        <p class="field-label">Ingredienti associati</p>
+        @if (ingredients().length === 0) { <p class="muted">Nessun ingrediente disponibile. Crea prima gli ingredienti qui sotto.</p> }
+        @else {
+          <div class="ingredient-pick">
+            @for (ing of ingredients(); track ing.id) {
+              <label class="check">
+                <input type="checkbox" [checked]="selectedIngredientIds().includes(ing.id)" (change)="toggleIngredient(ing.id)">
+                <span>{{ ing.name }}</span>
+              </label>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="actions-row full">
+        <button class="btn-gold" type="submit">{{ editingProductId() ? 'Salva prodotto' : 'Aggiungi prodotto' }}</button>
+        @if (editingProductId()) { <button class="btn-outline" type="button" (click)="cancelEdit()">Annulla</button> }
+      </div>
     </form>
 
     <div class="table-scroll" style="margin-top:1rem;">
-      <table><thead><tr><th>Prodotto</th><th>Categoria</th><th>Prezzo</th><th>Stato</th><th></th></tr></thead><tbody>
+      <table><thead><tr><th>Prodotto</th><th>Categoria</th><th>Ingredienti</th><th>Prezzo</th><th>Stato</th><th></th></tr></thead><tbody>
         @for (p of products(); track p.id) { <tr>
           <td><strong>{{ p.name }}</strong>@if (p.description) { <small class="sub">{{ p.description }}</small> }</td>
           <td>{{ p.category_name }}</td>
+          <td>@if (p.ingredient_ids?.length) { <small class="sub">{{ ingredientNames(p) }}</small> } @else { <span class="muted">—</span> }</td>
           <td>€ {{ p.price | number:'1.2-2' }}</td>
           <td><span class="status-pill" [class.complete]="p.is_active">{{ p.is_active ? 'Attivo' : 'Off' }}</span></td>
-          <td class="actions"><button type="button" class="danger-link" (click)="deleteProduct(p)">Elimina</button></td>
+          <td class="actions">
+            <button type="button" class="link-action" (click)="editProduct(p)">Modifica</button>
+            <button type="button" class="danger-link" (click)="deleteProduct(p)">Elimina</button>
+          </td>
         </tr> }
       </tbody></table>
     </div>
@@ -34,26 +57,40 @@
 
   <div class="panels">
     <section class="panel">
-      <h2>Categorie</h2>
-      <form class="inline-form" [formGroup]="categoryForm" (ngSubmit)="addCategory()">
+      <h2>{{ editingCategoryId() ? 'Modifica categoria' : 'Categorie' }}</h2>
+      <form class="inline-form" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
         <input class="input" placeholder="Nome categoria" formControlName="name">
         <select class="input" formControlName="department"><option value="kitchen">Cucina</option><option value="bar">Bar</option></select>
         <input class="input" type="number" placeholder="Ordine" formControlName="sort_order">
-        <button class="btn-gold" type="submit">Aggiungi</button>
+        <button class="btn-gold" type="submit">{{ editingCategoryId() ? 'Salva' : 'Aggiungi' }}</button>
+        @if (editingCategoryId()) { <button class="btn-outline" type="button" (click)="cancelCategoryEdit()">Annulla</button> }
       </form>
-      <ul class="simple-list">@for (c of categories(); track c.id) { <li><span><strong>{{ c.name }}</strong></span><span class="muted">{{ c.department }} · ordine {{ c.sort_order }}</span></li> }</ul>
+      <ul class="simple-list">@for (c of categories(); track c.id) { <li>
+        <span><strong>{{ c.name }}</strong><small class="muted"> · {{ c.department }} · ordine {{ c.sort_order }}</small></span>
+        <span class="row-actions">
+          <button type="button" class="link-action" (click)="editCategory(c)">Modifica</button>
+          <button type="button" class="danger-link" (click)="deleteCategory(c)">Elimina</button>
+        </span>
+      </li> }</ul>
     </section>
 
     <section class="panel">
-      <h2>Ingredienti</h2>
-      <form class="inline-form" [formGroup]="ingredientForm" (ngSubmit)="addIngredient()">
+      <h2>{{ editingIngredientId() ? 'Modifica ingrediente' : 'Ingredienti' }}</h2>
+      <form class="inline-form" [formGroup]="ingredientForm" (ngSubmit)="saveIngredient()">
         <input class="input" placeholder="Nome ingrediente" formControlName="name">
         <label class="check"><input type="checkbox" formControlName="is_removable"> Rimovibile</label>
         <label class="check"><input type="checkbox" formControlName="is_extra"> Extra</label>
         <input class="input" type="number" step="0.01" placeholder="Prezzo extra" formControlName="extra_price">
-        <button class="btn-gold" type="submit">Aggiungi</button>
+        <button class="btn-gold" type="submit">{{ editingIngredientId() ? 'Salva' : 'Aggiungi' }}</button>
+        @if (editingIngredientId()) { <button class="btn-outline" type="button" (click)="cancelIngredientEdit()">Annulla</button> }
       </form>
-      <ul class="simple-list">@for (i of ingredients(); track i.id) { <li><span><strong>{{ i.name }}</strong></span><span class="muted">{{ i.is_extra ? ('extra € ' + (i.extra_price | number:'1.2-2')) : (i.is_removable ? 'rimovibile' : 'fisso') }}</span></li> }</ul>
+      <ul class="simple-list">@for (i of ingredients(); track i.id) { <li>
+        <span><strong>{{ i.name }}</strong><small class="muted"> · {{ i.is_extra ? ('extra € ' + (i.extra_price | number:'1.2-2')) : (i.is_removable ? 'rimovibile' : 'fisso') }}</small></span>
+        <span class="row-actions">
+          <button type="button" class="link-action" (click)="editIngredient(i)">Modifica</button>
+          <button type="button" class="danger-link" (click)="deleteIngredient(i)">Elimina</button>
+        </span>
+      </li> }</ul>
     </section>
   </div>
 </main>

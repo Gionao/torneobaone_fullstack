@@ -25,14 +25,38 @@ export class DashboardComponent implements OnInit {
   readonly deleting = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly payment = signal<{ totale_pagato: number; quota_residua: number; quota: number; percent: number; stato: string } | null>(null);
 
   ngOnInit(): void { this.load(); }
 
   load(): void {
     this.loading.set(true);
     this.api.ownTeam().pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: result => { this.team.set(result.squadra); this.error.set(''); },
+      next: result => {
+        this.team.set(result.squadra);
+        this.error.set('');
+        if (result.squadra?.autorizzata) this.loadPayment();
+        else this.payment.set(null);
+      },
       error: err => this.error.set(err?.error?.message ?? 'Impossibile caricare la squadra.'),
+    });
+  }
+
+  loadPayment(): void {
+    this.http.get<any>('/api/capitano/pagamenti').subscribe({
+      next: (r) => {
+        const quota = Number(r?.squadra?.quota_iscrizione ?? 0);
+        const pagato = Number(r?.totale_pagato ?? 0);
+        const percent = quota > 0 ? Math.min(100, Math.round((pagato / quota) * 100)) : 0;
+        this.payment.set({
+          totale_pagato: pagato,
+          quota_residua: Number(r?.quota_residua ?? Math.max(0, quota - pagato)),
+          quota,
+          percent,
+          stato: String(r?.squadra?.stato_pagamento ?? 'non_pagato'),
+        });
+      },
+      error: () => this.payment.set(null),
     });
   }
 
@@ -43,11 +67,20 @@ export class DashboardComponent implements OnInit {
     this.api.registerTeam(nome).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: result => {
         this.team.set({ ...result.squadra, stato_iscrizione: 'bozza', autorizzata: false, numero_giocatori_previsto: null, nome_torneo: null });
+        this.payment.set(null);
         this.teamName.set('');
         this.success.set('Richiesta inviata. Lo staff verificherà la squadra e ti avviserà quando potrai invitare i giocatori.');
       },
       error: err => this.error.set(err?.error?.message ?? 'Non è stato possibile inviare la richiesta. Riprova.'),
     });
+  }
+
+  paymentLabel(): string {
+    const p = this.payment();
+    if (!p) return 'Disponibile dopo l’approvazione';
+    if (p.percent >= 100) return 'Pagamento completato';
+    if (p.totale_pagato > 0) return `Pagato ${p.percent}% (€ ${p.totale_pagato.toFixed(2)} / € ${p.quota.toFixed(2)})`;
+    return `Da pagare (€ ${p.quota.toFixed(2)})`;
   }
 
   requestAccountDeletion(): void {

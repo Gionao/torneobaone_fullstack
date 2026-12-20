@@ -1,19 +1,18 @@
 import { RequestHandler } from 'express';
 import { query, queryOne } from '../../../db/pool';
-import { sha256 } from '../../../common/utils/tokens';
 import { badRequest, notFound } from '../../../common/errors';
 
-/** GET /api/public/ordini/:trackingToken — tracking pubblico ordine POS. */
+/** GET /api/public/ordini/:id — tracking pubblico ordine POS (per ID ordine). */
 export const track: RequestHandler = async (req, res) => {
-  const token = String(req.params.trackingToken ?? '').trim();
-  if (!token) throw badRequest('Codice di tracciamento mancante');
+  const id = Number(req.params.trackingToken ?? req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID ordine non valido');
   const order = await queryOne(
     `SELECT id, daily_number, customer_name, table_number, is_takeaway, covers,
             status, total_amount, created_at, was_delivered, station_name
        FROM pos_orders
-      WHERE tracking_token_hash = $1
+      WHERE id = $1
       LIMIT 1`,
-    [sha256(token)],
+    [id],
   );
   if (!order) throw notFound('Ordine non trovato');
   const items = await query(

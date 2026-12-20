@@ -18,6 +18,7 @@ export interface CapitanoGiocatore {
   email: string | null;
   stato_iscrizione: string;
   email_verificata: boolean;
+  numero_maglia?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +41,10 @@ export class GiocatoriApi {
 
   invite(teamId: number, input: { nome: string; cognome: string; email: string }): Observable<{ ok: boolean; message: string }> {
     return this.http.post<{ ok: boolean; message: string }>(`${this.captainUrl}/giocatori`, { ...input, squadraId: teamId });
+  }
+
+  updateNumeroMaglia(id: number, numeroMaglia: number | null): Observable<{ ok: boolean; giocatore: CapitanoGiocatore }> {
+    return this.http.put<{ ok: boolean; giocatore: CapitanoGiocatore }>(`${this.captainUrl}/giocatori/${id}`, { numero_maglia: numeroMaglia });
   }
 
   revoke(id: number): Observable<void> {

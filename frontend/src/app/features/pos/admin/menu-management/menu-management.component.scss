@@ -27,3 +27,8 @@ th{color:#e8c76a;font:700 .78rem/1.2 'Barlow Condensed',sans-serif;letter-spacin
 .status-pill.complete{background:rgba(70,170,100,.18);color:#bfe8c9}
 .actions{white-space:nowrap}.danger-link{background:none;border:0;color:#ffbcbc;cursor:pointer;padding:0;font:inherit}
 @media (max-width:900px){.panels,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+.field-label{margin:0 0 .5rem;color:#dbe5ee;font-size:.9rem;font-weight:700}
+.ingredient-pick{display:flex;flex-wrap:wrap;gap:.6rem 1rem;padding:.75rem;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#0a1724}
+.link-action{color:#e8c76a;margin-right:.75rem;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.row-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.btn-outline{display:inline-flex;align-items:center;min-height:44px;padding:.65rem 1rem;border-radius:8px;border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}

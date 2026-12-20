@@ -12,3 +12,6 @@
   :host .admin-table.tb-table--stack { min-width: 0 !important; }
   .admin-table-wrap { overflow-x: visible; }
 }
+.number-cell{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.number-input{width:5.5rem;min-width:5.5rem}
+@media (max-width: 40rem){ .number-cell{justify-content:flex-end} .number-input{width:6rem} }

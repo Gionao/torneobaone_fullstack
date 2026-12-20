@@ -4,8 +4,10 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-interface Product { id: number; name: string; price: number; category_name: string; department: string; }
-interface CartItem { product: Product; quantity: number; note: string; }
+interface Ingredient { id: number; name: string; is_removable: boolean; is_extra: boolean; extra_price: number; }
+interface Product { id: number; name: string; price: number; category_name: string; department: string; ingredients?: Ingredient[]; }
+interface CartModification { ingredient_id: number; name: string; action: 'removed' | 'added'; extra_price: number; }
+interface CartItem { product: Product; quantity: number; note: string; modifications: CartModification[]; unitTotal: number; }
 
 @Component({
   selector: 'app-operatore',
@@ -22,12 +24,28 @@ export class OperatoreComponent implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
+  readonly lastOrder = signal<{ id: number; dailyNumber: number } | null>(null);
   readonly customerName = signal('');
   readonly tableNumber = signal('');
   readonly isTakeaway = signal(false);
   readonly covers = signal(1);
 
-  readonly total = computed(() => this.cart().reduce((s, i) => s + i.product.price * i.quantity, 0));
+  readonly customizing = signal<Product | null>(null);
+  readonly removedIds = signal<number[]>([]);
+  readonly addedIds = signal<number[]>([]);
+
+  readonly total = computed(() => this.cart().reduce((s, i) => s + i.unitTotal * i.quantity, 0));
+
+  readonly productsByCategory = computed(() => {
+    const map = new Map<string, Product[]>();
+    for (const p of this.products()) {
+      const key = p.category_name || 'Altro';
+      const arr = map.get(key) ?? [];
+      arr.push(p);
+      map.set(key, arr);
+    }
+    return Array.from(map.entries()).map(([name, products]) => ({ name, products }));
+  });
 
   ngOnInit(): void { this.load(); }
   load(): void {
@@ -39,11 +57,57 @@ export class OperatoreComponent implements OnInit {
     });
   }
   add(p: Product): void {
+    const ings = p.ingredients ?? [];
+    if (ings.length > 0) {
+      this.customizing.set(p);
+      this.removedIds.set([]);
+      this.addedIds.set([]);
+      return;
+    }
+    this.addToCart(p, []);
+  }
+
+  private sameMods(a: CartModification[], b: CartModification[]): boolean {
+    if (a.length !== b.length) return false;
+    const key = (m: CartModification) => `${m.action}:${m.ingredient_id}`;
+    const sa = a.map(key).sort().join('|');
+    const sb = b.map(key).sort().join('|');
+    return sa === sb;
+  }
+
+  private addToCart(p: Product, modifications: CartModification[]): void {
     const items = [...this.cart()];
-    const found = items.find(i => i.product.id === p.id && !i.note);
-    if (found) found.quantity += 1; else items.push({ product: p, quantity: 1, note: '' });
+    const found = items.find(i => i.product.id === p.id && !i.note && this.sameMods(i.modifications, modifications));
+    if (found) found.quantity += 1;
+    else {
+      const extra = modifications.reduce((s, m) => s + (m.action === 'added' ? m.extra_price : 0), 0);
+      items.push({ product: p, quantity: 1, note: '', modifications, unitTotal: Number(p.price) + extra });
+    }
     this.cart.set(items);
   }
+
+  toggleRemoved(ing: Ingredient): void {
+    const cur = this.removedIds();
+    this.removedIds.set(cur.includes(ing.id) ? cur.filter(x => x !== ing.id) : [...cur, ing.id]);
+  }
+  toggleAdded(ing: Ingredient): void {
+    const cur = this.addedIds();
+    this.addedIds.set(cur.includes(ing.id) ? cur.filter(x => x !== ing.id) : [...cur, ing.id]);
+  }
+  confirmCustomization(): void {
+    const p = this.customizing();
+    if (!p) return;
+    const mods: CartModification[] = [];
+    for (const ing of (p.ingredients ?? [])) {
+      if (this.removedIds().includes(ing.id) && ing.is_removable) mods.push({ ingredient_id: ing.id, name: ing.name, action: 'removed', extra_price: 0 });
+      if (this.addedIds().includes(ing.id)) mods.push({ ingredient_id: ing.id, name: ing.name, action: 'added', extra_price: Number(ing.extra_price ?? 0) });
+    }
+    this.addToCart(p, mods);
+    this.closeCustomization();
+  }
+  closeCustomization(): void { this.customizing.set(null); this.removedIds.set([]); this.addedIds.set([]); }
+  modLabel(i: CartItem): string { return i.modifications.map(m => (m.action === 'removed' ? `Senza ${m.name}` : `+ ${m.name}`)).join(', '); }
+
   inc(i: CartItem): void { i.quantity++; this.cart.set([...this.cart()]); }
   dec(i: CartItem): void { i.quantity--; this.cart.set(this.cart().filter(x => x.quantity > 0)); }
   remove(i: CartItem): void { this.cart.set(this.cart().filter(x => x !== i)); }
@@ -51,16 +115,25 @@ export class OperatoreComponent implements OnInit {
 
   submit(): void {
     if (this.cart().length === 0) return;
-    this.saving.set(true); this.error.set('');
+    this.saving.set(true); this.error.set(''); this.lastOrder.set(null);
     const payload = {
       customer_name: this.customerName(),
       table_number: this.tableNumber() || null,
       is_takeaway: this.isTakeaway(),
       covers: Number(this.covers() || 1),
-      items: this.cart().map(i => ({ product_id: i.product.id, quantity: i.quantity, item_note: i.note || null })),
+      items: this.cart().map(i => ({
+        product_id: i.product.id,
+        quantity: i.quantity,
+        item_note: i.note || null,
+        modifications: i.modifications.map(m => ({ ingredient_id: m.ingredient_id, action: m.action })),
+      })),
     };
-    this.http.post('/api/pos/orders', payload).pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: () => { this.clear(); this.load(); },
+    this.http.post<{ order: any; tracking_token?: string }>('/api/pos/orders', payload).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (res) => {
+        if (res.order?.id) this.lastOrder.set({ id: res.order.id, dailyNumber: res.order.daily_number });
+        this.clear();
+        this.load();
+      },
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Invio ordine non riuscito.'),
     });
   }

@@ -8,10 +8,10 @@ import { sendPlayerInvitation } from '../../../shared/mailer/mailer.service';
 export const list: RequestHandler = async (req, res) => {
   const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
   const giocatori = await query(
-    `SELECT id, nome, cognome, email, stato_iscrizione,
+    `SELECT id, nome, cognome, email, stato_iscrizione, numero_maglia,
             email_verificata_at IS NOT NULL AS email_verificata
        FROM giocatori WHERE id_squadra = $1 AND stato_iscrizione <> 'annullato'
-      ORDER BY cognome, nome`, [teamId],
+      ORDER BY numero_maglia IS NULL, numero_maglia ASC, cognome, nome`, [teamId],
   );
   res.json({ giocatori });
 };
@@ -53,8 +53,24 @@ export const create: RequestHandler = async (req, res) => {
   res.status(201).json({ ok: true, id: player.id, message: 'Invito inviato al giocatore.' });
 };
 
-export const update: RequestHandler = async (_req, _res) => {
-  throw badRequest('Per aggiornare i dati anagrafici, il giocatore deve aprire il link di iscrizione.');
+export const update: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('Identificativo giocatore non valido.');
+  const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
+  const raw = req.body?.numero_maglia;
+  const numeroMaglia = (raw === null || raw === '' || raw === undefined) ? null : Number(raw);
+  if (numeroMaglia !== null && (!Number.isInteger(numeroMaglia) || numeroMaglia < 0 || numeroMaglia > 99)) {
+    throw badRequest('Numero maglia non valido (0-99).');
+  }
+
+  const row = await queryOne(
+    `UPDATE giocatori SET numero_maglia = $3
+      WHERE id = $1 AND id_squadra = $2 AND stato_iscrizione <> 'annullato'
+      RETURNING id, nome, cognome, email, stato_iscrizione, numero_maglia, email_verificata_at IS NOT NULL AS email_verificata`,
+    [id, teamId, numeroMaglia],
+  );
+  if (!row) throw notFound('Giocatore non trovato nella tua squadra.');
+  res.json({ ok: true, giocatore: row });
 };
 
 /** DELETE /api/capitano/giocatori/:id — revoca un invito o annulla la posizione roster. */
