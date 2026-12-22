@@ -1,1 +1,54 @@
-<h1>Carica file</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio fotografico</p>
+      <h1>Carica file</h1>
+      <p class="muted">Seleziona l'album di destinazione e carica foto o video.</p>
+    </div>
+    <a class="btn btn-secondary" routerLink="/archivio/galleria" [queryParams]="selectedAlbumId ? { albumId: selectedAlbumId } : null">Vai alla galleria</a>
+  </div>
+
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <div class="form-card">
+    <label class="field"><span>Edizione</span>
+      <select [(ngModel)]="selectedEdizioneId" (change)="onEdizioneChange()">
+        <option [ngValue]="null">Seleziona edizione</option>
+        <option *ngFor="let e of edizioni()" [ngValue]="e.id">{{ e.anno }} — {{ e.nome }}</option>
+      </select>
+    </label>
+    <label class="field"><span>Giornata</span>
+      <select [(ngModel)]="selectedGiornataId" (change)="onGiornataChange()" [disabled]="!selectedEdizioneId">
+        <option [ngValue]="null">Seleziona giornata</option>
+        <option *ngFor="let g of giornate()" [ngValue]="g.id">{{ g.nome }}</option>
+      </select>
+    </label>
+    <label class="field field-full"><span>Album *</span>
+      <select [(ngModel)]="selectedAlbumId" [disabled]="!selectedGiornataId">
+        <option [ngValue]="null">Seleziona album</option>
+        <option *ngFor="let a of albums()" [ngValue]="a.id">{{ a.nome }}</option>
+      </select>
+    </label>
+
+    <div class="upload-box field-full" [class.dragover]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+      <p class="upload-title">Trascina qui foto o video</p>
+      <p class="muted">Oppure usa il pulsante per selezionare i file. Formati: JPG, PNG, WebP, GIF, AVIF, MP4, WebM, MOV.</p>
+      <label class="btn btn-primary pick-btn" [class.disabled]="!selectedAlbumId || busy()">
+        <span>{{ busy() ? 'Caricamento in corso...' : 'Seleziona file' }}</span>
+        <input type="file" multiple accept="image/*,video/*" (change)="onFiles($event)" [disabled]="!selectedAlbumId || busy()" />
+      </label>
+      <p *ngIf="!selectedAlbumId" class="muted small">Crea prima la struttura (edizione → giornata → album) se non esiste.</p>
+    </div>
+  </div>
+
+  <div class="progress-list" *ngIf="items().length">
+    <div class="progress-item" *ngFor="let it of items()">
+      <div class="progress-row">
+        <span class="name" [title]="it.filename">{{ it.filename }}</span>
+        <span class="status" [class.ok]="it.status==='done'" [class.err]="it.status==='error'">{{ it.status === 'done' ? 'Completato' : it.status === 'error' ? 'Errore' : (it.progress + '%') }}</span>
+      </div>
+      <div class="bar"><div class="bar-fill" [style.width.%]="it.progress" [class.err]="it.status==='error'"></div></div>
+      <p class="err-msg" *ngIf="it.error">{{ it.error }}</p>
+    </div>
+  </div>
+</div>

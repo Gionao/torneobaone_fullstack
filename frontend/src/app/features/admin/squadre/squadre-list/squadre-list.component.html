@@ -6,7 +6,7 @@
       <p>Esamina le richieste dei capitani e gestisci le squadre iscritte.</p>
     </div>
     <div class="header-actions">
-      <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento…' : 'Aggiorna' }}</button>
+      <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento.' : 'Aggiorna' }}</button>
       <a routerLink="/admin/squadre/nuova" class="btn-gold">Nuova squadra</a>
     </div>
   </header>
@@ -15,7 +15,7 @@
 
   <section class="table-card" aria-label="Squadre registrate">
     @if (loading() && rows().length === 0) {
-      <div class="empty-state">Caricamento squadre…</div>
+      <div class="empty-state">Caricamento squadre.</div>
     } @else if (rows().length === 0) {
       <div class="empty-state"><strong>Nessuna squadra trovata</strong><span>Non ci sono ancora richieste di iscrizione.</span></div>
     } @else {
@@ -26,7 +26,9 @@
               <th>Squadra</th>
               <th>Capitano</th>
               <th>Giocatori</th>
-              <th>Stato</th>
+              <th>Pagamento</th>
+              <th>Conformità</th>
+              <th>Approvazione</th>
               <th>Azioni</th>
             </tr>
           </thead>
@@ -44,18 +46,31 @@
                 <td>{{ team.giocatori }} <span class="muted">({{ team.giocatori_completi }} completi)</span></td>
                 <td>
                   <span class="status-pill"
+                    [class.complete]="team.stato_pagamento === 'pagato'"
+                    [class.pending]="team.stato_pagamento === 'parziale'"
+                    [class.cancelled]="!team.stato_pagamento || team.stato_pagamento === 'non_pagato'">
+                    {{ paymentLabel(team.stato_pagamento) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-pill" [class.complete]="complianceClass(team) === 'complete'" [class.pending]="complianceClass(team) === 'pending'" [class.cancelled]="complianceClass(team) === 'cancelled'">
+                    {{ complianceLabel(team) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-pill"
                     [class.complete]="team.stato_approvazione === 'approvata'"
                     [class.pending]="team.stato_approvazione === 'in_attesa'"
-                    [class.cancelled]="team.stato_approvazione === 'respinta' || team.stato_approvazione === 'sospesa'">
+                    [class.cancelled]="team.stato_approvazione === 'respinta' || team.stato_approvazione === 'sospesa' || team.stato_approvazione === 'non_conforme' || team.stato_approvazione === 'esclusa'">
                     {{ statusLabel(team.stato_approvazione) }}
                   </span>
                 </td>
                 <td class="actions">
                   <a class="link-action" [routerLink]="['/admin/squadre', team.id]">Dettaglio</a>
-                  <a class="link-action" [routerLink]="['/admin/squadre', team.id, 'modifica']">Modifica</a>
+                  <a class="link-action" [routerLink]="['/admin/squadre', team.id, 'conformita']">Verifica</a>
                   @if (team.stato_approvazione === 'in_attesa') {
-                    <button type="button" class="link-action" [disabled]="busy() !== null" (click)="review(team, true)">{{ busy() === team.id ? 'Attendi…' : 'Approva' }}</button>
-                    <button type="button" class="danger-link" [disabled]="busy() !== null" (click)="review(team, false)">{{ busy() === team.id ? 'Attendi…' : 'Respingi' }}</button>
+                    <button type="button" class="link-action" [disabled]="busy() !== null" (click)="review(team, true)">{{ busy() === team.id ? 'Attendi.' : 'Approva' }}</button>
+                    <button type="button" class="danger-link" [disabled]="busy() !== null" (click)="review(team, false)">{{ busy() === team.id ? 'Attendi.' : 'Respingi' }}</button>
                   }
                 </td>
               </tr>

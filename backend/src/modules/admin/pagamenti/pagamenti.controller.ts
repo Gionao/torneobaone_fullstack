@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import { badRequest, notFound } from '../../../common/errors';
 import { query, queryOne } from '../../../db/pool';
+import { paymentStatus } from '../squadre/squadre.compliance';
 
 export const list: RequestHandler = async (_req, res) => {
   const transazioni = await query(
@@ -109,6 +110,71 @@ async function refreshTeamPaymentStatus(teamId: number): Promise<void> {
        FROM squadre s LEFT JOIN transazioni t ON t.id_squadra = s.id
       WHERE s.id = $1 GROUP BY s.id`, [teamId]);
   if (!row) return;
-  const status = row.pagato <= 0 ? 'non_pagato' : row.pagato >= row.quota ? 'pagato' : 'parziale';
+  const status = paymentStatus(Number(row.quota), Number(row.pagato));
   await query('UPDATE squadre SET stato_pagamento = $2 WHERE id = $1', [teamId, status]);
 }
+
+export const teamSummaries: RequestHandler = async (_req, res) => {
+  const rows = await query<{
+    id: number; nome: string; quota_iscrizione: number; totale_versato: number; stato_pagamento: string;
+  }>(
+    `SELECT s.id, s.nome, s.quota_iscrizione::float AS quota_iscrizione,
+            COALESCE(SUM(t.importo) FILTER (WHERE t.stato = 'confermata'), 0)::float AS totale_versato,
+            s.stato_pagamento
+       FROM squadre s
+       LEFT JOIN transazioni t ON t.id_squadra = s.id
+      GROUP BY s.id
+      ORDER BY s.nome ASC`,
+  );
+  const squadre = rows.map((r) => {
+    const quota = Number(r.quota_iscrizione ?? 0);
+    const versato = Number(r.totale_versato ?? 0);
+    const saldo = Math.max(0, Number((quota - versato).toFixed(2)));
+    const statoCalcolato = paymentStatus(quota, versato);
+    return {
+      id: r.id,
+      nome: r.nome,
+      quota_iscrizione: quota,
+      totale_versato: versato,
+      saldo,
+      stato_pagamento: r.stato_pagamento,
+      stato_pagamento_calcolato: statoCalcolato,
+      saldato: statoCalcolato === 'pagato',
+    };
+  });
+  res.json({ squadre });
+};
+
+export const teamSummary: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
+  const row = await queryOne<{
+    id: number; nome: string; quota_iscrizione: number; totale_versato: number; stato_pagamento: string;
+  }>(
+    `SELECT s.id, s.nome, s.quota_iscrizione::float AS quota_iscrizione,
+            COALESCE(SUM(t.importo) FILTER (WHERE t.stato = 'confermata'), 0)::float AS totale_versato,
+            s.stato_pagamento
+       FROM squadre s
+       LEFT JOIN transazioni t ON t.id_squadra = s.id
+      WHERE s.id = $1
+      GROUP BY s.id`,
+    [id],
+  );
+  if (!row) throw notFound('Squadra non trovata.');
+  const quota = Number(row.quota_iscrizione ?? 0);
+  const versato = Number(row.totale_versato ?? 0);
+  const saldo = Math.max(0, Number((quota - versato).toFixed(2)));
+  const statoCalcolato = paymentStatus(quota, versato);
+  res.json({
+    squadra: {
+      id: row.id,
+      nome: row.nome,
+      quota_iscrizione: quota,
+      totale_versato: versato,
+      saldo,
+      stato_pagamento: row.stato_pagamento,
+      stato_pagamento_calcolato: statoCalcolato,
+      saldato: statoCalcolato === 'pagato',
+    },
+  });
+};

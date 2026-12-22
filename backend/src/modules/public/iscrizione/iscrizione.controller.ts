@@ -3,7 +3,9 @@ import { PoolClient } from 'pg';
 import { badRequest, notFound } from '../../../common/errors';
 import { query, queryOne, withTransaction } from '../../../db/pool';
 import { randomToken, sha256 } from '../../../common/utils/tokens';
-import { sendParentConsent, sendPlayerEmailVerification } from '../../../shared/mailer/mailer.service';
+import { sendMinorConsentPdfToParent, sendParentConsent, sendPlayerEmailVerification } from '../../../shared/mailer/mailer.service';
+import { generateMinorConsentPdf } from '../../admin/giocatori/minor-consent.service';
+import fs from 'node:fs/promises';
 
 interface TokenRow {
   id: number;
@@ -233,11 +235,22 @@ export const submitPlayer: RequestHandler = async (req, res) => {
   const verifyToken = await createToken('email_verifica', idGiocatore, null, 72);
   await sendPlayerEmailVerification(email, nome, verifyToken);
   await refreshPlayerState(idGiocatore);
-  if (minor) await invalidateTokens('consenso_genitore', null, (await queryOne<{ id: number }>('SELECT id FROM genitori WHERE id_giocatore = $1 LIMIT 1', [idGiocatore]))?.id);
+  if (minor) {
+    await invalidateTokens('consenso_genitore', null, (await queryOne<{ id: number }>('SELECT id FROM genitori WHERE id_giocatore = $1 LIMIT 1', [idGiocatore]))?.id);
+    // Genera PDF consenso scritto minorenne precompilato (campi genitore/firma vuoti) e invialo al genitore.
+    try {
+      const generated = await generateMinorConsentPdf(idGiocatore, null);
+      const pdf = await fs.readFile(generated.filePath);
+      const fileName = generated.filePath.split(/[\\/]/).pop() || `consenso-minorenne-${idGiocatore}.pdf`;
+      await sendMinorConsentPdfToParent(genitoreEmail, `${genitoreNome} ${genitoreCognome}`.trim(), `${nome} ${cognome}`.trim(), pdf, fileName);
+    } catch (err) {
+      console.error('Generazione/invio PDF consenso minorenne fallita', { idGiocatore, err });
+    }
+  }
   res.status(201).json({
     ok: true,
     message: minor
-      ? "Dati salvati. Controlla la tua email: dopo la verifica invieremo al genitore il link per approvare l'iscrizione."
+      ? "Dati salvati. Controlla la tua email per verificare l'iscrizione. Il modulo di consenso minorenne è stato inviato al genitore/tutore da scaricare, compilare e firmare."
       : 'Dati salvati. Controlla la tua email per verificare la iscrizione.',
   });
 };
@@ -263,10 +276,18 @@ export const verifyEmail: RequestHandler = async (req, res) => {
       [idGiocatore],
     );
     if (parent) {
-      await invalidateTokens('consenso_genitore', null, parent.id);
-      const parentToken = await createToken('consenso_genitore', idGiocatore, parent.id, 72);
-      await sendParentConsent(parent.email, `${parent.nome} ${parent.cognome}`, `${parent.nome_giocatore} ${parent.cognome_giocatore}`, parentToken);
-      parentSent = true;
+      // Nuovo flusso minorenni: il modulo cartaceo PDF viene inviato al genitore in fase di iscrizione.
+      // Evita di inviare anche il vecchio link di consenso digitale.
+      const paper = await queryOne<{ id: number }>(
+        'SELECT id FROM autorizzazioni_cartacee WHERE id_giocatore = $1 LIMIT 1',
+        [idGiocatore],
+      );
+      if (!paper) {
+        await invalidateTokens('consenso_genitore', null, parent.id);
+        const parentToken = await createToken('consenso_genitore', idGiocatore, parent.id, 72);
+        await sendParentConsent(parent.email, `${parent.nome} ${parent.cognome}`, `${parent.nome_giocatore} ${parent.cognome_giocatore}`, parentToken);
+        parentSent = true;
+      }
     }
   }
   res.json({ ok: true, parentSent, message: 'Email verificata con successo.' });

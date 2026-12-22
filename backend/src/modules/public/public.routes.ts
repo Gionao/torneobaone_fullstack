@@ -7,6 +7,7 @@ import { router as liveRouter } from './live/live.routes';
 import { router as iscrizioneRouter } from './iscrizione/iscrizione.routes';
 import { router as documentiRouter } from './documenti/documenti.routes';
 import { router as ordiniTrackingRouter } from './ordini-tracking/ordini-tracking.routes';
+import { router as archivioRouter } from './archivio/archivio.routes';
 
 /** /api/public */
 export const router = Router();
@@ -19,3 +20,4 @@ router.use('/live', liveRouter);
 router.use('/iscrizione', iscrizioneRouter);
 router.use('/documenti', documentiRouter);
 router.use('/ordini', ordiniTrackingRouter);
+router.use('/archivio', archivioRouter);

@@ -17,10 +17,27 @@ export interface CaptainPaymentSummary {
   }>;
 }
 
+export interface TeamPaymentSummary {
+  id: number;
+  nome: string;
+  quota_iscrizione: number;
+  totale_versato: number;
+  saldo: number;
+  stato_pagamento: string | null;
+  stato_pagamento_calcolato: 'non_pagato' | 'parziale' | 'pagato';
+  saldato: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PagamentiApi {
   private readonly http = inject(HttpClient);
   listOwn(): Observable<CaptainPaymentSummary> {
     return this.http.get<CaptainPaymentSummary>('/api/capitano/pagamenti');
+  }
+  listTeamSummaries(): Observable<{ squadre: TeamPaymentSummary[] }> {
+    return this.http.get<{ squadre: TeamPaymentSummary[] }>('/api/admin/pagamenti/squadre');
+  }
+  getTeamSummary(id: number): Observable<{ squadra: TeamPaymentSummary }> {
+    return this.http.get<{ squadra: TeamPaymentSummary }>(`/api/admin/pagamenti/squadre/${id}`);
   }
 }

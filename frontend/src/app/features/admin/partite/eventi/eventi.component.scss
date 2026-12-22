@@ -1,1 +1,36 @@
-:host { display: block; }
+:host{display:block}
+.admin-page{display:grid;gap:1rem}
+.page-header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.header-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.eyebrow{margin:0 0 .25rem;color:#e8c76a;font:700 .78rem/1.2 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.page-header h1{margin:0;color:#fff;font:800 clamp(2rem,5vw,3rem)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.page-header p{margin:.4rem 0 0;color:#dbe5ee}
+.btn-gold,.btn-outline,.btn-danger{display:inline-flex;align-items:center;min-height:40px;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.btn-gold{background:#c9a84c;color:#0d1b2a;border:0}.btn-gold:disabled{opacity:.6;cursor:not-allowed}
+.btn-outline{border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent}
+.btn-danger{border:1px solid rgba(220,90,90,.35);color:#ffb4b4;background:transparent;min-height:34px;padding:.45rem .75rem;font-size:.78rem}
+.error-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(180,50,50,.14);border:1px solid rgba(220,90,90,.35);color:#ffd7d7}
+.warning-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.35);color:#f3e2a6;display:grid;gap:.25rem}
+.warning-banner strong{color:#ffe7a3}
+.panel{padding:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#122338}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.form-grid label{display:grid;gap:.35rem;color:#dbe5ee;font-size:.9rem}
+.full{grid-column:1/-1}
+.input{min-height:44px;padding:.7rem .85rem;border-radius:8px;border:1px solid rgba(240,244,248,.18);background:#0a1724;color:#f0f4f8;font:inherit}
+.actions-row{display:flex;gap:.75rem;flex-wrap:wrap}
+.muted{color:#aebccc}
+.section-title{margin:0 0 .75rem;color:#fff;font:800 1.1rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.layout{display:grid;gap:1rem}
+.score{color:#e8c76a;font-weight:800;margin:0 .25rem}
+.events-list{display:flex;flex-direction:column}
+.event-row{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.event-row:last-child{border-bottom:0}
+.event-main{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.event-min{min-width:2.5rem;color:#e8c76a;font-weight:800}
+.event-type{padding:.2rem .55rem;border-radius:999px;background:rgba(201,168,76,.12);color:#f0d88a;font-size:.78rem;font-weight:700;text-transform:uppercase}
+.event-type[data-tipo="ammonizione"]{background:rgba(240,180,0,.15);color:#ffd76a}
+.event-type[data-tipo="espulsione"],.event-type[data-tipo="doppia_ammonizione"]{background:rgba(220,70,70,.15);color:#ffb0b0}
+.event-type[data-tipo="gol"]{background:rgba(60,170,120,.15);color:#9be3c2}
+.event-player{color:#f0f4f8;font-weight:600}
+.event-team{font-size:.9rem}
+@media (max-width:800px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.event-row{flex-direction:column;align-items:flex-start}}

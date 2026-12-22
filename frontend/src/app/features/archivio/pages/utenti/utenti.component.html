@@ -1,1 +1,55 @@
-<h1>Utenti archivio</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio fotografico</p>
+      <h1>Utenti archivio</h1>
+      <p class="muted">Assegna o revoca i ruoli del settore archivio agli utenti staff.</p>
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <div class="table-wrap" *ngIf="!loading()">
+    <table class="table" *ngIf="staff().length; else empty">
+      <thead>
+        <tr>
+          <th>Utente</th>
+          <th>Email</th>
+          <th>Stato</th>
+          <th>Ruolo archivio</th>
+          <th>Assegna ruolo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of staff()">
+          <td>
+            <strong>{{ displayName(s) }}</strong>
+            <div class="sub muted">{{ '@' + (s.username || '-') }} <span *ngIf="s.is_super_admin" class="pill on">Super Admin</span></div>
+          </td>
+          <td class="muted">{{ s.email || '-' }}</td>
+          <td>
+            <span class="pill" [class.on]="s.attivo">{{ s.attivo ? 'Attivo' : 'Disattivo' }}</span>
+          </td>
+          <td>
+            <span *ngIf="s.ruolo" class="pill on">{{ s.ruolo }}</span>
+            <span *ngIf="!s.ruolo" class="muted">Nessuno</span>
+          </td>
+          <td>
+            <div class="assign-row">
+              <select class="input" [(ngModel)]="s._selectedRole">
+                <option *ngFor="let r of ruoli()" [value]="r">{{ r }}</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" (click)="assign(s)">Assegna</button>
+            </div>
+          </td>
+          <td class="actions">
+            <button type="button" class="link danger" *ngIf="s.ruolo" (click)="revoke(s)">Rimuovi</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #empty><p class="muted" style="padding:1rem">Nessun utente staff trovato.</p></ng-template>
+  </div>
+</div>

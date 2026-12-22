@@ -1,1 +1,27 @@
-:host { display: block; }
+:host{display:block}
+.admin-page{display:grid;gap:1rem}
+.page-header{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0 0 .25rem;color:#e8c76a;font:700 .78rem/1.2 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.page-header h1{margin:0;color:#fff;font:800 clamp(2rem,5vw,3rem)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.page-header p{margin:.4rem 0 0;color:#dbe5ee}
+.btn-gold,.btn-outline{display:inline-flex;align-items:center;min-height:40px;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.btn-gold{background:#c9a84c;color:#0d1b2a;border:0}.btn-gold:disabled{opacity:.6;cursor:not-allowed}
+.btn-outline{border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent}
+.error-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(180,50,50,.14);border:1px solid rgba(220,90,90,.35);color:#ffd7d7}
+.warning-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.35);color:#f3e2a6;display:grid;gap:.25rem;margin-bottom:1rem}
+.warning-banner strong{color:#ffe7a3}
+.panel{padding:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#122338}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.form-grid label{display:grid;gap:.35rem;color:#dbe5ee;font-size:.9rem}
+.full{grid-column:1/-1}
+.input{min-height:44px;padding:.7rem .85rem;border-radius:8px;border:1px solid rgba(240,244,248,.18);background:#0a1724;color:#f0f4f8;font:inherit}
+.actions-row{display:flex;gap:.75rem;flex-wrap:wrap}
+.muted{color:#aebccc}
+.score-block{display:flex;align-items:flex-end;justify-content:center;gap:1rem;padding:1rem 0;flex-wrap:wrap}
+.score-team{display:flex;flex-direction:column;align-items:center;gap:.5rem;min-width:140px}
+.team-name{color:#fff;font:800 1.1rem/1.2 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;text-align:center;display:grid;gap:.25rem}
+.team-badge{display:inline-flex;justify-self:center;padding:.15rem .45rem;border-radius:999px;background:rgba(180,80,80,.18);color:#ffbcbc;font-size:.68rem;font-weight:700;letter-spacing:0;text-transform:none}
+.score-input{width:96px;text-align:center;font-size:1.8rem;font-weight:800;min-height:64px}
+.score-sep{color:#e8c76a;font:800 2rem/1 'Barlow Condensed',sans-serif;padding-bottom:.6rem}
+.check{display:flex;flex-direction:row;align-items:center;gap:.6rem}
+@media (max-width:700px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}

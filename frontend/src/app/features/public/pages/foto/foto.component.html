@@ -1,1 +1,78 @@
-<h1>Foto (redirect archivio pubblico)</h1>
+<section class="foto-page">
+  <div class="hero">
+    <p class="eyebrow">Torneo Baone</p>
+    <h1>Archivio fotografico</h1>
+    <p class="lead">Le foto e i video delle edizioni del torneo, raccolti per giornata e album.</p>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <!-- Edizioni list -->
+  <div *ngIf="!loading() && !selectedEdizione()" class="edizioni-grid">
+    <button class="edition-card" *ngFor="let e of edizioni()" (click)="openEdizione(e)">
+      <div class="cover">
+        <img *ngIf="e.cover_file_id" [src]="thumbUrl(e.cover_file_id!)" [alt]="e.nome" loading="lazy" />
+        <div *ngIf="!e.cover_file_id" class="cover-empty"><span>{{ e.anno }}</span></div>
+      </div>
+      <div class="edition-body">
+        <span class="year">{{ e.anno }}</span>
+        <h2>{{ e.nome }}</h2>
+        <p class="muted">{{ e.foto_count }} foto · {{ e.video_count }} video · {{ e.album_count }} album</p>
+      </div>
+    </button>
+    <p *ngIf="!edizioni().length" class="muted">Nessuna edizione pubblicata al momento.</p>
+  </div>
+
+  <!-- Edizione detail -->
+  <div *ngIf="selectedEdizione() as ed" class="detail">
+    <button class="back" (click)="backToEdizioni()">← Tutte le edizioni</button>
+    <div class="detail-head">
+      <p class="eyebrow">Edizione {{ ed.anno }}</p>
+      <h2>{{ ed.nome }}</h2>
+      <p class="muted" *ngIf="ed.descrizione">{{ ed.descrizione }}</p>
+    </div>
+
+    <div *ngIf="!selectedAlbum()">
+      <div class="giornata-block" *ngFor="let g of giornate()">
+        <h3 class="giornata-title">{{ g.nome }} <span class="muted small" *ngIf="g.data_evento">· {{ g.data_evento | date:'dd/MM/yyyy' }}</span></h3>
+        <div class="albums-grid">
+          <button class="album-card" *ngFor="let a of albumsForGiornata(g.id)" (click)="openAlbum(a)">
+            <div class="cover small">
+              <img *ngIf="a.cover_file_id" [src]="thumbUrl(a.cover_file_id!)" [alt]="a.nome" loading="lazy" />
+              <div *ngIf="!a.cover_file_id" class="cover-empty"><span>Album</span></div>
+            </div>
+            <div class="album-body">
+              <strong>{{ a.nome }}</strong>
+              <span class="muted small">{{ a.file_count }} file</span>
+            </div>
+          </button>
+        </div>
+        <p *ngIf="!albumsForGiornata(g.id).length" class="muted small">Nessun album in questa giornata.</p>
+      </div>
+      <p *ngIf="!giornate().length" class="muted">Nessuna giornata disponibile per questa edizione.</p>
+    </div>
+
+    <!-- Album view -->
+    <div *ngIf="selectedAlbum() as album">
+      <button class="back" (click)="backToAlbums()">← Torna agli album</button>
+      <h3 class="album-title">{{ album.nome }}</h3>
+      <p class="muted" *ngIf="album.descrizione">{{ album.descrizione }}</p>
+      <p *ngIf="filesLoading()" class="muted">Caricamento foto...</p>
+      <div class="photos-grid" *ngIf="!filesLoading()">
+        <button class="photo-card" *ngFor="let f of files()" (click)="openPreview(f)">
+          <img *ngIf="f.tipo === 'foto'" [src]="thumbUrl(f.id)" [alt]="f.nome_originale" loading="lazy" />
+          <div *ngIf="f.tipo !== 'foto'" class="video-thumb"><span>▶</span><span>Video</span></div>
+        </button>
+      </div>
+      <p *ngIf="!filesLoading() && !files().length" class="muted">Nessun file in questo album.</p>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" *ngIf="preview() as p" (click)="closePreview()">
+    <button class="lightbox-close" (click)="closePreview()" aria-label="Chiudi">×</button>
+    <img *ngIf="p.tipo === 'foto'" [src]="fileUrl(p.id)" [alt]="p.nome_originale" (click)="$event.stopPropagation()" />
+    <video *ngIf="p.tipo !== 'foto'" [src]="fileUrl(p.id)" controls autoplay (click)="$event.stopPropagation()"></video>
+  </div>
+</section>

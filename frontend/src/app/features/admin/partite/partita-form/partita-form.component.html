@@ -23,15 +23,26 @@
       <label>Squadra casa *
         <select class="input" formControlName="id_squadra_casa">
           <option [ngValue]="0">Seleziona squadra</option>
-          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}@if (!teamPlayable(s)) { ({{ teamStatusLabel(s) }}) }</option> }
         </select>
       </label>
       <label>Squadra ospite *
         <select class="input" formControlName="id_squadra_osp">
           <option [ngValue]="0">Seleziona squadra</option>
-          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+          @for (s of squadre(); track s.id) { <option [ngValue]="s.id">{{ s.nome }}@if (!teamPlayable(s)) { ({{ teamStatusLabel(s) }}) }</option> }
         </select>
       </label>
+
+      @if ((selectedCasa && !teamPlayable(selectedCasa)) || (selectedOsp && !teamPlayable(selectedOsp))) {
+        <div class="warning-banner full" role="status">
+          <strong>Squadra non autorizzata a giocare.</strong>
+          <span>
+            @if (selectedCasa && !teamPlayable(selectedCasa)) { {{ selectedCasa.nome }} ({{ teamStatusLabel(selectedCasa) }}). }
+            @if (selectedOsp && !teamPlayable(selectedOsp)) { {{ selectedOsp.nome }} ({{ teamStatusLabel(selectedOsp) }}). }
+            Invito a risolvere con lo staff (moduli/consensi/pagamento) prima della partita. Il salvataggio non è bloccato.
+          </span>
+        </div>
+      }
       <label>Campo<input class="input" type="text" formControlName="campo" maxlength="80"></label>
       <div></div>
       <label class="full">Note<textarea class="input" rows="3" formControlName="note"></textarea></label>

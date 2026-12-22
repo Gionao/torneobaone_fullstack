@@ -22,7 +22,10 @@ export class StaffUsersListComponent implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
   readonly showCreate = signal(false);
+  readonly editingRoleId = signal<number | null>(null);
+  readonly roleSaving = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
@@ -34,6 +37,18 @@ export class StaffUsersListComponent implements OnInit {
     ruolo: [''],
   });
 
+  readonly roleForm = this.fb.nonNullable.group({
+    area: ['', [Validators.required]],
+    ruolo: ['', [Validators.required]],
+  });
+
+  readonly rolesByArea: Record<string, string[]> = {
+    torneo: ['amministratore', 'segreteria'],
+    partite: ['amministratore', 'gestore', 'telecronista'],
+    pos: ['amministratore', 'operatore'],
+    archivio: ['amministratore', 'editor', 'uploader'],
+  };
+
   ngOnInit(): void { this.load(); }
   load(): void {
     this.loading.set(true);
@@ -43,11 +58,70 @@ export class StaffUsersListComponent implements OnInit {
     });
   }
   toggleCreate(): void { this.showCreate.update(v => !v); }
+
+  toggleRoleEdit(row: StaffRow): void {
+    if (row.is_super_admin) return;
+    if (this.editingRoleId() === row.id) { this.editingRoleId.set(null); return; }
+    const first = row.assegnazioni?.[0];
+    this.roleForm.reset({ area: first?.area ?? '', ruolo: first?.ruolo ?? '' });
+    this.editingRoleId.set(row.id);
+    this.error.set(''); this.success.set('');
+  }
+
+  availableRoles(): string[] {
+    const area = this.roleForm.controls.area.value;
+    return area ? (this.rolesByArea[area] ?? []) : [];
+  }
+
+  onRoleAreaChange(): void {
+    const area = this.roleForm.controls.area.value;
+    const current = this.roleForm.controls.ruolo.value;
+    const allowed = this.rolesByArea[area] ?? [];
+    if (!allowed.includes(current)) this.roleForm.controls.ruolo.setValue('');
+  }
+
+  saveRole(row: StaffRow): void {
+    if (this.roleForm.invalid) { this.roleForm.markAllAsTouched(); this.error.set('Seleziona settore e ruolo.'); return; }
+    const { area, ruolo } = this.roleForm.getRawValue();
+    this.roleSaving.set(true); this.error.set(''); this.success.set('');
+    this.http.put(`/api/admin/staff/${row.id}/assegnazioni/${encodeURIComponent(area)}`, { role: ruolo }).pipe(finalize(() => this.roleSaving.set(false))).subscribe({
+      next: () => { this.success.set('Ruolo aggiornato.'); this.editingRoleId.set(null); this.load(); },
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Aggiornamento ruolo non riuscito.'),
+    });
+  }
+
+  removeRole(row: StaffRow, area: string): void {
+    if (!confirm(`Rimuovere il ruolo "${area}" per ${row.username}?`)) return;
+    this.roleSaving.set(true); this.error.set(''); this.success.set('');
+    this.http.delete(`/api/admin/staff/${row.id}/assegnazioni/${encodeURIComponent(area)}`).pipe(finalize(() => this.roleSaving.set(false))).subscribe({
+      next: () => { this.success.set('Ruolo rimosso.'); this.load(); },
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Rimozione ruolo non riuscita.'),
+    });
+  }
   create(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    this.saving.set(true); this.error.set('');
-    this.http.post('/api/admin/staff', this.form.getRawValue()).pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: () => { this.form.reset({ username: '', nome: '', cognome: '', email: '', password: '', area: '', ruolo: '' }); this.showCreate.set(false); this.load(); },
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const password = this.form.controls.password;
+      if (this.form.controls.username.hasError('required')) {
+        this.error.set('Lo username è obbligatorio.');
+      } else if (password.hasError('required')) {
+        this.error.set('La password temporanea è obbligatoria.');
+      } else if (password.hasError('minlength')) {
+        this.error.set('La password deve avere almeno 10 caratteri.');
+      } else {
+        this.error.set('Controlla i campi evidenziati.');
+      }
+      return;
+    }
+    this.saving.set(true); this.error.set(''); this.success.set('');
+    const payload = this.form.getRawValue();
+    this.http.post<{ emailSent?: boolean }>('/api/admin/staff', payload).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (r) => {
+        this.form.reset({ username: '', nome: '', cognome: '', email: '', password: '', area: '', ruolo: '' });
+        this.showCreate.set(false);
+        this.success.set(r?.emailSent ? 'Utente creato. Credenziali inviate via email.' : 'Utente creato (nessuna email inviata: indirizzo mancante).');
+        this.load();
+      },
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Creazione non riuscita.'),
     });
   }
@@ -58,8 +132,12 @@ export class StaffUsersListComponent implements OnInit {
 
   remove(row: StaffRow): void {
     if (row.is_super_admin) return;
-    if (!confirm(`Eliminare/disattivare l'account di ${row.username}? L'accesso verrà revocato.`)) return;
-    this.http.delete(`/api/admin/staff/${row.id}`).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
+    const label = row.username || `${row.nome ?? ''} ${row.cognome ?? ''}`.trim() || `#${row.id}`;
+    if (!confirm(`Eliminare definitivamente l'account "${label}"?\n\nQuesta azione è irreversibile: l'account verrà rimosso e non potrà essere recuperato.`)) return;
+    this.http.delete(`/api/admin/staff/${row.id}`).subscribe({
+      next: () => { this.success.set('Account eliminato definitivamente.'); this.load(); },
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.'),
+    });
   }
   roleLabels(row: StaffRow): string {
     if (row.is_super_admin) return 'Super Admin';

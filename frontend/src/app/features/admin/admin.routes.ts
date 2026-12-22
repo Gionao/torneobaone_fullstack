@@ -21,6 +21,7 @@ export const ADMIN_ROUTES: Routes = [
         { path: 'nuova', loadComponent: () => import('./squadre/squadra-form/squadra-form.component').then(m => m.SquadraFormComponent) },
         { path: ':id', loadComponent: () => import('./squadre/squadra-dettaglio/squadra-dettaglio.component').then(m => m.SquadraDettaglioComponent) },
         { path: ':id/modifica', loadComponent: () => import('./squadre/squadra-form/squadra-form.component').then(m => m.SquadraFormComponent) },
+        { path: ':id/conformita', loadComponent: () => import('./squadre/squadra-conformita/squadra-conformita.component').then(m => m.SquadraConformitaComponent) },
       ]},
 
       { path: 'giocatori', canActivate: [capabilityGuard], data: { cap: 'torneo.players' }, children: [
@@ -48,9 +49,12 @@ export const ADMIN_ROUTES: Routes = [
         { path: '', loadComponent: () => import('./partite/partite-list/partite-list.component').then(m => m.PartiteListComponent) },
         { path: 'nuova', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
           loadComponent: () => import('./partite/partita-form/partita-form.component').then(m => m.PartitaFormComponent) },
-        { path: ':id/modifica', loadComponent: () => import('./partite/partita-form/partita-form.component').then(m => m.PartitaFormComponent) },
-        { path: ':id/risultato', loadComponent: () => import('./partite/risultato/risultato.component').then(m => m.RisultatoComponent) },
-        { path: ':id/eventi', loadComponent: () => import('./partite/eventi/eventi.component').then(m => m.EventiComponent) },
+        { path: ':id/modifica', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
+          loadComponent: () => import('./partite/partita-form/partita-form.component').then(m => m.PartitaFormComponent) },
+        { path: ':id/risultato', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
+          loadComponent: () => import('./partite/risultato/risultato.component').then(m => m.RisultatoComponent) },
+        { path: ':id/eventi', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
+          loadComponent: () => import('./partite/eventi/eventi.component').then(m => m.EventiComponent) },
       ]},
 
       { path: 'staff', children: [

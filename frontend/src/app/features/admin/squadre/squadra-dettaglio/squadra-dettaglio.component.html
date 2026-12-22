@@ -6,30 +6,47 @@
       <p>Dettagli squadra, capitano e giocatori.</p>
     </div>
     <div class="header-actions">
-      @if (squadra(); as s) { <a class="btn-outline" [routerLink]="['/admin/squadre', s.id, 'modifica']">Modifica</a> }
+      @if (squadra(); as s) {
+        <a class="btn-gold" [routerLink]="['/admin/squadre', s.id, 'conformita']">Verifica conformità</a>
+        <a class="btn-outline" [routerLink]="['/admin/squadre', s.id, 'modifica']">Modifica</a>
+      }
       <a routerLink="/admin/squadre" class="btn-outline">Torna all'elenco</a>
     </div>
   </header>
 
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
-  @if (loading()) { <p class="muted">Caricamento…</p> }
+  @if (loading()) { <p class="muted">Caricamento.</p> }
 
   @if (squadra(); as s) {
     <section class="panel">
       <div class="detail-grid">
         <div class="detail-item"><span class="label">Nome</span><strong>{{ s.nome }}</strong></div>
-        <div class="detail-item"><span class="label">Torneo</span><span>{{ s.nome_torneo || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Stato approvazione</span><span class="status-pill" [class.complete]="s.stato_approvazione==='approvata'" [class.pending]="s.stato_approvazione==='in_attesa'" [class.cancelled]="s.stato_approvazione==='respinta' || s.stato_approvazione==='sospesa'">{{ statusLabel(s.stato_approvazione) }}</span></div>
+        <div class="detail-item"><span class="label">Torneo</span><span>{{ s.nome_torneo || '-' }}</span></div>
+        <div class="detail-item"><span class="label">Stato approvazione</span><span class="status-pill" [class.complete]="s.stato_approvazione==='approvata'" [class.pending]="s.stato_approvazione==='in_attesa'" [class.cancelled]="s.stato_approvazione==='respinta' || s.stato_approvazione==='sospesa' || s.stato_approvazione==='non_conforme' || s.stato_approvazione==='esclusa'">{{ statusLabel(s.stato_approvazione) }}</span></div>
         <div class="detail-item"><span class="label">Autorizzata</span><span>{{ s.autorizzata ? 'Sì' : 'No' }}</span></div>
-        <div class="detail-item"><span class="label">Stato iscrizione</span><span>{{ s.stato_iscrizione || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Pagamento</span><span>{{ s.stato_pagamento || '—' }}</span></div>
+        <div class="detail-item"><span class="label">Stato iscrizione</span><span>{{ s.stato_iscrizione || '-' }}</span></div>
+        <div class="detail-item"><span class="label">Pagamento</span><span class="status-pill" [class.complete]="s.stato_pagamento==='pagato'" [class.pending]="s.stato_pagamento==='parziale'" [class.cancelled]="!s.stato_pagamento || s.stato_pagamento==='non_pagato'">{{ paymentLabel(s.stato_pagamento) }}</span></div>
         <div class="detail-item"><span class="label">Quota iscrizione</span><span>€ {{ (s.quota_iscrizione ?? 0) | number:'1.2-2' }}</span></div>
-        <div class="detail-item"><span class="label">N. giocatori previsto</span><span>{{ s.numero_giocatori_previsto ?? '—' }}</span></div>
-        <div class="detail-item"><span class="label">Capitano</span><span>{{ (s.capitano_nome || '') + ' ' + (s.capitano_cognome || '') || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Email capitano</span><span>{{ s.capitano_email || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Telefono capitano</span><span>{{ s.capitano_telefono || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Colore</span><span class="color-row"><span class="dot" [style.background]="s.colore || '#1a3a5c'"></span>{{ s.colore || '—' }}</span></div>
-        <div class="detail-item full"><span class="label">Note approvazione</span><span>{{ s.approvazione_note || '—' }}</span></div>
+        <div class="detail-item"><span class="label">N. giocatori previsto</span><span>{{ s.numero_giocatori_previsto ?? '-' }}</span></div>
+        <div class="detail-item"><span class="label">Capitano</span><span>{{ (s.capitano_nome || '') + ' ' + (s.capitano_cognome || '') || '-' }}</span></div>
+        <div class="detail-item"><span class="label">Email capitano</span><span>{{ s.capitano_email || '-' }}</span></div>
+        <div class="detail-item"><span class="label">Telefono capitano</span><span>{{ s.capitano_telefono || '-' }}</span></div>
+        <div class="detail-item"><span class="label">Colore</span><span class="color-row"><span class="dot" [style.background]="s.colore || '#1a3a5c'"></span>{{ s.colore || '-' }}</span></div>
+        <div class="detail-item full"><span class="label">Note approvazione</span><span>{{ s.approvazione_note || '-' }}</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Conformità (check staff)</h2>
+        <a class="link-action" [routerLink]="['/admin/squadre', s.id, 'conformita']">Apri verifica completa</a>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><span class="label">Giocatori</span><span class="status-pill" [class.complete]="checkClass(s.check_giocatori_ok)==='complete'" [class.pending]="checkClass(s.check_giocatori_ok)==='pending'" [class.cancelled]="checkClass(s.check_giocatori_ok)==='cancelled'">{{ checkLabel(s.check_giocatori_ok) }}</span></div>
+        <div class="detail-item"><span class="label">Pagamento verificato</span><span class="status-pill" [class.complete]="checkClass(s.check_pagamento_ok)==='complete'" [class.pending]="checkClass(s.check_pagamento_ok)==='pending'" [class.cancelled]="checkClass(s.check_pagamento_ok)==='cancelled'">{{ checkLabel(s.check_pagamento_ok) }}</span></div>
+        <div class="detail-item"><span class="label">Documenti/minorenni</span><span class="status-pill" [class.complete]="checkClass(s.check_documenti_minori_ok)==='complete'" [class.pending]="checkClass(s.check_documenti_minori_ok)==='pending'" [class.cancelled]="checkClass(s.check_documenti_minori_ok)==='cancelled'">{{ checkLabel(s.check_documenti_minori_ok) }}</span></div>
+        <div class="detail-item"><span class="label">Ultimo check</span><span>{{ s.checked_at ? (s.checked_at | date:'dd/MM/yyyy HH:mm') : '-' }}</span></div>
+        <div class="detail-item full"><span class="label">Nota staff</span><span>{{ s.check_note || '-' }}</span></div>
       </div>
     </section>
 
@@ -45,9 +62,9 @@
               @for (g of giocatori(); track g.id) {
                 <tr>
                   <td><strong>{{ g.nome }} {{ g.cognome }}</strong></td>
-                  <td>{{ g.ruolo || '—' }}</td>
-                  <td>{{ g.numero_maglia ?? '—' }}</td>
-                  <td>{{ g.email || g.telefono || '—' }}</td>
+                  <td>{{ g.ruolo || '-' }}</td>
+                  <td>{{ g.numero_maglia ?? '-' }}</td>
+                  <td>{{ g.email || g.telefono || '-' }}</td>
                   <td><span class="status-pill" [class.complete]="g.stato_iscrizione==='completo'" [class.pending]="g.stato_iscrizione==='invitato' || g.stato_iscrizione==='email_da_verificare' || g.stato_iscrizione==='in_attesa_genitore'">{{ iscrLabel(g.stato_iscrizione) }}</span></td>
                 </tr>
               }

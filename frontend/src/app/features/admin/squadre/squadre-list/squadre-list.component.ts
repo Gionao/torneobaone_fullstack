@@ -40,6 +40,32 @@ export class SquadreListComponent implements OnInit {
   }
 
   statusLabel(status: string): string {
-    return ({ in_attesa: 'In attesa', approvata: 'Approvata', respinta: 'Respinta', sospesa: 'Sospesa' } as Record<string, string>)[status] ?? status;
+    return ({
+      in_attesa: 'In attesa',
+      approvata: 'Approvata',
+      respinta: 'Respinta',
+      sospesa: 'Sospesa',
+      non_conforme: 'Non conforme',
+      esclusa: 'Esclusa',
+    } as Record<string, string>)[status] ?? status;
+  }
+
+  paymentLabel(status: string | null | undefined): string {
+    return ({ non_pagato: 'Non pagato', parziale: 'Parziale', pagato: 'Pagato' } as Record<string, string>)[status ?? ''] ?? (status || '-');
+  }
+
+  complianceLabel(team: AdminSquadra): string {
+    const checks = [team.check_giocatori_ok, team.check_pagamento_ok, team.check_documenti_minori_ok];
+    if (checks.every((v) => v === true)) return 'Verificata';
+    if (checks.some((v) => v === false)) return 'Problemi';
+    if (checks.some((v) => v === null || v === undefined)) return 'Da verificare';
+    return 'Da verificare';
+  }
+
+  complianceClass(team: AdminSquadra): string {
+    const checks = [team.check_giocatori_ok, team.check_pagamento_ok, team.check_documenti_minori_ok];
+    if (checks.every((v) => v === true)) return 'complete';
+    if (checks.some((v) => v === false)) return 'cancelled';
+    return 'pending';
   }
 }

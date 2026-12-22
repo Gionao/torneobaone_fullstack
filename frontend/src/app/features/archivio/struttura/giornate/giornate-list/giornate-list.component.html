@@ -1,1 +1,32 @@
-<h1>Giornate</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio / Struttura</p>
+      <h1>Giornate</h1>
+    </div>
+    <a class="btn btn-primary" routerLink="/archivio/giornate/nuova" [queryParams]="edizioneId ? { edizioneId: edizioneId } : null">Nuova giornata</a>
+  </div>
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+  <div class="table-wrap" *ngIf="!loading()">
+    <table class="table" *ngIf="items().length; else empty">
+      <thead><tr><th>Edizione</th><th>Nome</th><th>Data</th><th>Ordine</th><th>Album</th><th>File</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let g of items()">
+          <td>{{ g.edizione_anno }} — {{ g.edizione_nome }}</td>
+          <td><strong>{{ g.nome }}</strong></td>
+          <td>{{ g.data_evento || '-' }}</td>
+          <td>{{ g.ordine }}</td>
+          <td>{{ g.album_count ?? 0 }}</td>
+          <td>{{ g.file_count ?? 0 }}</td>
+          <td class="actions">
+            <a class="link" [routerLink]="['/archivio/album']" [queryParams]="{ giornataId: g.id }">Album</a>
+            <a class="link" [routerLink]="['/archivio/giornate', g.id, 'modifica']">Modifica</a>
+            <button class="link danger" (click)="remove(g)">Elimina</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #empty><p class="muted">Nessuna giornata trovata.</p></ng-template>
+  </div>
+</div>

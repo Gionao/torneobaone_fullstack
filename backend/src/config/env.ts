@@ -24,6 +24,9 @@ const schema = z.object({
   MAIL_FROM_NAME: z.string().default('Torneo Baone'),
 
   MAX_SQUADRE: z.coerce.number().int().positive().default(20),
+  QUOTA_ISCRIZIONE: z.coerce.number().positive().default(200),
+  ISCRIZIONI_APERTURA: z.string().trim().optional().default(''),
+  ISCRIZIONI_CHIUSURA: z.string().trim().optional().default(''),
   STORAGE_DIR: z.string().default('./storage'),
 });
 

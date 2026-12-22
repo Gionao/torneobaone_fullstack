@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
-interface Opt { id: number; nome: string; }
+interface Opt { id: number; nome: string; stato_approvazione?: string | null; autorizzata?: boolean | null; }
 
 @Component({
   selector: 'app-partita-form',
@@ -84,4 +84,17 @@ export class PartitaFormComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Salvataggio non riuscito.'),
     });
   }
+
+  selectedTeam(id: number): Opt | undefined {
+    return this.squadre().find((s) => s.id === Number(id));
+  }
+  teamPlayable(s?: Opt | null): boolean {
+    return (s?.stato_approvazione ?? '') === 'approvata';
+  }
+  teamStatusLabel(s?: Opt | null): string {
+    const v = s?.stato_approvazione ?? '';
+    return ({ in_attesa: 'In attesa', approvata: 'Approvata', respinta: 'Respinta', sospesa: 'Sospesa', non_conforme: 'Non conforme', esclusa: 'Esclusa' } as Record<string, string>)[v] ?? (v || 'Sconosciuto');
+  }
+  get selectedCasa(): Opt | undefined { return this.selectedTeam(this.form.controls.id_squadra_casa.value); }
+  get selectedOsp(): Opt | undefined { return this.selectedTeam(this.form.controls.id_squadra_osp.value); }
 }

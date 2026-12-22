@@ -9,6 +9,9 @@
 .btn-gold{background:#c9a84c;color:#0d1b2a}.btn-outline{border:1px solid rgba(201,168,76,.35);color:#e8c76a}
 .error-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(180,50,50,.14);border:1px solid rgba(220,90,90,.35);color:#ffd7d7}
 .table-card{padding:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#122338}
+.section-head{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:.75rem;flex-wrap:wrap}
+.section-head h2{margin:0;color:#e8c76a;font:700 1.2rem/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.muted{color:#aebccc}
 .table-scroll{overflow:auto}
 table{width:100%;border-collapse:collapse;min-width:760px}
 th,td{padding:.75rem .65rem;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:middle}

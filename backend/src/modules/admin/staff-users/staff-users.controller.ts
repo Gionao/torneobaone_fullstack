@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { badRequest, conflict, notFound } from '../../../common/errors';
 import { query, queryOne, withTransaction } from '../../../db/pool';
 import { ROLES, SECTORS, Sector } from '../../../config/roles';
+import { sendStaffCredentials } from '../../../shared/mailer/mailer.service';
 
 const isSector = (v: string): v is Sector => (SECTORS as readonly string[]).includes(v);
 
@@ -75,7 +76,11 @@ export const create: RequestHandler = async (req, res) => {
     return { id: adminId, user_id: userId, username };
   });
 
-  res.status(201).json({ staff: created });
+  if (email) {
+    void sendStaffCredentials(email, nome || username, username, password);
+  }
+
+  res.status(201).json({ staff: created, emailSent: Boolean(email) });
 };
 
 export const update: RequestHandler = async (req, res) => {
@@ -148,11 +153,37 @@ export const remove: RequestHandler = async (req, res) => {
     'SELECT a.id, a.id_utente, u.is_super_admin FROM admin a JOIN utenti u ON u.id=a.id_utente WHERE a.id=$1', [id]);
   if (!existing) throw notFound('Utente staff non trovato.');
   if (existing.is_super_admin) throw badRequest('Impossibile eliminare un Super Admin.');
-  await withTransaction(async (client) => {
-    await client.query(`UPDATE utenti SET attivo=FALSE, accesso_abilitato=FALSE, token_version=token_version+1, password_hash=NULL WHERE id=$1`, [existing.id_utente]);
-    await client.query(`UPDATE admin SET attivo=FALSE WHERE id=$1`, [id]);
-    await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [existing.id_utente]);
-    await client.query('DELETE FROM staff_assegnazioni WHERE id_admin=$1', [id]);
-  });
+
+  try {
+    await withTransaction(async (client) => {
+      // Revoca sessioni prima della cancellazione.
+      await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [existing.id_utente]);
+      // Rimuove assegnazioni/ruoli espliciti (altri riferimenti ad admin sono SET NULL o CASCADE).
+      await client.query('DELETE FROM staff_assegnazioni WHERE id_admin=$1', [id]);
+      await client.query('DELETE FROM utenti_ruoli WHERE id_utente=$1 AND ruolo=$2', [existing.id_utente, 'admin']);
+      // Elimina admin; poi elimina l'identità utente se non ha altri ruoli/profili collegati.
+      await client.query('DELETE FROM admin WHERE id=$1', [id]);
+      const otherRoles = await client.query('SELECT 1 FROM utenti_ruoli WHERE id_utente=$1 LIMIT 1', [existing.id_utente]);
+      const otherProfiles = await client.query(
+        `SELECT 1 FROM capitani WHERE id_utente=$1
+          UNION ALL SELECT 1 FROM giocatori WHERE id_utente=$1
+          LIMIT 1`,
+        [existing.id_utente]
+      );
+      if (otherRoles.rowCount === 0 && otherProfiles.rowCount === 0) {
+        await client.query('DELETE FROM utenti WHERE id=$1', [existing.id_utente]);
+      } else {
+        // Mantiene l'account ma senza ruolo/accesso admin.
+        await client.query(`UPDATE utenti SET attivo=FALSE, accesso_abilitato=FALSE, token_version=token_version+1, password_hash=NULL WHERE id=$1`, [existing.id_utente]);
+      }
+    });
+  } catch (e: any) {
+    // FK RESTRICT (es. transazioni/pos_orders collegati) impedisce la cancellazione fisica.
+    if (e?.code === '23503') {
+      throw badRequest('Impossibile eliminare definitivamente questo account perché ha dati operativi collegati (es. ordini POS/transazioni). Disattivalo invece.');
+    }
+    throw e;
+  }
+
   res.json({ ok: true });
 };

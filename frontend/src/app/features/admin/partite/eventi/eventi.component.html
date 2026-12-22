@@ -1,1 +1,81 @@
-<h1>Eventi partita</h1>
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Gestione partite</p>
+      <h1>Eventi</h1>
+      <p *ngIf="partita() as p">{{ p.casa_nome }} <span class="score" *ngIf="p.gol_casa !== null">{{ p.gol_casa }} - {{ p.gol_osp }}</span><span class="score muted" *ngIf="p.gol_casa === null">vs</span> {{ p.ospite_nome }} <span class="muted">· {{ p.fase_nome }}</span></p>
+    </div>
+    <div class="header-actions">
+      <a *ngIf="partita() as p" [routerLink]="['/admin/partite', p.id, 'risultato']" class="btn-outline">Risultato</a>
+      <a routerLink="/admin/partite" class="btn-outline">Elenco</a>
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error-banner" role="alert">{{ error() }}</p>
+
+  <div class="warning-banner" *ngIf="!loading() && selectedTeamWarn().length" role="status">
+    <strong>Squadra non autorizzata a giocare.</strong>
+    <span>
+      <ng-container *ngFor="let t of selectedTeamWarn()">{{ t.nome }} ({{ t.stato }}). </ng-container>
+      Invito a risolvere con lo staff (moduli/consensi/pagamento). Le azioni non sono bloccate.
+    </span>
+  </div>
+
+  <div class="layout" *ngIf="!loading() && partita() as p">
+    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="add()">
+      <h2 class="full section-title">Aggiungi evento</h2>
+
+      <label>Tipo
+        <select class="input" formControlName="tipo">
+          <option *ngFor="let t of tipi" [value]="t.value">{{ t.label }}</option>
+        </select>
+      </label>
+
+      <label>Squadra
+        <select class="input" formControlName="id_squadra">
+          <option *ngFor="let s of squadrePartita()" [value]="s.id">{{ s.nome }}<ng-container *ngIf="!teamPlayable(s.stato_approvazione)"> ({{ teamStatusLabel(s.stato_approvazione) }} - non autorizzata)</ng-container></option>
+        </select>
+      </label>
+
+      <label>Giocatore (rosa)
+        <select class="input" formControlName="id_giocatore">
+          <option [ngValue]="null">— Nessuno / nome libero —</option>
+          <option *ngFor="let g of giocatoriFiltrati()" [ngValue]="g.id">{{ g.cognome }} {{ g.nome }}</option>
+        </select>
+      </label>
+
+      <label>Nome libero (se non in rosa)
+        <input class="input" type="text" formControlName="nome_libero" placeholder="Es. Nome Cognome" />
+      </label>
+
+      <label>Minuto
+        <input class="input" type="number" min="0" max="130" formControlName="minuto" />
+      </label>
+
+      <label>Note
+        <input class="input" type="text" formControlName="note" />
+      </label>
+
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Aggiungi evento' }}</button>
+      </div>
+    </form>
+
+    <div class="panel">
+      <h2 class="section-title">Eventi registrati</h2>
+      <p *ngIf="!eventi().length" class="muted">Nessun evento registrato.</p>
+      <div class="events-list" *ngIf="eventi().length">
+        <div class="event-row" *ngFor="let ev of eventi()">
+          <div class="event-main">
+            <span class="event-min">{{ ev.minuto != null ? ev.minuto + "'" : '—' }}</span>
+            <span class="event-type" [attr.data-tipo]="ev.tipo">{{ labelTipo(ev.tipo) }}</span>
+            <span class="event-player">{{ giocatoreLabel(ev) }}</span>
+            <span class="event-team muted">{{ ev.squadra_nome }}</span>
+          </div>
+          <button type="button" class="btn-danger" (click)="remove(ev)">Rimuovi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

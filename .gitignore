@@ -1,0 +1,25 @@
+# Dipendenze / build
+node_modules/
+dist/
+coverage/
+
+# Env / segreti (mai committare)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+PROMPT/
+
+# Dati locali / volumi / runtime
+storage/
+backend/storage/
+pgdata/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

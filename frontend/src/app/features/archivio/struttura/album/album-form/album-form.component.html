@@ -1,1 +1,31 @@
-<h1>Form album</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a routerLink="/archivio/album">← Album</a></p>
+      <h1>{{ isEdit() ? 'Modifica album' : 'Nuovo album' }}</h1>
+    </div>
+  </div>
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+  <form class="form-card" (ngSubmit)="save()" *ngIf="!loading()">
+    <label class="field"><span>Edizione</span>
+      <select [(ngModel)]="selectedEdizioneId" name="edizione" (change)="onEdizioneChange()">
+        <option [ngValue]="null">Seleziona edizione</option>
+        <option *ngFor="let e of edizioni()" [ngValue]="e.id">{{ e.anno }} — {{ e.nome }}</option>
+      </select>
+    </label>
+    <label class="field"><span>Giornata *</span>
+      <select [(ngModel)]="model.id_giornata" name="id_giornata" required>
+        <option [ngValue]="null">Seleziona giornata</option>
+        <option *ngFor="let g of giornate()" [ngValue]="g.id">{{ g.nome }}</option>
+      </select>
+    </label>
+    <label class="field"><span>Nome *</span><input [(ngModel)]="model.nome" name="nome" required /></label>
+    <label class="field"><span>Ordine</span><input type="number" [(ngModel)]="model.ordine" name="ordine" /></label>
+    <label class="field field-full"><span>Descrizione</span><textarea [(ngModel)]="model.descrizione" name="descrizione" rows="3"></textarea></label>
+    <div class="actions">
+      <a class="btn btn-secondary" routerLink="/archivio/album">Annulla</a>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva' }}</button>
+    </div>
+  </form>
+</div>

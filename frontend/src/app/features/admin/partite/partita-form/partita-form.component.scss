@@ -7,6 +7,8 @@
 .btn-gold,.btn-outline{display:inline-flex;align-items:center;min-height:40px;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .btn-gold{background:#c9a84c;color:#0d1b2a;border:0}.btn-outline{border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent}
 .error-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(180,50,50,.14);border:1px solid rgba(220,90,90,.35);color:#ffd7d7}
+.warning-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.35);color:#f3e2a6;display:grid;gap:.25rem}
+.warning-banner strong{color:#ffe7a3}
 .panel{padding:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#122338}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .form-grid label{display:grid;gap:.35rem;color:#dbe5ee;font-size:.9rem}

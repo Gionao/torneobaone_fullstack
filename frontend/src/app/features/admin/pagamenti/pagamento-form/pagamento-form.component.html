@@ -9,7 +9,7 @@
   </header>
 
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
-  @if (loading()) { <p class="muted">Caricamento…</p> }
+  @if (loading()) { <p class="muted">Caricamento.</p> }
 
   <section class="panel">
     <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
@@ -36,8 +36,25 @@
       </label>
       <div></div>
       <label class="full">Note<textarea class="input" rows="3" formControlName="note"></textarea></label>
+
+      @if (selectedSummary(); as s) {
+        <div class="full summary-box">
+          <div class="section-head">
+            <h2>Riepilogo pagamento squadra</h2>
+            <span class="status-pill" [class.complete]="s.saldato" [class.cancelled]="!s.saldato">{{ s.saldato ? 'Pagamento saldato (sistema)' : 'Pagamento non saldato (sistema)' }}</span>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-item"><span class="label">Quota (dovuto)</span><strong>€ {{ s.quota_iscrizione | number:'1.2-2' }}</strong></div>
+            <div class="summary-item"><span class="label">Versato (confermato)</span><strong>€ {{ s.totale_versato | number:'1.2-2' }}</strong></div>
+            <div class="summary-item"><span class="label">Saldo</span><strong>€ {{ s.saldo | number:'1.2-2' }}</strong></div>
+            <div class="summary-item"><span class="label">Stato calcolato</span><span class="status-pill" [class.complete]="s.stato_pagamento_calcolato==='pagato'" [class.pending]="s.stato_pagamento_calcolato==='parziale'" [class.cancelled]="s.stato_pagamento_calcolato==='non_pagato'">{{ payLabel(s.stato_pagamento_calcolato) }}</span></div>
+          </div>
+          <p class="muted note">Il calcolo è automatico da transazioni/quota. La conferma finale “squadra può giocare” resta nello staff check conformità.</p>
+        </div>
+      }
+
       <div class="actions-row full">
-        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio…' : 'Salva transazione' }}</button>
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio.' : 'Salva transazione' }}</button>
         <a routerLink="/admin/pagamenti/transazioni" class="btn-outline">Annulla</a>
       </div>
     </form>

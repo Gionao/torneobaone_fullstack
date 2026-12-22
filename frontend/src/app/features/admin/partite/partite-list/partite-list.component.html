@@ -1,6 +1,8 @@
 <main class="admin-page">
   <header class="page-header"><div><p class="eyebrow">Gestione torneo</p><h1>Partite</h1><p>Calendario e gestione risultati/eventi.</p></div>
-    <div class="header-actions"><a routerLink="/admin/partite/nuova" class="btn-gold">Nuova partita</a></div>
+    @if (canManage) {
+      <div class="header-actions"><a routerLink="/admin/partite/nuova" class="btn-gold">Nuova partita</a></div>
+    }
   </header>
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
   <section class="table-card">
@@ -10,14 +12,29 @@
       @for (r of rows(); track r.id) { <tr>
         <td>{{ r.data_ora ? (r.data_ora | date:'dd/MM/yyyy HH:mm') : 'Da definire' }}@if (r.campo) { <small class="sub">{{ r.campo }}</small> }</td>
         <td>{{ r.fase_nome }}</td>
-        <td><strong>{{ r.casa_nome }}</strong> <span class="vs">vs</span> <strong>{{ r.ospite_nome }}</strong></td>
-        <td>{{ r.giocata ? (r.gol_casa + ' - ' + r.gol_osp) : '—' }}</td>
+        <td>
+          <div class="team-line">
+            <strong>{{ r.casa_nome }}</strong>
+            @if (!teamPlayable(r.casa_stato_approvazione)) { <span class="status-pill cancelled mini" title="Squadra non autorizzata a giocare">Non autorizzata</span> }
+            <span class="vs">vs</span>
+            <strong>{{ r.ospite_nome }}</strong>
+            @if (!teamPlayable(r.osp_stato_approvazione)) { <span class="status-pill cancelled mini" title="Squadra non autorizzata a giocare">Non autorizzata</span> }
+          </div>
+          @if (!teamPlayable(r.casa_stato_approvazione) || !teamPlayable(r.osp_stato_approvazione)) {
+            <small class="sub warn">⚠ Squadra non autorizzata a giocare: risolvere con lo staff (moduli/consensi/pagamento).</small>
+          }
+        </td>
+        <td>{{ r.giocata ? (r.gol_casa + ' - ' + r.gol_osp) : '-' }}</td>
         <td><span class="status-pill" [class.complete]="r.giocata">{{ r.giocata ? 'Giocata' : 'Da giocare' }}</span></td>
         <td class="actions">
-          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'modifica']">Modifica</a>
-          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'risultato']">Risultato</a>
-          <a class="link-action" [routerLink]="['/admin/partite', r.id, 'eventi']">Eventi</a>
-          <button type="button" class="danger-link" (click)="remove(r)">Elimina</button>
+          @if (canManage) {
+            <a class="link-action" [routerLink]="['/admin/partite', r.id, 'modifica']">Modifica</a>
+            <a class="link-action" [routerLink]="['/admin/partite', r.id, 'risultato']">Risultato</a>
+            <a class="link-action" [routerLink]="['/admin/partite', r.id, 'eventi']">Eventi</a>
+          }
+          @if (canDelete) {
+            <button type="button" class="danger-link" (click)="remove(r)">Elimina</button>
+          }
         </td>
       </tr> }
     </tbody></table></div> }

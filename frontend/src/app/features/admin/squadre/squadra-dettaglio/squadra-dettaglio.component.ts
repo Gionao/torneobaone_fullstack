@@ -33,9 +33,22 @@ export class SquadraDettaglioComponent implements OnInit {
   }
 
   statusLabel(v: string): string {
-    return ({ in_attesa: 'In attesa', approvata: 'Approvata', respinta: 'Respinta', sospesa: 'Sospesa' } as Record<string, string>)[v] ?? v;
+    return ({ in_attesa: 'In attesa', approvata: 'Approvata', respinta: 'Respinta', sospesa: 'Sospesa', non_conforme: 'Non conforme', esclusa: 'Esclusa' } as Record<string, string>)[v] ?? v;
   }
   iscrLabel(v: string): string {
     return ({ non_registrato: 'Non registrato', invitato: 'Invitato', email_da_verificare: 'Email da verificare', in_attesa_genitore: 'Attesa genitore', completo: 'Completo', annullato: 'Annullato' } as Record<string, string>)[v] ?? v;
+  }
+  paymentLabel(v: string | null | undefined): string {
+    return ({ non_pagato: 'Non pagato', parziale: 'Parziale', pagato: 'Pagato' } as Record<string, string>)[v ?? ''] ?? (v || '-');
+  }
+  checkLabel(v: boolean | null | undefined): string {
+    if (v === true) return 'OK';
+    if (v === false) return 'No';
+    return 'Da verificare';
+  }
+  checkClass(v: boolean | null | undefined): string {
+    if (v === true) return 'complete';
+    if (v === false) return 'cancelled';
+    return 'pending';
   }
 }

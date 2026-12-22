@@ -43,8 +43,10 @@ function renderEmail(options: { preheader: string; title: string; intro: string;
 </body></html>`;
 }
 
-async function send(to: string, subject: string, html: string) {
-  try { await transport.sendMail({ from, to, subject, html }); }
+type MailAttachment = { filename: string; content: Buffer; contentType?: string };
+
+async function send(to: string, subject: string, html: string, attachments?: MailAttachment[]) {
+  try { await transport.sendMail({ from, to, subject, html, attachments }); }
   catch (err) { console.error('invio email fallito', subject, (err as Error).message); } // non blocca il flusso
 }
 
@@ -99,6 +101,21 @@ export const sendParentConsent = (to: string, nome: string, nomeGiocatore: strin
     note: 'Il link è valido per 72 ore.',
   }));
 
+export const sendMinorConsentPdfToParent = (
+  to: string,
+  nomeGenitore: string,
+  nomeGiocatore: string,
+  pdf: Buffer,
+  fileName: string,
+) =>
+  send(to, 'Modulo consenso minorenne - Torneo Baone', renderEmail({
+    preheader: 'Scarica, compila e firma il modulo consenso per il minorenne.',
+    title: 'Modulo consenso minorenne',
+    intro: `Buongiorno ${nomeGenitore}, in allegato trovi il modulo di consenso precompilato per l'iscrizione di ${nomeGiocatore} al Torneo di Baone. Scarica il PDF, compilalo nelle parti mancanti e fallo firmare dal genitore/tutore.`,
+    note: "Dopo la compilazione e la firma, consegna il modulo originale allo staff organizzatore secondo le indicazioni ricevute. Il modulo allegato è riservato all'iscrizione del minorenne.",
+    footer: 'Se non riconosci questa comunicazione, contatta lo staff del Torneo Baone.',
+  }), [{ filename: fileName, content: pdf, contentType: 'application/pdf' }]);
+
 export const sendAccountDeletionRequest = (details: { userId: number; displayName: string; email: string | null; kind: string }) =>
   send('torneobaone@gmail.com', 'Richiesta cancellazione account', renderEmail({
     preheader: 'Un utente ha richiesto la cancellazione del proprio account.',
@@ -106,4 +123,15 @@ export const sendAccountDeletionRequest = (details: { userId: number; displayNam
     intro: `È stata ricevuta una richiesta di cancellazione/disattivazione account. Utente: ${details.displayName} (ID utente: ${details.userId}, tipo: ${details.kind}${details.email ? `, email: ${details.email}` : ''}). L’accesso è stato disattivato automaticamente; verifica la richiesta e procedi con l’eventuale cancellazione definitiva dai dati amministrativi.`,
     note: 'Questa email è stata generata automaticamente dal sistema Torneo Baone.',
     footer: 'Messaggio interno di gestione account.',
+  }));
+
+export const sendStaffCredentials = (to: string, nome: string, username: string, password: string) =>
+  send(to, 'Credenziali accesso area staff - Torneo Baone', renderEmail({
+    preheader: 'Il tuo account staff è stato creato.',
+    title: 'Account staff creato',
+    intro: `Ciao ${nome || username}, è stato creato un account per accedere all'area riservata del Torneo di Baone. Credenziali di accesso: username "${username}" — password temporanea "${password}".`,
+    buttonLabel: 'Accedi',
+    buttonUrl: `${env.APP_URL}/auth/login`,
+    note: 'Al primo accesso ti verrà richiesto di cambiare la password. Conserva queste credenziali in modo sicuro.',
+    footer: 'Se non ti aspettavi questa email, contatta l’amministratore del torneo.',
   }));

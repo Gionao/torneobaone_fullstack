@@ -1,11 +1,17 @@
 import { Router } from 'express';
 import { requireCapability } from '../../auth/middleware/require-capability';
 import * as c from './giocatori.controller';
+import * as minor from './minor-consent.controller';
 
 export const router = Router();
 
 router.get('/', requireCapability('torneo.players'), c.list);
 router.post('/', requireCapability('torneo.players'), c.create);
+router.get('/:id/consenso-minore', requireCapability('torneo.players'), minor.getMinorConsent);
+router.post('/:id/consenso-minore/genera', requireCapability('torneo.players'), minor.generateMinorConsent);
+router.get('/:id/consenso-minore/pdf', requireCapability('torneo.players'), minor.downloadMinorConsent);
+router.get('/:id/consenso-minore/whatsapp', requireCapability('torneo.players'), minor.minorConsentWhatsApp);
+router.patch('/:id/consenso-minore/stato', requireCapability('torneo.players'), minor.markMinorConsent);
 router.get('/:id', requireCapability('torneo.players'), c.detail);
 router.put('/:id', requireCapability('torneo.players'), c.update);
 router.delete('/:id', requireCapability('torneo.players'), c.remove);

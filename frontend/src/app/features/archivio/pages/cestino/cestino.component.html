@@ -1,1 +1,34 @@
-<h1>Cestino</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio fotografico</p>
+      <h1>Cestino</h1>
+      <p class="muted">File eliminati dall'archivio. Puoi ripristinarli o eliminarli definitivamente.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-danger" (click)="emptyAll()" [disabled]="!items().length">Svuota cestino</button>
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <div class="table-wrap" *ngIf="!loading()">
+    <table class="table" *ngIf="items().length; else empty">
+      <thead><tr><th>Nome</th><th>Album</th><th>Tipo</th><th>Eliminato il</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let f of items()">
+          <td><strong>{{ f.nome_originale }}</strong></td>
+          <td class="muted">{{ f.edizione_nome }} / {{ f.giornata_nome }} / {{ f.album_nome }}</td>
+          <td>{{ f.tipo }}</td>
+          <td>{{ f.eliminato_il | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="actions">
+            <button class="link" (click)="restore(f)">Ripristina</button>
+            <button class="link danger" (click)="purge(f)">Elimina definitivo</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #empty><p class="muted" style="padding:1rem">Il cestino è vuoto.</p></ng-template>
+  </div>
+</div>

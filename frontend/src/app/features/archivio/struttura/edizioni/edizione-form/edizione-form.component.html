@@ -1,1 +1,23 @@
-<h1>Form edizione</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a routerLink="/archivio/edizioni">← Edizioni</a></p>
+      <h1>{{ isEdit() ? 'Modifica edizione' : 'Nuova edizione' }}</h1>
+    </div>
+  </div>
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <form class="form-card" (ngSubmit)="save()" *ngIf="!loading()">
+    <label class="field"><span>Nome *</span><input [(ngModel)]="model.nome" name="nome" required /></label>
+    <label class="field"><span>Anno *</span><input type="number" [(ngModel)]="model.anno" name="anno" required /></label>
+    <label class="field field-full"><span>Descrizione</span><textarea [(ngModel)]="model.descrizione" name="descrizione" rows="3"></textarea></label>
+    <label class="field"><span>Data inizio</span><input type="date" [(ngModel)]="model.data_inizio" name="data_inizio" /></label>
+    <label class="field"><span>Data fine</span><input type="date" [(ngModel)]="model.data_fine" name="data_fine" /></label>
+    <label class="field check"><input type="checkbox" [(ngModel)]="model.attiva" name="attiva" /> <span>Edizione visibile nel sito pubblico</span></label>
+    <div class="actions">
+      <a class="btn btn-secondary" routerLink="/archivio/edizioni">Annulla</a>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva' }}</button>
+    </div>
+  </form>
+</div>

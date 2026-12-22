@@ -1,1 +1,55 @@
-<h1>Risultato</h1>
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Gestione partite</p>
+      <h1>Risultato</h1>
+      <p *ngIf="partita() as p">{{ p.casa_nome }} vs {{ p.ospite_nome }} <span class="muted">· {{ p.fase_nome }}</span></p>
+    </div>
+    <a routerLink="/admin/partite" class="btn-outline">Torna all'elenco</a>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error-banner" role="alert">{{ error() }}</p>
+
+  <div *ngIf="!loading() && partita() as p">
+    <div class="warning-banner" *ngIf="!teamPlayable(p.casa_stato_approvazione) || !teamPlayable(p.osp_stato_approvazione)" role="status">
+      <strong>Squadra non autorizzata a giocare.</strong>
+      <span>
+        <ng-container *ngIf="!teamPlayable(p.casa_stato_approvazione)">{{ p.casa_nome }} ({{ teamStatusLabel(p.casa_stato_approvazione) }}). </ng-container>
+        <ng-container *ngIf="!teamPlayable(p.osp_stato_approvazione)">{{ p.ospite_nome }} ({{ teamStatusLabel(p.osp_stato_approvazione) }}). </ng-container>
+        Invito a risolvere con lo staff (moduli/consensi/pagamento). Il salvataggio non è bloccato.
+      </span>
+    </div>
+
+  <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <div class="score-block full">
+      <label class="score-team">
+        <span class="team-name">{{ p.casa_nome }} <small *ngIf="!teamPlayable(p.casa_stato_approvazione)" class="team-badge">Non autorizzata</small></span>
+        <input class="input score-input" type="number" min="0" formControlName="gol_casa" />
+      </label>
+      <span class="score-sep">-</span>
+      <label class="score-team">
+        <span class="team-name">{{ p.ospite_nome }} <small *ngIf="!teamPlayable(p.osp_stato_approvazione)" class="team-badge">Non autorizzata</small></span>
+        <input class="input score-input" type="number" min="0" formControlName="gol_osp" />
+      </label>
+    </div>
+
+    <label>Rigori casa (opz.)
+      <input class="input" type="number" min="0" formControlName="shootout_casa" />
+    </label>
+    <label>Rigori ospite (opz.)
+      <input class="input" type="number" min="0" formControlName="shootout_osp" />
+    </label>
+
+    <label class="check full">
+      <input type="checkbox" formControlName="giocata" />
+      <span>Partita giocata (conteggia in classifica)</span>
+    </label>
+
+    <div class="actions-row full">
+      <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva risultato' }}</button>
+      <a [routerLink]="['/admin/partite', p.id, 'eventi']" class="btn-outline">Vai agli eventi</a>
+    </div>
+  </form>
+</div>
+

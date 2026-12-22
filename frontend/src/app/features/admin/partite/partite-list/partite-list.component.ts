@@ -3,8 +3,15 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { AuthorizationService } from '@core/auth/services/authorization.service';
 
-interface Row { id: number; data_ora: string | null; campo: string | null; casa_nome: string; ospite_nome: string; fase_nome: string; gol_casa: number | null; gol_osp: number | null; giocata: boolean; }
+interface Row {
+  id: number; data_ora: string | null; campo: string | null;
+  casa_nome: string; ospite_nome: string; fase_nome: string;
+  gol_casa: number | null; gol_osp: number | null; giocata: boolean;
+  casa_stato_approvazione?: string | null; osp_stato_approvazione?: string | null;
+  casa_autorizzata?: boolean | null; osp_autorizzata?: boolean | null;
+}
 
 @Component({
   selector: 'app-partite-list',
@@ -15,9 +22,12 @@ interface Row { id: number; data_ora: string | null; campo: string | null; casa_
 })
 export class PartiteListComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly authz = inject(AuthorizationService);
   readonly rows = signal<Row[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly canManage = this.authz.hasCapability('partite.manage');
+  readonly canDelete = this.authz.hasCapability('partite.delete');
   ngOnInit(): void { this.load(); }
   load(): void {
     this.loading.set(true);
@@ -29,5 +39,12 @@ export class PartiteListComponent implements OnInit {
   remove(row: Row): void {
     if (!confirm(`Eliminare la partita ${row.casa_nome} vs ${row.ospite_nome}?`)) return;
     this.http.delete(`/api/admin/partite/${row.id}`).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
+  }
+
+  teamPlayable(stato: string | null | undefined): boolean {
+    return stato === 'approvata';
+  }
+  teamStatusLabel(stato: string | null | undefined): string {
+    return ({ in_attesa: 'In attesa', approvata: 'Approvata', respinta: 'Respinta', sospesa: 'Sospesa', non_conforme: 'Non conforme', esclusa: 'Esclusa' } as Record<string, string>)[stato ?? ''] ?? (stato || 'Sconosciuto');
   }
 }

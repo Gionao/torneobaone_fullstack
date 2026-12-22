@@ -1,1 +1,42 @@
-<h1>Impostazioni archivio</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio fotografico</p>
+      <h1>Impostazioni</h1>
+      <p class="muted">Configurazione generale dell'archivio.</p>
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+  <p *ngIf="saved()" class="success">Impostazioni salvate.</p>
+
+  <form class="form-card" (ngSubmit)="save()" *ngIf="!loading()">
+    <label class="field field-full">
+      <span>Nome archivio</span>
+      <input [(ngModel)]="model['archivio.nome']" name="nome" required />
+    </label>
+
+    <label class="field field-full">
+      <span>Descrizione pubblica</span>
+      <textarea [(ngModel)]="model['archivio.descrizione']" name="descrizione" rows="3"></textarea>
+    </label>
+
+    <label class="field">
+      <span>Visibilità pubblica</span>
+      <select [(ngModel)]="model['archivio.pubblico_abilitato']" name="pubblico">
+        <option value="1">Abilitata</option>
+        <option value="0">Disabilitata</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Dimensione max upload (MB)</span>
+      <input type="number" min="1" max="1024" [(ngModel)]="model['archivio.max_upload_mb']" name="max_upload_mb" />
+    </label>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva impostazioni' }}</button>
+    </div>
+  </form>
+</div>

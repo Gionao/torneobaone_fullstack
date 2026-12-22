@@ -3,17 +3,35 @@
     <div class="header-actions"><a routerLink="/admin/pagamenti/metodi" class="btn-outline">Metodi pagamento</a><a routerLink="/admin/pagamenti/nuovo" class="btn-gold">Nuova transazione</a></div>
   </header>
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+
   <section class="table-card">
-    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento…</div> }
+    <div class="section-head"><h2>Riepilogo squadre</h2><span class="muted">Confronto quota / versato / saldo (calcolo automatico da transazioni confermate).</span></div>
+    @if (summaries().length === 0) { <div class="empty-state">Nessun riepilogo disponibile.</div> }
+    @else { <div class="table-scroll"><table><thead><tr><th>Squadra</th><th>Quota (dovuto)</th><th>Versato</th><th>Saldo</th><th>Stato</th><th>Saldato (sistema)</th><th></th></tr></thead><tbody>
+      @for (s of summaries(); track s.id) { <tr>
+        <td><strong>{{ s.nome }}</strong></td>
+        <td>€ {{ s.quota_iscrizione | number:'1.2-2' }}</td>
+        <td>€ {{ s.totale_versato | number:'1.2-2' }}</td>
+        <td>€ {{ s.saldo | number:'1.2-2' }}</td>
+        <td><span class="status-pill" [class.complete]="s.stato_pagamento_calcolato==='pagato'" [class.pending]="s.stato_pagamento_calcolato==='parziale'" [class.cancelled]="s.stato_pagamento_calcolato==='non_pagato'">{{ payLabel(s.stato_pagamento_calcolato) }}</span></td>
+        <td><span class="status-pill" [class.complete]="s.saldato" [class.cancelled]="!s.saldato">{{ s.saldato ? 'Saldato' : 'Non saldato' }}</span></td>
+        <td class="actions"><a class="link-action" [routerLink]="['/admin/squadre', s.id, 'conformita']">Conformità</a></td>
+      </tr> }
+    </tbody></table></div> }
+  </section>
+
+  <section class="table-card">
+    <div class="section-head"><h2>Transazioni</h2><span class="muted">Lo stato pagamento squadra viene ricalcolato automaticamente dalle transazioni confermate. La conferma finale “può giocare” resta nello staff check squadra.</span></div>
+    @if (loading() && rows().length === 0) { <div class="empty-state">Caricamento.</div> }
     @else if (rows().length === 0) { <div class="empty-state"><strong>Nessuna transazione</strong></div> }
     @else { <div class="table-scroll"><table><thead><tr><th>Data</th><th>Squadra</th><th>Importo</th><th>Metodo</th><th>Stato</th><th>Note</th><th></th></tr></thead><tbody>
       @for (r of rows(); track r.id) { <tr>
         <td>{{ r.data_pagamento | date:'dd/MM/yyyy' }}</td>
         <td><strong>{{ r.nome_squadra }}</strong></td>
         <td>€ {{ r.importo | number:'1.2-2' }}</td>
-        <td>{{ r.metodo_nome || '—' }}</td>
+        <td>{{ r.metodo_nome || '-' }}</td>
         <td><span class="status-pill" [class.complete]="r.stato==='confermata'" [class.cancelled]="r.stato==='annullata'" [class.pending]="r.stato==='in_attesa'">{{ label(r.stato) }}</span></td>
-        <td>{{ r.note || '—' }}</td>
+        <td>{{ r.note || '-' }}</td>
         <td class="actions"><a class="link-action" [routerLink]="['/admin/pagamenti', r.id, 'modifica']">Modifica</a><button type="button" class="danger-link" (click)="remove(r)">Elimina</button></td>
       </tr> }
     </tbody></table></div> }

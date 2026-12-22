@@ -5,7 +5,10 @@
 .page-header h1{margin:0;color:#fff;font:800 clamp(2rem,5vw,3rem)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .page-header p{margin:.4rem 0 0;color:#aebccc}
 .header-actions{display:flex;gap:.75rem;flex-wrap:wrap}
-.btn-outline{display:inline-flex;align-items:center;min-height:40px;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent}
+.btn-gold,.btn-outline{display:inline-flex;align-items:center;min-height:40px;padding:.65rem 1rem;border-radius:8px;text-decoration:none;font:800 .88rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn-gold{background:#c9a84c;color:#0d1b2a;border:0}
+.btn-outline{border:1px solid rgba(201,168,76,.35);color:#e8c76a;background:transparent}
+.link-action{color:#e8c76a;text-decoration:none;font:700 .85rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .error-banner{padding:.9rem 1rem;border-radius:10px;background:rgba(180,50,50,.14);border:1px solid rgba(220,90,90,.35);color:#ffd7d7}
 .panel,.table-card{padding:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#122338}
 .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}

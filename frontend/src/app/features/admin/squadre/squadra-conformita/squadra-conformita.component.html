@@ -1,0 +1,207 @@
+<main class="admin-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestione torneo</p>
+      <h1>Verifica conformità</h1>
+      <p>Controllo finale staff prima del torneo. La conferma è dello staff anche se il sistema deduce requisiti e pagamento.</p>
+    </div>
+    <div class="header-actions">
+      @if (data(); as d) {
+        <a class="btn-outline" [routerLink]="['/admin/squadre', d.squadra.id]">Dettaglio squadra</a>
+      }
+      <a routerLink="/admin/squadre" class="btn-outline">Torna all'elenco</a>
+      <button class="btn-outline" type="button" (click)="load()" [disabled]="loading()">{{ loading() ? 'Aggiornamento...' : 'Aggiorna' }}</button>
+    </div>
+  </header>
+
+  @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="success-banner" role="status">{{ success() }}</div> }
+  @if (loading() && !data()) { <p class="muted">Caricamento verifica...</p> }
+
+  @if (data(); as d) {
+    <section class="summary-grid" aria-label="Riepilogo conformità">
+      <article class="summary-card">
+        <span class="label">Squadra</span>
+        <strong>{{ d.squadra.nome }}</strong>
+        <span class="muted">Stato iscrizione: {{ d.squadra.stato_iscrizione || '-' }}</span>
+      </article>
+      <article class="summary-card">
+        <span class="label">Approvazione</span>
+        <span class="status-pill" [class.complete]="d.squadra.stato_approvazione==='approvata'" [class.pending]="d.squadra.stato_approvazione==='in_attesa'" [class.cancelled]="d.squadra.stato_approvazione==='respinta' || d.squadra.stato_approvazione==='sospesa' || d.squadra.stato_approvazione==='non_conforme' || d.squadra.stato_approvazione==='esclusa'">{{ statusLabel(d.squadra.stato_approvazione) }}</span>
+        <span class="muted">Autorizzata: {{ d.squadra.autorizzata ? 'Sì' : 'No' }} · Attiva: {{ d.squadra.attiva ? 'Sì' : 'No' }}</span>
+      </article>
+      <article class="summary-card">
+        <span class="label">Pagamento (sistema)</span>
+        <span class="status-pill" [class.complete]="d.riepilogo.pagamento_pronto" [class.pending]="d.pagamento.stato_pagamento_calcolato==='parziale'" [class.cancelled]="d.pagamento.stato_pagamento_calcolato==='non_pagato'">{{ paymentLabel(d.pagamento.stato_pagamento_calcolato) }}</span>
+        <span class="muted">Saldo: € {{ d.pagamento.saldo | number:'1.2-2' }}</span>
+      </article>
+      <article class="summary-card">
+        <span class="label">Pronta (sistema)</span>
+        <span class="status-pill" [class.complete]="d.riepilogo.pronta_sistema" [class.cancelled]="!d.riepilogo.pronta_sistema">{{ d.riepilogo.pronta_sistema ? 'Pronta' : 'Non pronta' }}</span>
+        <span class="muted">{{ d.riepilogo.giocatori_pronti }}/{{ d.riepilogo.giocatori_attivi }} giocatori pronti</span>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Pagamento squadra</h2>
+        <span class="muted">Dedotto da transazioni confermate</span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><span class="label">Quota iscrizione</span><strong>€ {{ d.pagamento.quota_iscrizione | number:'1.2-2' }}</strong></div>
+        <div class="detail-item"><span class="label">Totale versato</span><strong>€ {{ d.pagamento.totale_versato | number:'1.2-2' }}</strong></div>
+        <div class="detail-item"><span class="label">Saldo</span><strong>€ {{ d.pagamento.saldo | number:'1.2-2' }}</strong></div>
+        <div class="detail-item"><span class="label">Stato pagamento (sistema)</span><span class="status-pill" [class.complete]="d.pagamento.stato_pagamento_calcolato==='pagato'" [class.pending]="d.pagamento.stato_pagamento_calcolato==='parziale'" [class.cancelled]="d.pagamento.stato_pagamento_calcolato==='non_pagato'">{{ paymentLabel(d.pagamento.stato_pagamento_calcolato) }}</span></div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="section-head">
+        <h2>Checklist giocatori</h2>
+        <span class="muted">Minorenni: {{ d.riepilogo.minorenni }} · senza consenso autorizzato: {{ d.riepilogo.minorenni_senza_consenso_autorizzato }}</span>
+      </div>
+      @if (d.giocatori.length === 0) {
+        <div class="empty-state">Nessun giocatore attivo in squadra.</div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Giocatore</th>
+                <th>Dati</th>
+                <th>Privacy</th>
+                <th>Regolamento</th>
+                <th>Email</th>
+                <th>Minorenne</th>
+                <th>Consenso scritto</th>
+                <th>Esito</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (g of d.giocatori; track g.id) {
+                <tr [class.row-warning]="!g.pronto">
+                  <td>
+                    <strong>{{ g.cognome }} {{ g.nome }}</strong>
+                    <small class="sub">{{ g.email || 'Nessuna email' }}</small>
+                  </td>
+                  <td><span class="status-pill" [class.complete]="g.requisiti.dati_completi" [class.cancelled]="!g.requisiti.dati_completi">{{ g.requisiti.dati_completi ? 'OK' : 'Mancante' }}</span></td>
+                  <td><span class="status-pill" [class.complete]="g.requisiti.consenso_privacy_accettato" [class.cancelled]="!g.requisiti.consenso_privacy_accettato">{{ g.requisiti.consenso_privacy_accettato ? 'OK' : 'Mancante' }}</span></td>
+                  <td><span class="status-pill" [class.complete]="g.requisiti.consenso_regolamento_accettato" [class.cancelled]="!g.requisiti.consenso_regolamento_accettato">{{ g.requisiti.consenso_regolamento_accettato ? 'OK' : 'Mancante' }}</span></td>
+                  <td>
+                    @if (g.requisiti.email_prevista) {
+                      <span class="status-pill" [class.complete]="g.requisiti.email_verificata" [class.cancelled]="!g.requisiti.email_verificata">{{ g.requisiti.email_verificata ? 'Verificata' : 'Non verificata' }}</span>
+                    } @else {
+                      <span class="status-pill pending">Non prevista</span>
+                    }
+                  </td>
+                  <td>{{ g.minorenne ? 'Sì' : 'No' }}</td>
+                  <td>
+                    @if (g.consenso_minorenne_cartaceo.richiesto) {
+                      <div class="paper-cell">
+                        <span class="status-pill" [class.complete]="g.consenso_minorenne_cartaceo.autorizzato" [class.pending]="!g.consenso_minorenne_cartaceo.autorizzato && g.consenso_minorenne_cartaceo.stato !== 'mancante'" [class.cancelled]="g.consenso_minorenne_cartaceo.stato === 'mancante' || (!g.consenso_minorenne_cartaceo.autorizzato && (g.consenso_minorenne_cartaceo.stato === 'respinta' || g.consenso_minorenne_cartaceo.stato === 'sostituita'))">
+                          {{ paperLabel(g.consenso_minorenne_cartaceo.stato) }}
+                        </span>
+                        <small class="sub">
+                          @if (g.consenso_minorenne_cartaceo.generata_at) { <span>Gen: {{ g.consenso_minorenne_cartaceo.generata_at | date:'dd/MM' }}</span> }
+                          @if (g.consenso_minorenne_cartaceo.inviata_at) { <span>Inv: {{ g.consenso_minorenne_cartaceo.inviata_at | date:'dd/MM' }}</span> }
+                          @if (g.consenso_minorenne_cartaceo.ricevuta_at) { <span>Ric: {{ g.consenso_minorenne_cartaceo.ricevuta_at | date:'dd/MM' }}</span> }
+                          @if (g.consenso_minorenne_cartaceo.autorizzata_at) { <span>Aut: {{ g.consenso_minorenne_cartaceo.autorizzata_at | date:'dd/MM' }}</span> }
+                        </small>
+                        <div class="mini-actions">
+                          <button type="button" class="mini-btn" [disabled]="busyPlayer()===g.id" (click)="generatePdf(g.id)">{{ g.consenso_minorenne_cartaceo.stato==='mancante' ? 'Genera PDF' : 'Rigenera PDF' }}</button>
+                          <button type="button" class="mini-btn" [disabled]="busyPlayer()===g.id || !g.consenso_minorenne_cartaceo.file_path" (click)="downloadPdf(g.id)">Scarica PDF</button>
+                          <button type="button" class="mini-btn" [disabled]="busyPlayer()===g.id" (click)="openWhatsApp(g.id)">WhatsApp</button>
+                          <button type="button" class="mini-btn" [disabled]="busyPlayer()===g.id || g.consenso_minorenne_cartaceo.stato==='mancante'" (click)="markMinor(g.id,'inviata')">Segna inviato</button>
+                          <button type="button" class="mini-btn" [disabled]="busyPlayer()===g.id || g.consenso_minorenne_cartaceo.stato==='mancante'" (click)="markMinor(g.id,'ricevuta')">Ricevuto firmato</button>
+                          <button type="button" class="mini-btn ok" [disabled]="busyPlayer()===g.id || g.consenso_minorenne_cartaceo.stato==='mancante'" (click)="markMinor(g.id,'autorizzata')">Autorizza staff</button>
+                        </div>
+                      </div>
+                    } @else {
+                      <span class="muted">-</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="status-pill" [class.complete]="g.pronto" [class.cancelled]="!g.pronto">{{ g.pronto ? 'Pronto' : 'Non pronto' }}</span>
+                    @if (g.problemi.length) {
+                      <small class="sub warn">{{ g.problemi.join(', ') }}</small>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Conferma finale staff</h2>
+        <span class="muted">La decisione finale è dello staff e può essere revocata o modificata.</span>
+      </div>
+
+      <form class="check-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="checks-grid">
+          <label class="check-item">
+            <input type="checkbox" formControlName="check_giocatori_ok" />
+            <span>
+              <strong>Giocatori OK</strong>
+              <small>Dati, privacy/regolamento e verifiche giocatori controllati.</small>
+            </span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" formControlName="check_pagamento_ok" />
+            <span>
+              <strong>Pagamento verificato</strong>
+              <small>Quota/versamenti controllati dallo staff.</small>
+            </span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" formControlName="check_documenti_minori_ok" />
+            <span>
+              <strong>Documenti/minorenni OK</strong>
+              <small>Consensi scritti minorenni presenti e autorizzati.</small>
+            </span>
+          </label>
+
+          <label class="check-item highlight">
+            <input type="checkbox" formControlName="approva_squadra" (change)="onApprovalToggle($any($event.target).checked)" />
+            <span>
+              <strong>Approva squadra per giocare</strong>
+              <small>Conferma finale staff: squadra autorizzata/attiva.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="label">Stato approvazione / conformità</span>
+            <select formControlName="stato_approvazione" (change)="onStatusChange($any($event.target).value)">
+              <option value="in_attesa">In attesa</option>
+              <option value="approvata">Approvata</option>
+              <option value="non_conforme">Non conforme</option>
+              <option value="esclusa">Esclusa</option>
+              <option value="respinta">Respinta</option>
+              <option value="sospesa">Sospesa</option>
+            </select>
+          </label>
+
+          <label class="field full">
+            <span class="label">Nota staff</span>
+            <textarea formControlName="check_note" rows="4" placeholder="Nota interna / motivazione (es. documenti mancanti, esclusione, revoca...)"></textarea>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva verifica' }}</button>
+          <span class="muted">Ultimo salvataggio: {{ d.squadra.checked_at ? (d.squadra.checked_at | date:'dd/MM/yyyy HH:mm') : 'mai' }}</span>
+        </div>
+      </form>
+    </section>
+  }
+</main>
+
+
+

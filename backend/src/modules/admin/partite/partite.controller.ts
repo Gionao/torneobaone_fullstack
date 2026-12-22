@@ -49,7 +49,9 @@ export const list: RequestHandler = async (_req, res) => {
   const partite = await query(
     `SELECT p.id, p.id_fase, p.id_squadra_casa, p.id_squadra_osp, p.data_ora, p.campo,
             p.gol_casa, p.gol_osp, p.shootout_casa, p.shootout_osp, p.giocata, p.note,
-            sc.nome AS casa_nome, so.nome AS ospite_nome, f.nome AS fase_nome
+            sc.nome AS casa_nome, so.nome AS ospite_nome, f.nome AS fase_nome,
+            sc.stato_approvazione AS casa_stato_approvazione, sc.autorizzata AS casa_autorizzata,
+            so.stato_approvazione AS osp_stato_approvazione, so.autorizzata AS osp_autorizzata
        FROM partite p
        JOIN squadre sc ON sc.id = p.id_squadra_casa
        JOIN squadre so ON so.id = p.id_squadra_osp
@@ -62,7 +64,10 @@ export const detail: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
   const partita = await queryOne(
-    `SELECT p.*, sc.nome AS casa_nome, so.nome AS ospite_nome, f.nome AS fase_nome
+    `SELECT p.*,
+            sc.nome AS casa_nome, sc.stato_approvazione AS casa_stato_approvazione, sc.autorizzata AS casa_autorizzata,
+            so.nome AS ospite_nome, so.stato_approvazione AS osp_stato_approvazione, so.autorizzata AS osp_autorizzata,
+            f.nome AS fase_nome
        FROM partite p
        JOIN squadre sc ON sc.id = p.id_squadra_casa
        JOIN squadre so ON so.id = p.id_squadra_osp

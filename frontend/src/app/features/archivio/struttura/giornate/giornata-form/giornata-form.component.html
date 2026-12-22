@@ -1,1 +1,26 @@
-<h1>Form giornata</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><a routerLink="/archivio/giornate">← Giornate</a></p>
+      <h1>{{ isEdit() ? 'Modifica giornata' : 'Nuova giornata' }}</h1>
+    </div>
+  </div>
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+  <form class="form-card" (ngSubmit)="save()" *ngIf="!loading()">
+    <label class="field"><span>Edizione *</span>
+      <select [(ngModel)]="model.id_edizione" name="id_edizione" required>
+        <option [ngValue]="null">Seleziona</option>
+        <option *ngFor="let e of edizioni()" [ngValue]="e.id">{{ e.anno }} — {{ e.nome }}</option>
+      </select>
+    </label>
+    <label class="field"><span>Nome *</span><input [(ngModel)]="model.nome" name="nome" required /></label>
+    <label class="field"><span>Data evento</span><input type="date" [(ngModel)]="model.data_evento" name="data_evento" /></label>
+    <label class="field"><span>Ordine</span><input type="number" [(ngModel)]="model.ordine" name="ordine" /></label>
+    <label class="field field-full"><span>Note</span><textarea [(ngModel)]="model.note" name="note" rows="3"></textarea></label>
+    <div class="actions">
+      <a class="btn btn-secondary" routerLink="/archivio/giornate">Annulla</a>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva' }}</button>
+    </div>
+  </form>
+</div>

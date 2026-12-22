@@ -1,1 +1,63 @@
-<h1>Panoramica archivio</h1>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Archivio fotografico</p>
+      <h1>Panoramica</h1>
+      <p class="muted">Edizioni, giornate, album e file multimediali del torneo.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-secondary" routerLink="/archivio/galleria">Apri galleria</a>
+      <a class="btn btn-primary" routerLink="/archivio/upload">Carica file</a>
+    </div>
+  </div>
+
+  <p *ngIf="loading()" class="muted">Caricamento...</p>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <ng-container *ngIf="data() as d">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Edizioni</span>
+        <strong class="stat-value">{{ d.edizioni.totali }}</strong>
+        <span class="stat-meta">{{ d.edizioni.attive }} attive</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Foto</span>
+        <strong class="stat-value">{{ d.file.foto }}</strong>
+        <span class="stat-meta">in archivio</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Video</span>
+        <strong class="stat-value">{{ d.file.video }}</strong>
+        <span class="stat-meta">in archivio</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Spazio usato</span>
+        <strong class="stat-value">{{ formatBytes(d.file.bytes) }}</strong>
+        <span class="stat-meta">{{ d.file.totali }} file totali</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Ultimi caricamenti</h2>
+        <a routerLink="/archivio/galleria" class="link">Vedi tutto</a>
+      </div>
+
+      <p *ngIf="!d.ultimi.length" class="muted">Nessun file caricato. Inizia creando un'edizione e caricando le prime foto.</p>
+
+      <div class="thumb-grid" *ngIf="d.ultimi.length">
+        <a class="thumb-card" *ngFor="let f of d.ultimi" [routerLink]="['/archivio/file', f.id]">
+          <div class="thumb-media">
+            <img *ngIf="f.tipo === 'foto'" [appAuthSrc]="thumbUrl(f.id)" [alt]="f.nome_originale" loading="lazy" />
+            <div *ngIf="f.tipo !== 'foto'" class="video-badge">VIDEO</div>
+          </div>
+          <div class="thumb-meta">
+            <span class="thumb-name" [title]="f.nome_originale">{{ f.nome_originale }}</span>
+            <span class="thumb-sub">{{ f.edizione_nome }} · {{ f.album_nome }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </ng-container>
+</div>
