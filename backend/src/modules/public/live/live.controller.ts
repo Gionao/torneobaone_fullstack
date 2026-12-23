@@ -33,7 +33,7 @@ export const current: RequestHandler = async (_req, res) => {
     return;
   }
   const eventi = await query(
-    `SELECT e.*, COALESCE(CONCAT(g.nome, ' ', g.cognome), e.nome_libero) AS giocatore_display
+    `SELECT e.*, COALESCE(NULLIF(TRIM(CONCAT(g.nome, ' ', g.cognome)), ''), NULLIF(TRIM(e.nome_libero), ''), 'Giocatore') AS giocatore_display
        FROM eventi_partita e
        LEFT JOIN giocatori g ON g.id = e.id_giocatore
       WHERE e.id_partita = $1

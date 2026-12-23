@@ -6,7 +6,7 @@ import { teamComplianceCheckSchema } from './squadre.schemas';
 
 export const router = Router();
 
-router.get('/', requireCapability('torneo.teams'), c.list);
+router.get('/', requireCapability('torneo.teams', 'partite.manage'), c.list);
 router.post('/', requireCapability('torneo.teams'), c.create);
 router.get('/:id/conformita', requireCapability('torneo.teams'), validate({ params: idParam }), c.compliance);
 router.put('/:id/conformita', requireCapability('torneo.teams'), validate({ params: idParam, body: teamComplianceCheckSchema }), c.saveCompliance);

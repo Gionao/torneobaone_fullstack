@@ -19,7 +19,7 @@ beforeEach(() => {
 
 const identity = (overrides: Record<string, unknown> = {}) => ({
   user_id: 700, username: 'canonical_user', nome: 'Mario', cognome: 'Rossi',
-  email: 'mario@example.test', email_verificata_at: new Date('2026-01-01T00:00:00Z'),
+  email: 'mario@example.test', email_verificata_at: new Date('2027-01-01T00:00:00Z'),
   is_super_admin: false, must_change_password: false, token_version: 4, ...overrides,
 });
 

@@ -31,7 +31,7 @@ export const edizioni: RequestHandler = async (_req, res) => {
        LEFT JOIN media_album a ON a.id_giornata = g.id
        LEFT JOIN media_file f ON f.id_album = a.id
       WHERE e.attiva = TRUE
-      GROUP BY e.id
+      GROUP BY e.id, e.nome, e.anno, e.descrizione, e.data_inizio, e.data_fine
       ORDER BY e.anno DESC, e.id DESC`,
   );
   res.json({ edizioni: rows });

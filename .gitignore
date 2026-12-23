@@ -10,6 +10,7 @@ coverage/
 backend/.env
 frontend/.env
 PROMPT/
+problemi.md
 
 # Dati locali / volumi / runtime
 storage/

@@ -60,6 +60,14 @@ export class EdizioniTorneoComponent implements OnInit {
     });
   }
 
+  private toLocalInput(value: string | null | undefined): string {
+    if (!value) return '';
+    const dt = new Date(value);
+    if (Number.isNaN(dt.getTime())) return String(value).slice(0, 16);
+    const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  }
+
   select(ed: Edizione): void {
     this.selected.set(ed);
     this.success.set(''); this.error.set('');
@@ -67,7 +75,7 @@ export class EdizioniTorneoComponent implements OnInit {
       nome: ed.nome, anno: ed.anno, stagione: ed.stagione ?? '', descrizione: ed.descrizione ?? '',
       data_inizio: (ed.data_inizio ?? '').slice(0, 10), data_fine: (ed.data_fine ?? '').slice(0, 10),
       attivo: ed.attivo, max_squadre: ed.max_squadre ?? null,
-      scadenza_iscrizioni: ed.scadenza_iscrizioni ? ed.scadenza_iscrizioni.slice(0, 16) : '',
+      scadenza_iscrizioni: this.toLocalInput(ed.scadenza_iscrizioni),
     });
     this.loadDetail(ed.id);
   }
@@ -105,7 +113,7 @@ export class EdizioniTorneoComponent implements OnInit {
       data_fine: v.data_fine || null,
       attivo: !!v.attivo,
       max_squadre: v.max_squadre === null || v.max_squadre === ('' as any) ? null : Number(v.max_squadre),
-      scadenza_iscrizioni: v.scadenza_iscrizioni || null,
+      scadenza_iscrizioni: v.scadenza_iscrizioni ? new Date(v.scadenza_iscrizioni).toISOString() : null,
     };
     const sel = this.selected();
     const req = sel ? this.http.put<any>(`/api/admin/edizioni/${sel.id}`, payload) : this.http.post<any>('/api/admin/edizioni', payload);

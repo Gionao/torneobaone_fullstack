@@ -59,7 +59,7 @@ export const detail: RequestHandler = async (req, res) => {
       [id],
     ),
     query(
-      `SELECT COALESCE(CONCAT(g.nome, ' ', g.cognome), e.nome_libero, 'Giocatore') AS giocatore,
+      `SELECT COALESCE(NULLIF(TRIM(CONCAT(g.nome, ' ', g.cognome)), ''), NULLIF(TRIM(e.nome_libero), ''), 'Giocatore') AS giocatore,
               COUNT(*)::int AS gol
          FROM eventi_partita e
          JOIN partite p ON p.id = e.id_partita

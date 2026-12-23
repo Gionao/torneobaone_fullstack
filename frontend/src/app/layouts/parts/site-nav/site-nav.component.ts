@@ -22,7 +22,8 @@ const AREA_NAV: Record<Area, readonly NavItem[]> = {
     { label: 'Pagamenti', path: '/admin/pagamenti/transazioni', caps: ['torneo.payments'] },
     { label: 'Metodi', path: '/admin/pagamenti/metodi', caps: ['torneo.payment_methods'] },
     { label: 'Partite', path: '/admin/partite', caps: ['partite.manage', 'partite.limited'] },
-    { label: 'Staff', path: '/admin/staff', caps: ['torneo.staff', 'partite.staff'] },
+    { label: 'Staff', path: '/admin/staff', caps: ['torneo.staff'] },
+    { label: 'Staff partite', path: '/admin/staff/settore/partite', caps: ['partite.staff'] },
   ],
   pos: [
     { label: 'Operatore', path: '/pos/operatore', caps: ['pos.operator'] },

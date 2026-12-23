@@ -5,7 +5,7 @@ import * as minor from './minor-consent.controller';
 
 export const router = Router();
 
-router.get('/', requireCapability('torneo.players'), c.list);
+router.get('/', requireCapability('torneo.players', 'partite.manage'), c.list);
 router.post('/', requireCapability('torneo.players'), c.create);
 router.get('/:id/consenso-minore', requireCapability('torneo.players'), minor.getMinorConsent);
 router.post('/:id/consenso-minore/genera', requireCapability('torneo.players'), minor.generateMinorConsent);

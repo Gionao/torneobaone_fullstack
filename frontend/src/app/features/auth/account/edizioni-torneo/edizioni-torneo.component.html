@@ -39,13 +39,13 @@
     <h2 class="tb-auth-section__title">{{ selected() ? 'Modifica edizione' : 'Crea nuova edizione' }}</h2>
     <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
       <label>Nome *
-        <input class="input" type="text" formControlName="nome" maxlength="120" placeholder="Es. Torneo Baone 2026" />
+        <input class="input" type="text" formControlName="nome" maxlength="120" placeholder="Es. Torneo Baone 2027" />
       </label>
       <label>Anno
         <input class="input" type="number" formControlName="anno" min="1900" max="2100" />
       </label>
       <label>Stagione
-        <input class="input" type="text" formControlName="stagione" maxlength="20" placeholder="Es. 2025/2026" />
+        <input class="input" type="text" formControlName="stagione" maxlength="20" placeholder="Es. 2025/2027" />
       </label>
       <label>Max squadre
         <input class="input" type="number" formControlName="max_squadre" min="1" />

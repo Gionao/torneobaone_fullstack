@@ -28,7 +28,7 @@ export const list: RequestHandler = async (_req, res) => {
        LEFT JOIN media_giornate g ON g.id_edizione = e.id
        LEFT JOIN media_album a ON a.id_giornata = g.id
        LEFT JOIN media_file f ON f.id_album = a.id
-      GROUP BY e.id
+      GROUP BY e.id, e.nome, e.anno, e.descrizione, e.data_inizio, e.data_fine, e.attiva, e.creata_da, e.created_at, e.updated_at
       ORDER BY e.anno DESC, e.id DESC`,
   );
   res.json({ edizioni });

@@ -32,10 +32,10 @@ describe('conformita squadre - stati approvazione', () => {
 
 describe('conformita squadre - minorenne', () => {
   it('calcola minorenne rispetto alla data inizio torneo', () => {
-    expect(isMinorBirthDate('2010-06-01', '2026-06-10')).toBe(true);  // 16 anni
-    expect(isMinorBirthDate('2008-06-10', '2026-06-10')).toBe(false); // 18 anni il giorno stesso
-    expect(isMinorBirthDate('2008-06-11', '2026-06-10')).toBe(true);  // 17 anni
-    expect(isMinorBirthDate(null, '2026-06-10')).toBe(false);
+    expect(isMinorBirthDate('2010-06-01', '2027-06-10')).toBe(true);  // 16 anni
+    expect(isMinorBirthDate('2008-06-10', '2027-06-10')).toBe(false); // 18 anni il giorno stesso
+    expect(isMinorBirthDate('2008-06-11', '2027-06-10')).toBe(true);  // 17 anni
+    expect(isMinorBirthDate(null, '2027-06-10')).toBe(false);
   });
 });
 

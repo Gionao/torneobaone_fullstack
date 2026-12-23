@@ -75,7 +75,7 @@ export class PartitaFormComponent implements OnInit {
       id_fase: Number(v.id_fase),
       id_squadra_casa: Number(v.id_squadra_casa),
       id_squadra_osp: Number(v.id_squadra_osp),
-      data_ora: v.data_ora || null,
+      data_ora: v.data_ora ? new Date(v.data_ora).toISOString() : null,
     };
     const id = this.id();
     const req = id ? this.http.put(`/api/admin/partite/${id}`, payload) : this.http.post('/api/admin/partite', payload);

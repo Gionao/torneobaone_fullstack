@@ -11,7 +11,7 @@ export const get: RequestHandler = async (_req, res) => {
                c.gol_subiti ASC, c.ammonizioni ASC, c.espulsioni ASC, s.nome ASC`,
   );
   const cannonieri = await query(
-    `SELECT COALESCE(CONCAT(g.nome, ' ', g.cognome), e.nome_libero, 'Giocatore') AS giocatore,
+    `SELECT COALESCE(NULLIF(TRIM(CONCAT(g.nome, ' ', g.cognome)), ''), NULLIF(TRIM(e.nome_libero), ''), 'Giocatore') AS giocatore,
             s.nome AS squadra, s.colore AS colore_squadra, COUNT(*)::int AS gol
        FROM eventi_partita e
        LEFT JOIN giocatori g ON g.id = e.id_giocatore

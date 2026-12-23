@@ -1,6 +1,17 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { PrivateShellComponent } from '@layouts/private-shell/private-shell.component';
 import { capabilityGuard } from '@core/auth/guards/capability.guard';
+import { AuthorizationService } from '@core/auth/services/authorization.service';
+
+const adminHomeGuard: CanActivateFn = () => {
+  const authz = inject(AuthorizationService);
+  const router = inject(Router);
+  if (authz.hasCapability('admin.dashboard')) return true;
+  if (authz.hasAnyCapability(['partite.manage', 'partite.limited'])) return router.createUrlTree(['/admin/partite']);
+  if (authz.hasCapability('torneo.teams')) return router.createUrlTree(['/admin/squadre']);
+  return router.createUrlTree(['/403']);
+};
 
 /**
  * Area amministrazione = settori `torneo` + `partite`.
@@ -13,7 +24,7 @@ export const ADMIN_ROUTES: Routes = [
     component: PrivateShellComponent,
     data: { shell: 'admin' },
     children: [
-      { path: '', pathMatch: 'full', canActivate: [capabilityGuard], data: { cap: 'admin.dashboard' },
+      { path: '', pathMatch: 'full', canActivate: [adminHomeGuard],
         loadComponent: () => import('./dashboard/dashboard/dashboard.component').then(m => m.DashboardComponent) },
 
       { path: 'squadre', canActivate: [capabilityGuard], data: { cap: 'torneo.teams' }, children: [

@@ -21,7 +21,7 @@ export const detail: RequestHandler = async (req, res) => {
   if (!partita) throw notFound('Partita non trovata');
   const eventi = await query(
     `SELECT e.*,
-            COALESCE(CONCAT(g.nome, ' ', g.cognome), e.nome_libero) AS giocatore_display,
+            COALESCE(NULLIF(TRIM(CONCAT(g.nome, ' ', g.cognome)), ''), NULLIF(TRIM(e.nome_libero), ''), 'Giocatore') AS giocatore_display,
             s.nome AS nome_squadra, s.colore AS colore_squadra
        FROM eventi_partita e
        LEFT JOIN giocatori g ON g.id = e.id_giocatore
