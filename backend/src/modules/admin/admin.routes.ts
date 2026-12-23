@@ -8,6 +8,7 @@ import { router as iscrizioniRouter } from './iscrizioni/iscrizioni.routes';
 import { router as pagamentiRouter } from './pagamenti/pagamenti.routes';
 import { router as partiteRouter } from './partite/partite.routes';
 import { router as staffUsersRouter } from './staff-users/staff-users.routes';
+import { router as edizioniRouter } from './edizioni/edizioni.routes';
 
 /** /api/admin */
 export const router = Router();
@@ -22,3 +23,4 @@ router.use('/iscrizioni', iscrizioniRouter);
 router.use('/pagamenti', pagamentiRouter);
 router.use('/partite', partiteRouter);
 router.use('/staff', staffUsersRouter);
+router.use('/edizioni', edizioniRouter);

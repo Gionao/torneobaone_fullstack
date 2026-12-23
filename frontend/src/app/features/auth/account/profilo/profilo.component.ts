@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { AREAS } from '@core/config/areas.config';
 import { AreaRedirectService } from '@core/auth/services/area-redirect.service';
 import { AuthService } from '@core/auth/services/auth.service';
+import { AuthorizationService } from '@core/auth/services/authorization.service';
 import { SessionStore } from '@core/auth/services/session.store';
 import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { BadgeStatusComponent, BadgeVariant } from '@shared/ui/badge-status/badge-status.component';
@@ -35,8 +36,10 @@ export class ProfiloComponent {
   private readonly session = inject(SessionStore);
   private readonly areaRedirect = inject(AreaRedirectService);
   private readonly http = inject(HttpClient);
+  readonly authz = inject(AuthorizationService);
 
   readonly principal = this.session.principal;
+  readonly isSuperAdmin = () => this.authz.isSuperAdmin();
   readonly roles = this.session.roles;
   readonly capabilities = this.session.capabilities;
   readonly mustChangePassword = this.session.mustChangePassword;

@@ -114,6 +114,9 @@
       @if (showAreaSelector()) {
         <a routerLink="/account/aree">Scegli area</a>
       }
+      @if (isSuperAdmin()) {
+        <a routerLink="/account/edizioni-torneo">Edizioni torneo</a>
+      }
       <a routerLink="/account/cambia-password">Cambia password</a>
       <a [routerLink]="landingRoute()">Vai alla tua area</a>
     </nav>

@@ -1,0 +1,145 @@
+<section class="tb-auth-card tb-auth-card--wide" aria-labelledby="edizioni-title">
+  <app-auth-header
+    titleId="edizioni-title"
+    title="Edizioni torneo"
+    subtitle="Crea e gestisci le edizioni del torneo e collega squadre e giocatori (solo Super Admin)." />
+
+  @if (error()) { <app-alert variant="error" title="Errore">{{ error() }}</app-alert> }
+  @if (success()) { <app-alert variant="success" title="Ok">{{ success() }}</app-alert> }
+
+  <div class="tb-auth-section">
+    <div class="section-head">
+      <h2 class="tb-auth-section__title">Edizioni esistenti</h2>
+      <button type="button" class="btn-outline" (click)="newEdition()">+ Nuova edizione</button>
+    </div>
+    @if (loading() && edizioni().length === 0) {
+      <p class="tb-auth-muted">Caricamento...</p>
+    } @else if (edizioni().length === 0) {
+      <p class="tb-auth-muted">Nessuna edizione presente.</p>
+    } @else {
+      <ul class="edition-list" aria-label="Edizioni">
+        @for (ed of edizioni(); track ed.id) {
+          <li>
+            <button type="button" class="edition-item" [class.is-selected]="selected()?.id === ed.id" (click)="select(ed)">
+              <span class="edition-name">{{ ed.nome }}</span>
+              <span class="edition-meta">
+                @if (ed.anno) { <span>{{ ed.anno }}</span> }
+                <span>{{ ed.squadre_count ?? 0 }} squadre</span>
+                <span>{{ ed.giocatori_count ?? 0 }} giocatori</span>
+                <span class="badge" [class.badge--on]="ed.attivo">{{ ed.attivo ? 'Attiva' : 'Non attiva' }}</span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="tb-auth-section">
+    <h2 class="tb-auth-section__title">{{ selected() ? 'Modifica edizione' : 'Crea nuova edizione' }}</h2>
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <label>Nome *
+        <input class="input" type="text" formControlName="nome" maxlength="120" placeholder="Es. Torneo Baone 2026" />
+      </label>
+      <label>Anno
+        <input class="input" type="number" formControlName="anno" min="1900" max="2100" />
+      </label>
+      <label>Stagione
+        <input class="input" type="text" formControlName="stagione" maxlength="20" placeholder="Es. 2025/2026" />
+      </label>
+      <label>Max squadre
+        <input class="input" type="number" formControlName="max_squadre" min="1" />
+      </label>
+      <label>Data inizio
+        <input class="input" type="date" formControlName="data_inizio" />
+      </label>
+      <label>Data fine
+        <input class="input" type="date" formControlName="data_fine" />
+      </label>
+      <label class="full">Scadenza iscrizioni
+        <input class="input" type="datetime-local" formControlName="scadenza_iscrizioni" />
+      </label>
+      <label class="full">Descrizione
+        <textarea class="input" rows="3" formControlName="descrizione"></textarea>
+      </label>
+      <label class="check full">
+        <input type="checkbox" formControlName="attivo" />
+        <span>Edizione attiva</span>
+      </label>
+      <div class="actions-row full">
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : (selected() ? 'Salva modifiche' : 'Crea edizione') }}</button>
+      </div>
+    </form>
+  </div>
+
+  @if (selected(); as ed) {
+    <div class="tb-auth-section">
+      <h2 class="tb-auth-section__title">Squadre collegate ({{ squadre().length }})</h2>
+      @if (squadre().length === 0) {
+        <p class="tb-auth-muted">Nessuna squadra collegata a questa edizione.</p>
+      } @else {
+        <ul class="link-list">
+          @for (s of squadre(); track s.id) {
+            <li class="link-row">
+              <span><strong>{{ s.nome }}</strong> <span class="muted">({{ s.giocatori_count ?? 0 }} giocatori)</span></span>
+              <button type="button" class="btn-danger-sm" (click)="unlinkSquadra(s)">Scollega</button>
+            </li>
+          }
+        </ul>
+      }
+
+      <h3 class="subhead">Collega squadra</h3>
+      @if (squadreDisponibili().length === 0) {
+        <p class="tb-auth-muted">Nessun'altra squadra disponibile.</p>
+      } @else {
+        <ul class="link-list">
+          @for (s of squadreDisponibili(); track s.id) {
+            <li class="link-row">
+              <span>
+                {{ s.nome }}
+                @if (s.torneo_nome) { <span class="muted">(ora in: {{ s.torneo_nome }})</span> }
+                @else { <span class="muted">(senza edizione)</span> }
+              </span>
+              <button type="button" class="btn-outline-sm" (click)="linkSquadra(s)">Collega</button>
+            </li>
+          }
+        </ul>
+      }
+      <p class="tb-auth-muted note">Collegando una squadra, i suoi giocatori vengono associati automaticamente a questa edizione.</p>
+    </div>
+
+    <div class="tb-auth-section">
+      <h2 class="tb-auth-section__title">Giocatori collegati ({{ giocatori().length }})</h2>
+      @if (giocatori().length === 0) {
+        <p class="tb-auth-muted">Nessun giocatore collegato a questa edizione.</p>
+      } @else {
+        <ul class="link-list link-list--scroll">
+          @for (g of giocatori(); track g.id) {
+            <li class="link-row">
+              <span>{{ g.cognome }} {{ g.nome }} <span class="muted">— {{ g.squadra_nome || 'Nessuna squadra' }}</span></span>
+              <button type="button" class="btn-danger-sm" (click)="unlinkGiocatore(g)">Scollega</button>
+            </li>
+          }
+        </ul>
+      }
+
+      <h3 class="subhead">Collega giocatore</h3>
+      @if (giocatoriDisponibili().length === 0) {
+        <p class="tb-auth-muted">Nessun altro giocatore disponibile.</p>
+      } @else {
+        <ul class="link-list link-list--scroll">
+          @for (g of giocatoriDisponibili(); track g.id) {
+            <li class="link-row">
+              <span>{{ g.cognome }} {{ g.nome }} <span class="muted">— {{ g.squadra_nome || 'Nessuna squadra' }}</span></span>
+              <button type="button" class="btn-outline-sm" (click)="linkGiocatore(g)">Collega</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <nav class="tb-auth-links" aria-label="Link utili">
+    <a routerLink="/account/profilo">Torna al profilo</a>
+  </nav>
+</section>
