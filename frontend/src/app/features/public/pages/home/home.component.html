@@ -1,17 +1,27 @@
 
 
 <!-- ═══════════════════════════════ HERO ════════════════════════════════ -->
-<section class="hero" aria-labelledby="home-title">
-  <div class="hero-bg"></div>
-  <div class="hero-content">
-      <img src="assets/brand/loghi/png/logo_principale.png" alt="Scudetto ufficiale del Torneo Baone" class="hero-logo animate-drop" fetchpriority="high">
-      <h1 class="hero-title animate-fade" id="home-title">
+<section class="hero" aria-labelledby="home-title" [class.hero--content-ready]="contentReady()">
+  <div class="hero-bg" aria-hidden="true">
+    <video #heroVideo class="hero-video" [class.hero-video--ended]="videoEnded()"
+      autoplay muted playsinline preload="metadata" poster="assets/img/poster-image.jpeg"
+      (ended)="onVideoEnded()">
+      <source src="assets/video/hero-home.webm" type="video/webm">
+      <source src="assets/video/hero-home.mp4" type="video/mp4">
+    </video>
+    <img class="hero-poster-image" src="assets/img/poster-image.avif" alt="" [class.hero-poster-image--visible]="videoEnded()">
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="hero-content" [attr.aria-hidden]="!contentReady()">
+      <img src="assets/brand/loghi/png/logo_principale.png" alt="Scudetto ufficiale del Torneo Baone" class="hero-logo" fetchpriority="high">
+      <h1 class="hero-title" id="home-title">
       TORNEO<br><span class="gold">CALCIO A 5</span><br>BAONE
     </h1>
-    <p class="hero-sub animate-fade delay-1">Campetto di Baone &bull; Estate 2027</p>
+    <p class="hero-sub">Campetto di Baone &bull; Estate 2027</p>
 
     <!-- COUNTDOWN -->
-    <div class="countdown animate-fade delay-2" id="countdown"
+    <div class="countdown" id="countdown"
          [attr.data-target]="data_torneo">
       <div class="cd-box"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">Giorni</span></div>
       <div class="cd-sep">:</div>
@@ -22,15 +32,18 @@
       <div class="cd-box"><span class="cd-num" id="cd-secs">--</span><span class="cd-lbl">Secondi</span></div>
     </div>
 
-    <div class="hero-actions animate-fade delay-3">
+    <div class="hero-actions">
       <a href="/classifica" class="btn btn-gold">Classifica</a>
       <a href="/calendario" class="btn btn-outline">Calendario</a>
     </div>
   </div>
-  <div class="hero-scroll-hint">
-    <span>Scorri</span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg>
-  </div>
+
+  @if (!contentReady()) {
+    <button type="button" class="hero-skip" (click)="skipIntro()" aria-label="Salta intro e mostra i contenuti">
+      Salta
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  }
 </section>
 
 <ng-container *ngIf="partitaLiveHome">

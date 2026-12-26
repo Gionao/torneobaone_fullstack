@@ -1,5 +1,5 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ClassificaApi } from '@core/api/classifica.api';
@@ -17,6 +17,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly classificaApi = inject(ClassificaApi);
   private readonly http = inject(HttpClient);
 
+  @ViewChild('heroVideo') heroVideo?: ElementRef<HTMLVideoElement>;
+
   data_torneo = '2027-07-12 21:00:00';
   partitaLiveHome: any = null;
   partitaInEvidenza: any = null;
@@ -24,9 +26,28 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   altreProssime: any[] = [];
   ultimi: any[] = [];
   menuPreview: { category: string; department: string; products: any[] }[] = [];
+  readonly contentReady = signal(false);
+  readonly videoEnded = signal(false);
   private countdownInterval?: ReturnType<typeof setInterval>;
+  private introTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    const reduceMotion = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion) {
+      this.contentReady.set(true);
+      this.videoEnded.set(true);
+      this.setIntroPending(false);
+    } else {
+      this.setIntroPending(true);
+      this.introTimer = setTimeout(() => {
+        this.contentReady.set(true);
+        this.setIntroPending(false);
+      }, 1000);
+    }
+
     this.partiteApi.listCalendario().subscribe({
       next: ({ partite }) => {
         const map = (p: any) => ({ ...p, casa: p.nome_casa ?? p.casa, ospite: p.nome_osp ?? p.ospite });
@@ -65,9 +86,40 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.tickCountdown();
     this.countdownInterval = setInterval(() => this.tickCountdown(), 1000);
+
+    const reduceMotion = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      const video = this.heroVideo?.nativeElement;
+      if (video) {
+        video.pause();
+        video.removeAttribute('autoplay');
+      }
+      this.videoEnded.set(true);
+    }
   }
 
-  ngOnDestroy(): void { if (this.countdownInterval) clearInterval(this.countdownInterval); }
+  ngOnDestroy(): void {
+    if (this.countdownInterval) clearInterval(this.countdownInterval);
+    if (this.introTimer) clearTimeout(this.introTimer);
+    this.setIntroPending(false);
+  }
+
+  skipIntro(): void {
+    if (this.introTimer) clearTimeout(this.introTimer);
+    this.contentReady.set(true);
+    this.setIntroPending(false);
+  }
+
+  onVideoEnded(): void {
+    this.videoEnded.set(true);
+  }
+
+  private setIntroPending(pending: boolean): void {
+    if (typeof document === 'undefined') return;
+    document.body.classList.toggle('public-home-intro-pending', pending);
+  }
 
   private tickCountdown(): void {
     const targetSource = this.partitaInEvidenza?.data_ora ?? this.data_torneo;
