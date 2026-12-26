@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthorizationService } from '@core/auth/services/authorization.service';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Row {
   id: number; data_ora: string | null; campo: string | null;
@@ -23,6 +24,7 @@ interface Row {
 export class PartiteListComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly authz = inject(AuthorizationService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<Row[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -36,8 +38,9 @@ export class PartiteListComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile caricare le partite.'),
     });
   }
-  remove(row: Row): void {
-    if (!confirm(`Eliminare la partita ${row.casa_nome} vs ${row.ospite_nome}?`)) return;
+  async remove(row: Row): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina partita', message: `Eliminare la partita ${row.casa_nome} vs ${row.ospite_nome}?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/admin/partite/${row.id}`).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 

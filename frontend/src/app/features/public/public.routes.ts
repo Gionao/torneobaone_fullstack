@@ -24,6 +24,7 @@ export const PUBLIC_ROUTES: Routes = [
         ],
       },
       { path: 'stato-ordine', loadComponent: () => import('./stato-ordine/stato-ordine/stato-ordine.component').then(m => m.StatoOrdineComponent) },
+      { path: 'menu', loadComponent: () => import('./pages/menu/menu.component').then(m => m.MenuComponent) },
       { path: 'termini', loadComponent: () => import('./pages/termini/termini.component').then(m => m.TerminiComponent) },
     ],
   },

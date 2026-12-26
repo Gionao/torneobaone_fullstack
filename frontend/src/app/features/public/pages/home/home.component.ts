@@ -1,18 +1,21 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { AfterViewInit, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { ClassificaApi } from '@core/api/classifica.api';
 import { PartiteApi } from '@core/api/partite.api';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DecimalPipe, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly partiteApi = inject(PartiteApi);
   private readonly classificaApi = inject(ClassificaApi);
+  private readonly http = inject(HttpClient);
 
   data_torneo = '2027-07-12 21:00:00';
   partitaLiveHome: any = null;
@@ -20,6 +23,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   anteprimaClassifica: any[] = [];
   altreProssime: any[] = [];
   ultimi: any[] = [];
+  menuPreview: { category: string; department: string; products: any[] }[] = [];
   private countdownInterval?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -39,6 +43,21 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.classificaApi.get().subscribe({
       next: ({ rows }) => { this.anteprimaClassifica = rows.slice(0, 4); },
+      error: () => undefined,
+    });
+    this.http.get<{ categories: any[]; products: any[] }>('/api/public/menu').subscribe({
+      next: ({ categories, products }) => {
+        const byCat = new Map<number, any[]>();
+        for (const p of products ?? []) {
+          const arr = byCat.get(p.category_id) ?? [];
+          arr.push(p);
+          byCat.set(p.category_id, arr);
+        }
+        // Un paio di prodotti per categoria (già ordinati per popolarità dal backend).
+        this.menuPreview = (categories ?? [])
+          .map((c: any) => ({ category: c.name, department: c.department, products: (byCat.get(c.id) ?? []).slice(0, 2) }))
+          .filter((g) => g.products.length > 0);
+      },
       error: () => undefined,
     });
   }

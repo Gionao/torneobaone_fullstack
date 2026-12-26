@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../data/archivio.api';
 import { MediaFile } from '../../data/archivio.models';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-cestino',
@@ -13,6 +14,7 @@ import { MediaFile } from '../../data/archivio.models';
 })
 export class CestinoComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly items = signal<MediaFile[]>([]);
@@ -34,17 +36,29 @@ export class CestinoComponent implements OnInit {
     });
   }
 
-  purge(item: MediaFile): void {
-    if (!confirm(`Eliminare definitivamente "${item.nome_originale}"? L'azione non è reversibile.`)) return;
+  async purge(item: MediaFile): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Elimina definitivamente',
+      message: `Eliminare definitivamente "${item.nome_originale}"? L'azione non è reversibile.`,
+      confirmText: 'Elimina definitivamente',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.api.purgeFile(item.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.'),
     });
   }
 
-  emptyAll(): void {
+  async emptyAll(): Promise<void> {
     if (!this.items().length) return;
-    if (!confirm('Svuotare il cestino? Tutti i file verranno eliminati definitivamente.')) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Svuota cestino',
+      message: 'Svuotare il cestino? Tutti i file verranno eliminati definitivamente.',
+      confirmText: 'Svuota cestino',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.api.emptyCestino().subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? 'Svuotamento non riuscito.'),

@@ -2,9 +2,9 @@
   <h1 class="live-title"><span class="live-pill"><span aria-hidden="true"></span> Diretta</span><br>Partita live</h1>
 
   @if (loading()) {
-    <p class="empty-msg centered">Caricamento diretta…</p>
+    <div class="live-state"><p class="empty-msg">Caricamento diretta…</p></div>
   } @else if (error()) {
-    <p class="empty-msg centered">{{ error() }}</p>
+    <div class="live-state"><p class="empty-msg">{{ error() }}</p></div>
   } @else if (data()?.partita) {
     @if (data()!.partita; as p) {
       <div class="scoreboard">
@@ -60,7 +60,12 @@
       </div>
     }
   } @else {
-    <h2 style="text-align:center">Nessuna partita disponibile.</h2>
+    <div class="live-state live-state--empty">
+      <p class="live-state__eyebrow">Live</p>
+      <h2>Nessuna partita in diretta</h2>
+      <p class="empty-msg">Quando una partita sarà in corso, qui vedrai punteggio ed eventi in tempo reale.</p>
+      <a class="btn btn-outline" routerLink="/calendario">Vai al calendario</a>
+    </div>
   }
 
   <div class="refresh">Aggiornamento automatico ogni 10 secondi</div>

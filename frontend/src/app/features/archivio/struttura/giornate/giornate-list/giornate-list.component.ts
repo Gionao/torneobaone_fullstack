@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../../data/archivio.api';
 import { MediaGiornata } from '../../../data/archivio.models';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-giornate-list',
@@ -15,6 +16,7 @@ import { MediaGiornata } from '../../../data/archivio.models';
 export class GiornateListComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly items = signal<MediaGiornata[]>([]);
@@ -32,8 +34,9 @@ export class GiornateListComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? 'Errore caricamento giornate.'),
     });
   }
-  remove(item: MediaGiornata): void {
-    if (!confirm(`Eliminare la giornata "${item.nome}"?`)) return;
+  async remove(item: MediaGiornata): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina giornata', message: `Eliminare la giornata "${item.nome}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.api.deleteGiornata(item.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.'),

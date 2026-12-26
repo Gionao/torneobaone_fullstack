@@ -20,8 +20,9 @@ export const create: RequestHandler = async (req, res) => {
   const items = Array.isArray(b.items) ? b.items : [];
   if (items.length === 0) throw badRequest('Aggiungi almeno un prodotto.');
   const settings = await getSettings();
-  const coverFee = b.is_staff ? 0 : Number(settings.cover_fee ?? 1);
-  const takeawayFee = b.is_staff ? 0 : Number(settings.takeaway_fee ?? 0.5);
+  // Per ordini staff salvo le tariffe "teoriche" (per calcolo al volo) ma azzero il totale.
+  const coverFee = Number(settings.cover_fee ?? 1);
+  const takeawayFee = Number(settings.takeaway_fee ?? 0.5);
   const covers = Math.max(1, Number(b.covers ?? 1));
   const isTakeaway = Boolean(b.is_takeaway);
   const isStaff = Boolean(b.is_staff);
@@ -54,15 +55,16 @@ export const create: RequestHandler = async (req, res) => {
       total += (unit + extras) * qty;
       pricedItems.push({ product_id: p.id, quantity: qty, unit_price: unit + extras, note: item.item_note ?? item.note ?? null, modifications: normalizedMods });
     }
-    if (!isStaff) {
-      total += covers * coverFee;
-      if (isTakeaway) total += takeawayFee;
-    }
+    // Coperto/asporto inclusi nel totale teorico; per staff il totale addebitato resta 0.
+    total += covers * coverFee;
+    if (isTakeaway) total += takeawayFee;
+    const chargedTotal = isStaff ? 0 : total;
+
     const order = await client.query(
       `INSERT INTO pos_orders (daily_number, customer_name, table_number, is_takeaway, is_staff, covers, cover_fee, takeaway_fee, admin_id, station_name, status, total_amount)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'pending',$11) RETURNING *`,
       [daily, String(b.customer_name ?? '').trim(), b.table_number ?? null, isTakeaway, isStaff, covers, coverFee, takeawayFee,
-       (req.principal as any)?.legacyProfileId ?? 1, (req.principal as any)?.stationName ?? null, total]);
+       (req.principal as any)?.legacyProfileId ?? 1, (req.principal as any)?.stationName ?? null, chargedTotal]);
     const orderRow = order.rows[0];
     for (const it of pricedItems) {
       const inserted = await client.query(
@@ -83,17 +85,28 @@ export const create: RequestHandler = async (req, res) => {
   res.status(201).json({ order: created });
 };
 
+const ORDER_ITEMS_SQL = `
+  COALESCE(json_agg(json_build_object(
+    'id', oi.id, 'product_id', oi.product_id, 'product_name', p.name,
+    'quantity', oi.quantity, 'status', oi.status, 'item_note', oi.item_note,
+    'department', c.department, 'unit_price', oi.unit_price
+  )) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items`;
+
 export const listActive: RequestHandler = async (_req, res) => {
   const orders = await query(
     `SELECT o.*,
-            COALESCE(json_agg(json_build_object('id', oi.id, 'product_id', oi.product_id, 'product_name', p.name, 'quantity', oi.quantity, 'status', oi.status, 'item_note', oi.item_note, 'department', c.department))
-              FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
+            a.username AS created_by_username,
+            ${ORDER_ITEMS_SQL},
+            (COALESCE(SUM(oi.quantity * oi.unit_price), 0)
+              + (o.covers * o.cover_fee)
+              + (CASE WHEN o.is_takeaway THEN o.takeaway_fee ELSE 0 END))::float AS theoretical_total
        FROM pos_orders o
+       LEFT JOIN admin a ON a.id = o.admin_id
        LEFT JOIN pos_order_items oi ON oi.order_id = o.id
        LEFT JOIN pos_products p ON p.id = oi.product_id
        LEFT JOIN pos_categories c ON c.id = p.category_id
       WHERE o.status IN ('pending','preparing','ready')
-      GROUP BY o.id
+      GROUP BY o.id, a.username
       ORDER BY o.created_at ASC`);
   res.json({ orders });
 };
@@ -101,14 +114,18 @@ export const listActive: RequestHandler = async (_req, res) => {
 export const listCompleted: RequestHandler = async (_req, res) => {
   const orders = await query(
     `SELECT o.*,
-            COALESCE(json_agg(json_build_object('id', oi.id, 'product_name', p.name, 'quantity', oi.quantity, 'status', oi.status, 'department', c.department))
-              FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
+            a.username AS created_by_username,
+            ${ORDER_ITEMS_SQL},
+            (COALESCE(SUM(oi.quantity * oi.unit_price), 0)
+              + (o.covers * o.cover_fee)
+              + (CASE WHEN o.is_takeaway THEN o.takeaway_fee ELSE 0 END))::float AS theoretical_total
        FROM pos_orders o
+       LEFT JOIN admin a ON a.id = o.admin_id
        LEFT JOIN pos_order_items oi ON oi.order_id = o.id
        LEFT JOIN pos_products p ON p.id = oi.product_id
        LEFT JOIN pos_categories c ON c.id = p.category_id
       WHERE o.status IN ('delivered','cancelled')
-      GROUP BY o.id
+      GROUP BY o.id, a.username
       ORDER BY o.created_at DESC
       LIMIT 100`);
   res.json({ orders });

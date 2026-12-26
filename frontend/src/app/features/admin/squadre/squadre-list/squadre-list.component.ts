@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminSquadra, SquadreApi } from '@core/api/squadre.api';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-squadre-list',
@@ -13,6 +14,7 @@ import { AdminSquadra, SquadreApi } from '@core/api/squadre.api';
 })
 export class SquadreListComponent implements OnInit {
   private readonly api = inject(SquadreApi);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<AdminSquadra[]>([]);
   readonly loading = signal(false);
   readonly busy = signal<number | null>(null);
@@ -28,9 +30,16 @@ export class SquadreListComponent implements OnInit {
     });
   }
 
-  review(team: AdminSquadra, approve: boolean): void {
+  async review(team: AdminSquadra, approve: boolean): Promise<void> {
     const verb = approve ? 'approvare' : 'respingere';
-    if (this.busy() !== null || !globalThis.confirm(`Vuoi ${verb} la richiesta di ${team.nome}?`)) return;
+    if (this.busy() !== null) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Conferma azione',
+      message: `Vuoi ${verb} la richiesta di ${team.nome}?`,
+      confirmText: approve ? 'Approva' : 'Respingi',
+      tone: approve ? 'default' : 'danger',
+    });
+    if (!ok) return;
     this.busy.set(team.id);
     this.error.set('');
     this.api.setAuthorization(team.id, approve).pipe(finalize(() => this.busy.set(null))).subscribe({

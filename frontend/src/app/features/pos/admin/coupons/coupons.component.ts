@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Coupon { id: number; code: string; product_type_restriction: string; discount_type: string; discount_value: number; is_used: boolean; }
 
@@ -16,6 +17,7 @@ interface Coupon { id: number; code: string; product_type_restriction: string; d
 export class CouponsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<Coupon[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -48,8 +50,14 @@ export class CouponsComponent implements OnInit {
     const req = id ? this.http.put(`/api/pos/coupons/${id}`, payload) : this.http.post('/api/pos/coupons', payload);
     req.pipe(finalize(() => this.saving.set(false))).subscribe({ next: () => { this.reset(); this.load(); }, error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Salvataggio non riuscito.') });
   }
-  remove(c: Coupon): void {
-    if (!confirm(`Eliminare il coupon ${c.code}?`)) return;
+  async remove(c: Coupon): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Elimina coupon',
+      message: `Eliminare il coupon ${c.code}?`,
+      confirmText: 'Elimina',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.http.delete(`/api/pos/coupons/${c.id}`).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 }

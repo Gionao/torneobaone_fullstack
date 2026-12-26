@@ -176,18 +176,44 @@
   </div>
 </section>
 
-<!-- ════════════════════════ TRACCIA ORDINE ════════════════════════ -->
-<section class="section track-order-section">
-  <div class="container centered">
-    <h2 class="section-title">🍔 Traccia il tuo Ordine</h2>
-    <p class="social-sub">
-      Hai ordinato allo stand gastronomico? Controlla in tempo reale lo stato del tuo ordine.
-    </p>
+<!-- ═══════════════════════════════ MENÙ ═══════════════════════════════ -->
+<section class="section home-menu-section" aria-labelledby="home-menu-title">
+  <div class="container">
+    <div class="public-section-heading">
+      <div>
+        <span class="eyebrow">Punto ristoro</span>
+        <h2 id="home-menu-title">Il menù</h2>
+        <p class="social-sub" style="margin-top:.5rem;text-align:left;">Un assaggio di quello che trovi allo stand. I più scelti, categoria per categoria.</p>
+      </div>
+      <a class="text-link" routerLink="/menu">Menù completo <span aria-hidden="true">→</span></a>
+    </div>
 
-    <div class="track-order-actions">
-      <a href="/stato-ordine" class="btn btn-gold btn-large">
-        📋 Controlla Ordine
-      </a>
+    @if (menuPreview.length > 0) {
+      <div class="home-menu-grid">
+        @for (g of menuPreview; track g.category) {
+          <article class="home-menu-card">
+            <div class="home-menu-card__head">
+              <span class="home-menu-dept" [class.home-menu-dept--bar]="g.department === 'bar'">{{ g.department === 'bar' ? 'Bar' : 'Cucina' }}</span>
+              <h3>{{ g.category }}</h3>
+            </div>
+            <ul class="home-menu-list">
+              @for (p of g.products; track p.id) {
+                <li>
+                  <span class="home-menu-name">{{ p.name }}</span>
+                  <span class="home-menu-price">€ {{ p.price | number:'1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-msg">Il menù sarà disponibile a breve.</p>
+    }
+
+    <div class="home-menu-actions">
+      <a routerLink="/menu" class="btn btn-gold">Vedi il menù completo</a>
+      <a routerLink="/stato-ordine" class="btn btn-outline">Controlla il tuo ordine</a>
     </div>
   </div>
 </section>

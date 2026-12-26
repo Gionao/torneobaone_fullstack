@@ -1,1 +1,13 @@
-<h1>Confirm Dialog</h1>
+@if (dialog.state(); as s) {
+  <div class="cdk-confirm-backdrop" role="dialog" aria-modal="true" [attr.aria-label]="s.title" (click)="onBackdrop($event)">
+    <div class="cdk-confirm-card" [class.cdk-confirm-card--danger]="s.tone === 'danger'">
+      <p class="cdk-confirm-eyebrow">Conferma</p>
+      <h2 class="cdk-confirm-title">{{ s.title }}</h2>
+      <p class="cdk-confirm-message">{{ s.message }}</p>
+      <div class="cdk-confirm-actions">
+        <button type="button" class="cdk-confirm-btn cdk-confirm-btn--primary" [class.cdk-confirm-btn--danger]="s.tone === 'danger'" (click)="dialog.accept()">{{ s.confirmText }}</button>
+        <button type="button" class="cdk-confirm-btn cdk-confirm-btn--ghost" (click)="dialog.cancel()">{{ s.cancelText }}</button>
+      </div>
+    </div>
+  </div>
+}

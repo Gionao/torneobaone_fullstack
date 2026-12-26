@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../data/archivio.api';
 import { MediaFile } from '../../data/archivio.models';
 import { AuthSrcDirective } from '../../../../shared/ui/auth-image/auth-src.directive';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-file-dettaglio',
@@ -17,6 +18,7 @@ export class FileDettaglioComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly loading = signal(true);
   readonly error = signal('');
@@ -55,9 +57,16 @@ export class FileDettaglioComponent implements OnInit {
     return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
   }
 
-  delete(): void {
+  async delete(): Promise<void> {
     const f = this.file();
-    if (!f || !confirm('Spostare questo file nel cestino?')) return;
+    if (!f) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Sposta nel cestino',
+      message: 'Spostare questo file nel cestino?',
+      confirmText: 'Sposta nel cestino',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.deleting.set(true);
     this.api.deleteFile(f.id).pipe(finalize(() => this.deleting.set(false))).subscribe({
       next: () => this.router.navigate(['/archivio/galleria'], { queryParams: { albumId: f.id_album } }),

@@ -1,0 +1,49 @@
+<section class="section" style="padding-top:3rem;padding-bottom:1rem;">
+  <div class="container">
+    <p class="eyebrow">Torneo Baone</p>
+    <h1 class="section-title">Il menù</h1>
+    <p class="section-lead">Scopri cosa trovi al punto ristoro durante il torneo. Prezzi e disponibilità possono variare.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:1rem;">
+  <div class="container">
+    @if (loading()) {
+      <p class="muted">Caricamento menù…</p>
+    } @else if (error()) {
+      <p class="empty-msg centered">{{ error() }}</p>
+    } @else if (groups().length === 0) {
+      <p class="empty-msg centered">Il menù non è ancora disponibile.</p>
+    } @else {
+      <div class="menu-groups">
+        @for (g of groups(); track g.category.id) {
+          <article class="menu-group">
+            <div class="menu-group__head">
+              <div>
+                <span class="menu-dept" [class.menu-dept--bar]="g.category.department === 'bar'">{{ deptLabel(g.category.department) }}</span>
+                <h2 class="menu-group__title">{{ g.category.name }}</h2>
+              </div>
+              <span class="menu-group__count">{{ g.products.length }} {{ g.products.length === 1 ? 'prodotto' : 'prodotti' }}</span>
+            </div>
+            <ul class="menu-list">
+              @for (p of g.products; track p.id) {
+                <li class="menu-item">
+                  <div class="menu-item__main">
+                    <span class="menu-item__name">{{ p.name }}</span>
+                    @if (p.description) { <span class="menu-item__desc">{{ p.description }}</span> }
+                  </div>
+                  <span class="menu-item__price">€ {{ p.price | number:'1.2-2' }}</span>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+
+      <div class="menu-cta">
+        <p class="muted">Hai già fatto un ordine?</p>
+        <a routerLink="/stato-ordine" class="btn btn-outline">Controlla il tuo ordine</a>
+      </div>
+    }
+  </div>
+</section>

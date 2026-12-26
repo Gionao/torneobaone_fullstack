@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Partita {
   id: number; id_squadra_casa: number; id_squadra_osp: number;
@@ -27,6 +28,7 @@ export class EventiComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -114,9 +116,11 @@ export class EventiComponent implements OnInit {
     });
   }
 
-  remove(ev: Evento): void {
+  async remove(ev: Evento): Promise<void> {
     const p = this.partita();
-    if (!p || !confirm('Rimuovere questo evento?')) return;
+    if (!p) return;
+    const ok = await this.confirmDialog.confirm({ title: 'Rimuovi evento', message: 'Rimuovere questo evento?', confirmText: 'Rimuovi', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/admin/partite/${p.id}/eventi/${ev.id}`).subscribe({
       next: () => this.load(p.id),
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Rimozione non riuscita.'),

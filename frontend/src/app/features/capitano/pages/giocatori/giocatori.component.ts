@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CapitanoGiocatore, CapitanoTeam, GiocatoriApi } from '@core/api/giocatori.api';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-giocatori',
@@ -15,6 +16,7 @@ import { CapitanoGiocatore, CapitanoTeam, GiocatoriApi } from '@core/api/giocato
 export class GiocatoriComponent implements OnInit {
   private readonly api = inject(GiocatoriApi);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -96,10 +98,16 @@ export class GiocatoriComponent implements OnInit {
     });
   }
 
-  revoke(player: CapitanoGiocatore): void {
+  async revoke(player: CapitanoGiocatore): Promise<void> {
     const team = this.team();
     if (!team || this.saving()) return;
-    if (!confirm(`Rimuovere ${player.nome} ${player.cognome} dalla rosa?`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Rimuovi giocatore',
+      message: `Rimuovere ${player.nome} ${player.cognome} dalla rosa?`,
+      confirmText: 'Rimuovi',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.saving.set(true); this.error.set(''); this.success.set('');
     this.api.revoke(player.id).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => { this.success.set('Giocatore rimosso dalla rosa.'); this.loadPlayers(team.id); },

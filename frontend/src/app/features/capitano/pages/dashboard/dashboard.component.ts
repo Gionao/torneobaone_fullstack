@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CapitanoTeam, GiocatoriApi } from '@core/api/giocatori.api';
 import { AuthService } from '@core/auth/services/auth.service';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,6 +17,7 @@ import { AuthService } from '@core/auth/services/auth.service';
 export class DashboardComponent implements OnInit {
   private readonly api = inject(GiocatoriApi);
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly team = signal<CapitanoTeam | null>(null);
@@ -83,8 +85,14 @@ export class DashboardComponent implements OnInit {
     return `Da pagare (€ ${p.quota.toFixed(2)})`;
   }
 
-  requestAccountDeletion(): void {
-    if (!confirm('Vuoi richiedere la cancellazione del tuo account? L’accesso verrà disattivato e dovrai contattare l’organizzazione per eventuale ripristino.')) return;
+  async requestAccountDeletion(): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Cancella account',
+      message: 'Vuoi richiedere la cancellazione del tuo account? L’accesso verrà disattivato e dovrai contattare l’organizzazione per eventuale ripristino.',
+      confirmText: 'Richiedi cancellazione',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.deleting.set(true); this.error.set(''); this.success.set('');
     this.http.post('/api/auth/account-deletion-request', {}).pipe(finalize(() => this.deleting.set(false))).subscribe({
       next: () => {

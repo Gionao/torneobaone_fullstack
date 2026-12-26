@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Row { id: number; nome: string; cognome: string; email: string | null; ruolo: string; numero_maglia: number | null; stato_iscrizione: string; nome_squadra: string; id_squadra: number; }
 
@@ -16,6 +17,7 @@ interface Row { id: number; nome: string; cognome: string; email: string | null;
 })
 export class GiocatoriListComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<Row[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -31,8 +33,9 @@ export class GiocatoriListComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile caricare i giocatori.'),
     });
   }
-  remove(row: Row): void {
-    if (!confirm(`Eliminare ${row.nome} ${row.cognome}?`)) return;
+  async remove(row: Row): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina giocatore', message: `Eliminare ${row.nome} ${row.cognome}?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/admin/giocatori/${row.id}`).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.'),

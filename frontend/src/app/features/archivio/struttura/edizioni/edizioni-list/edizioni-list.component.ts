@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../../data/archivio.api';
 import { MediaEdizione } from '../../../data/archivio.models';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-edizioni-list',
@@ -14,6 +15,7 @@ import { MediaEdizione } from '../../../data/archivio.models';
 })
 export class EdizioniListComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly items = signal<MediaEdizione[]>([]);
@@ -26,8 +28,9 @@ export class EdizioniListComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? 'Errore caricamento edizioni.'),
     });
   }
-  remove(item: MediaEdizione): void {
-    if (!confirm(`Eliminare l'edizione "${item.nome}"?`)) return;
+  async remove(item: MediaEdizione): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina edizione', message: `Eliminare l'edizione "${item.nome}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.api.deleteEdizione(item.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.'),

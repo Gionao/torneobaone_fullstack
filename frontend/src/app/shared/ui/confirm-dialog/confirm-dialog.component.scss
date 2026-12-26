@@ -1,1 +1,14 @@
-:host { display: block; }
+:host { display: contents; }
+.cdk-confirm-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(7,14,24,.72);backdrop-filter:blur(2px)}
+.cdk-confirm-card{width:min(560px,100%);padding:1.25rem 1.25rem 1.1rem;border-radius:16px;border:1px solid rgba(201,168,76,.25);background:linear-gradient(180deg,#16263a,#122338);color:#e6edf3;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.cdk-confirm-card--danger{border-color:rgba(220,90,90,.35)}
+.cdk-confirm-eyebrow{margin:0 0 .35rem;color:#e8c76a;font:700 .76rem/1.2 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.cdk-confirm-title{margin:0 0 .75rem;color:#fff;font:800 1.8rem/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.cdk-confirm-message{margin:0; color:#d7e2ec; line-height:1.6; white-space:pre-line}
+.cdk-confirm-actions{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1.25rem}
+.cdk-confirm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.65rem 1rem;border-radius:10px;border:1px solid transparent;font:800 .84rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.cdk-confirm-btn--primary{background:#c9a84c;color:#0d1b2a}
+.cdk-confirm-btn--primary:hover{filter:brightness(1.05)}
+.cdk-confirm-btn--danger{background:#c94a4a;color:#fff}
+.cdk-confirm-btn--ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#e6edf3}
+.cdk-confirm-btn--ghost:hover{border-color:rgba(255,255,255,.32)}

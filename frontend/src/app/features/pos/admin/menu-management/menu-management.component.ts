@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Category { id: number; name: string; department: string; sort_order: number; is_active: boolean; }
 interface Ingredient { id: number; name: string; is_removable: boolean; is_extra: boolean; extra_price: number; }
@@ -19,6 +20,7 @@ interface ProductIngredientLink { product_id: number; ingredient_id: number; }
 export class MenuManagementComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly categories = signal<Category[]>([]);
@@ -64,8 +66,9 @@ export class MenuManagementComponent implements OnInit {
   }
   editCategory(c: Category): void { this.editingCategoryId.set(c.id); this.categoryForm.patchValue({ name: c.name, department: c.department, sort_order: c.sort_order }); }
   cancelCategoryEdit(): void { this.editingCategoryId.set(null); this.categoryForm.reset({ name: '', department: 'kitchen', sort_order: 0 }); }
-  deleteCategory(c: Category): void {
-    if (!confirm(`Eliminare la categoria "${c.name}"?`)) return;
+  async deleteCategory(c: Category): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina categoria', message: `Eliminare la categoria "${c.name}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/pos/menu/categories/${c.id}`).subscribe({ next: () => { if (this.editingCategoryId() === c.id) this.cancelCategoryEdit(); this.load(); }, error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 
@@ -79,8 +82,9 @@ export class MenuManagementComponent implements OnInit {
   }
   editIngredient(i: Ingredient): void { this.editingIngredientId.set(i.id); this.ingredientForm.patchValue({ name: i.name, is_removable: i.is_removable, is_extra: i.is_extra, extra_price: Number(i.extra_price) }); }
   cancelIngredientEdit(): void { this.editingIngredientId.set(null); this.ingredientForm.reset({ name: '', is_removable: true, is_extra: false, extra_price: 0 }); }
-  deleteIngredient(i: Ingredient): void {
-    if (!confirm(`Eliminare l'ingrediente "${i.name}"?`)) return;
+  async deleteIngredient(i: Ingredient): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina ingrediente', message: `Eliminare l'ingrediente "${i.name}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/pos/menu/ingredients/${i.id}`).subscribe({ next: () => { if (this.editingIngredientId() === i.id) this.cancelIngredientEdit(); this.load(); }, error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
   }
   toggleIngredient(id: number): void {
@@ -112,8 +116,9 @@ export class MenuManagementComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? 'Errore salvataggio prodotto.'),
     });
   }
-  deleteProduct(p: Product): void {
-    if (!confirm(`Eliminare "${p.name}"?`)) return;
+  async deleteProduct(p: Product): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina prodotto', message: `Eliminare "${p.name}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/pos/menu/products/${p.id}`).subscribe({ next: () => { if (this.editingProductId() === p.id) this.cancelEdit(); this.load(); }, error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 }

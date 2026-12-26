@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../data/archivio.api';
 import { MediaAlbum, MediaEdizione, MediaFile, MediaGiornata } from '../../data/archivio.models';
 import { AuthSrcDirective } from '../../../../shared/ui/auth-image/auth-src.directive';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-archivio-galleria',
@@ -18,6 +19,7 @@ export class GalleriaComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly loading = signal(false);
   readonly error = signal('');
@@ -128,8 +130,14 @@ export class GalleriaComponent implements OnInit {
     });
   }
 
-  removeFile(file: MediaFile): void {
-    if (!confirm(`Spostare "${file.nome_originale}" nel cestino?`)) return;
+  async removeFile(file: MediaFile): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Sposta nel cestino',
+      message: `Spostare "${file.nome_originale}" nel cestino?`,
+      confirmText: 'Sposta nel cestino',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.api.deleteFile(file.id).subscribe({
       next: () => this.loadFiles(),
       error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.'),

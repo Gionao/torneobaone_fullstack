@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../../data/archivio.api';
 import { MediaAlbum } from '../../../data/archivio.models';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-album-list',
@@ -15,6 +16,7 @@ import { MediaAlbum } from '../../../data/archivio.models';
 export class AlbumListComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly items = signal<MediaAlbum[]>([]);
@@ -35,8 +37,9 @@ export class AlbumListComponent implements OnInit {
         error: (err) => this.error.set(err?.error?.message ?? 'Errore caricamento album.'),
       });
   }
-  remove(item: MediaAlbum): void {
-    if (!confirm(`Eliminare l'album "${item.nome}"?`)) return;
+  async remove(item: MediaAlbum): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina album', message: `Eliminare l'album "${item.nome}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.api.deleteAlbum(item.id).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 }

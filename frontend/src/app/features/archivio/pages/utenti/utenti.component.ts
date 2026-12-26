@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ArchivioApi } from '../../data/archivio.api';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface StaffRow {
   id: number;
@@ -27,6 +28,7 @@ interface StaffRow {
 })
 export class UtentiComponent implements OnInit {
   private readonly api = inject(ArchivioApi);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly staff = signal<StaffRow[]>([]);
@@ -61,8 +63,14 @@ export class UtentiComponent implements OnInit {
     });
   }
 
-  revoke(s: StaffRow): void {
-    if (!confirm(`Rimuovere l'accesso archivio per ${this.displayName(s)}?`)) return;
+  async revoke(s: StaffRow): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: 'Rimuovi accesso',
+      message: `Rimuovere l'accesso archivio per ${this.displayName(s)}?`,
+      confirmText: 'Rimuovi accesso',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.api.revokeArchivioRuolo(s.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(err?.error?.message ?? 'Rimozione non riuscita.'),

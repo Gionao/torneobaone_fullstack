@@ -1,20 +1,74 @@
 <main class="admin-page">
-  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Statistiche</h1><p>Andamento ordini e incassi.</p></div></header>
+  <header class="page-header"><div><p class="eyebrow">Gestione POS</p><h1>Statistiche</h1><p>Andamento ordini e incassi, separati tra ordini normali e ordini staff.</p></div></header>
   @if (error()) { <div class="error-banner" role="alert">{{ error() }}</div> }
   @if (loading()) { <p class="muted">Caricamento…</p> }
   @else if (data()) {
-    <section class="stats-grid">
-      <div class="stat-card"><span class="stat-label">Ordini totali</span><strong class="stat-value">{{ data()!.summary?.orders_total ?? 0 }}</strong></div>
-      <div class="stat-card"><span class="stat-label">Incasso</span><strong class="stat-value">€ {{ (data()!.summary?.revenue ?? 0) | number:'1.2-2' }}</strong></div>
-      <div class="stat-card"><span class="stat-label">Consegnati</span><strong class="stat-value">{{ data()!.summary?.delivered ?? 0 }}</strong></div>
-      <div class="stat-card"><span class="stat-label">Annullati</span><strong class="stat-value">{{ data()!.summary?.cancelled ?? 0 }}</strong></div>
-    </section>
     <section class="panel">
-      <h2>Prodotti più venduti</h2>
-      @if (!(data()!.topProducts?.length)) { <p class="muted">Nessun dato disponibile.</p> }
-      @else { <div class="table-scroll"><table><thead><tr><th>Prodotto</th><th>Quantità</th><th>Ricavo</th></tr></thead><tbody>
-        @for (p of data()!.topProducts; track p.name) { <tr><td><strong>{{ p.name }}</strong></td><td>{{ p.qty }}</td><td>€ {{ p.revenue | number:'1.2-2' }}</td></tr> }
-      </tbody></table></div> }
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Clienti</p>
+          <h2>Ordini normali</h2>
+          <p class="muted">Incasso calcolato sugli ordini regolarmente pagati (esclusi staff e annullati).</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-label">Ordini totali</span><strong class="stat-value">{{ data()!.summary?.orders_total ?? 0 }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Incasso</span><strong class="stat-value">€ {{ (data()!.summary?.revenue ?? 0) | number:'1.2-2' }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Consegnati</span><strong class="stat-value">{{ data()!.summary?.delivered ?? 0 }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Annullati</span><strong class="stat-value">{{ data()!.summary?.cancelled ?? 0 }}</strong></div>
+      </div>
+
+      <div class="subsection">
+        <h3>Prodotti più venduti (ordini normali)</h3>
+        @if (!(data()!.topProducts?.length)) { <p class="muted">Nessun dato disponibile.</p> }
+        @else { <div class="table-scroll"><table><thead><tr><th>Prodotto</th><th>Quantità</th><th>Ricavo</th></tr></thead><tbody>
+          @for (p of data()!.topProducts; track p.name) { <tr><td><strong>{{ p.name }}</strong></td><td>{{ p.qty }}</td><td>€ {{ p.revenue | number:'1.2-2' }}</td></tr> }
+        </tbody></table></div> }
+      </div>
+    </section>
+
+    <section class="panel panel--staff">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Interni</p>
+          <h2>Ordini staff</h2>
+          <p class="muted">Ordini a totale € 0,00. Il valore teorico è calcolato al volo (prodotti, extra, coperto e asporto).</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-label">Ordini staff</span><strong class="stat-value">{{ data()!.staff?.summary?.orders_total ?? 0 }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Totale teorico</span><strong class="stat-value">€ {{ (data()!.staff?.summary?.theoretical_revenue ?? 0) | number:'1.2-2' }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Consegnati</span><strong class="stat-value">{{ data()!.staff?.summary?.delivered ?? 0 }}</strong></div>
+        <div class="stat-card"><span class="stat-label">Annullati</span><strong class="stat-value">{{ data()!.staff?.summary?.cancelled ?? 0 }}</strong></div>
+      </div>
+
+      <div class="subsection">
+        <h3>Dettaglio ordini staff</h3>
+        @if (!(data()!.staff?.orders?.length)) { <p class="muted">Nessun ordine staff.</p> }
+        @else {
+          <div class="table-scroll"><table><thead><tr><th>#</th><th>Data</th><th>Creato da</th><th>Cliente / Nota</th><th>Prodotti</th><th>Valore teorico</th><th>Addebitato</th><th>Stato</th></tr></thead><tbody>
+            @for (o of data()!.staff.orders; track o.id) {
+              <tr>
+                <td><strong>{{ o.daily_number }}</strong></td>
+                <td>{{ o.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ o.created_by_username || '—' }}</td>
+                <td>{{ o.customer_name || '—' }} @if (o.table_number) { <small class="sub">Tavolo {{ o.table_number }}</small> }</td>
+                <td>
+                  <small class="sub staff-items">
+                    @for (it of (o.items || []); track it.id; let last = $last) {
+                      <span>{{ it.quantity }}x {{ it.product_name }}@if (!last) {, }</span>
+                    }
+                  </small>
+                </td>
+                <td><strong>€ {{ (o.theoretical_total ?? 0) | number:'1.2-2' }}</strong></td>
+                <td><span class="status-pill staff">€ 0,00 · Staff</span></td>
+                <td><span class="status-pill" [class.complete]="o.status==='delivered'" [class.cancelled]="o.status==='cancelled'" [class.pending]="o.status==='pending' || o.status==='preparing' || o.status==='ready'">{{ labelStatus(o.status) }}</span></td>
+              </tr>
+            }
+          </tbody></table></div>
+          <p class="staff-total">Totale teorico ordini staff (non annullati): <strong>€ {{ (data()!.staff?.summary?.theoretical_revenue ?? 0) | number:'1.2-2' }}</strong></p>
+        }
+      </div>
     </section>
   }
 </main>

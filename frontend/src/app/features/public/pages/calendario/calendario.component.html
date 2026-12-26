@@ -8,18 +8,19 @@
     <!-- Filtri fase -->
     <ng-container *ngIf="totalePartite > 0">
     <div class="fase-filter">
-      <a href="?fase=tutte&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="filtro === 'tutte'" [attr.aria-current]="filtro === 'tutte' ? 'page' : null">Tutte</a>
+      <a href="/calendario?fase=tutte&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="filtro === 'tutte'" [attr.aria-current]="filtro === 'tutte' ? 'page' : null" (click)="$event.preventDefault(); navigate({fase: 'tutte'})">Tutte</a>
       <ng-container *ngFor="let faseNome of fasiDisponibili">
-        <a href="?fase={{encodeValue(faseNome)}}&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}"
-           class="fase-filter-btn" [class.active]="filtro === faseNome" [attr.aria-current]="filtro === faseNome ? 'page' : null">
+        <a href="/calendario?fase={{encodeValue(faseNome)}}&amp;stato={{encodeValue(stato)}}&amp;squadra={{encodeValue(squadra)}}"
+           class="fase-filter-btn" [class.active]="filtro === faseNome" [attr.aria-current]="filtro === faseNome ? 'page' : null"
+           (click)="$event.preventDefault(); navigate({fase: faseNome})">
           {{faseNome}}
         </a>
       </ng-container>
     </div>
     <nav class="status-filter" aria-label="Filtra le partite per stato">
-      <a href="?fase={{encodeValue(filtro)}}&amp;stato=tutte&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'tutte'" [attr.aria-current]="stato === 'tutte' ? 'page' : null">Tutte le partite</a>
-      <a href="?fase={{encodeValue(filtro)}}&amp;stato=programmate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'programmate'" [attr.aria-current]="stato === 'programmate' ? 'page' : null">In programma</a>
-      <a href="?fase={{encodeValue(filtro)}}&amp;stato=giocate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'giocate'" [attr.aria-current]="stato === 'giocate' ? 'page' : null">Risultati</a>
+      <a href="/calendario?fase={{encodeValue(filtro)}}&amp;stato=tutte&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'tutte'" [attr.aria-current]="stato === 'tutte' ? 'page' : null" (click)="$event.preventDefault(); navigate({stato: 'tutte'})">Tutte le partite</a>
+      <a href="/calendario?fase={{encodeValue(filtro)}}&amp;stato=programmate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'programmate'" [attr.aria-current]="stato === 'programmate' ? 'page' : null" (click)="$event.preventDefault(); navigate({stato: 'programmate'})">In programma</a>
+      <a href="/calendario?fase={{encodeValue(filtro)}}&amp;stato=giocate&amp;squadra={{encodeValue(squadra)}}" class="fase-filter-btn" [class.active]="stato === 'giocate'" [attr.aria-current]="stato === 'giocate' ? 'page' : null" (click)="$event.preventDefault(); navigate({stato: 'giocate'})">Risultati</a>
     </nav>
     <div class="team-filter" aria-label="Filtra le partite per squadra">
       <label for="filtro-squadra">Squadra</label>

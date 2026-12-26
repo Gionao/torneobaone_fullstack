@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { IscrizioneAdminRow, IscrizioniApi } from '@core/api/iscrizioni.api';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-iscrizioni-list',
@@ -12,6 +13,7 @@ import { IscrizioneAdminRow, IscrizioniApi } from '@core/api/iscrizioni.api';
 })
 export class IscrizioniListComponent implements OnInit {
   private readonly api = inject(IscrizioniApi);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<IscrizioneAdminRow[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -30,9 +32,10 @@ export class IscrizioniListComponent implements OnInit {
     });
   }
 
-  cancel(row: IscrizioneAdminRow): void {
+  async cancel(row: IscrizioneAdminRow): Promise<void> {
     if (row.stato_iscrizione === 'annullato' || this.updating() !== null) return;
-    if (!globalThis.confirm(`Annullare l’iscrizione di ${row.nome} ${row.cognome}?`)) return;
+    const ok = await this.confirmDialog.confirm({ title: 'Annulla iscrizione', message: `Annullare l’iscrizione di ${row.nome} ${row.cognome}?`, confirmText: 'Annulla iscrizione', tone: 'danger' });
+    if (!ok) return;
     this.updating.set(row.id);
     this.error.set('');
     this.api.updateStatus(row.id, 'annullato').pipe(finalize(() => this.updating.set(null))).subscribe({

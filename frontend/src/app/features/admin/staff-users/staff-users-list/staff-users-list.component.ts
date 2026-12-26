@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Assignment { area: string; ruolo: string; station_name: string | null; }
 interface StaffRow { id: number; username: string; nome: string | null; cognome: string | null; email: string | null; attivo: boolean; is_super_admin: boolean; assegnazioni: Assignment[]; }
@@ -18,6 +19,7 @@ interface StaffRow { id: number; username: string; nome: string | null; cognome:
 export class StaffUsersListComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<StaffRow[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -90,8 +92,9 @@ export class StaffUsersListComponent implements OnInit {
     });
   }
 
-  removeRole(row: StaffRow, area: string): void {
-    if (!confirm(`Rimuovere il ruolo "${area}" per ${row.username}?`)) return;
+  async removeRole(row: StaffRow, area: string): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Rimuovi ruolo', message: `Rimuovere il ruolo "${area}" per ${row.username}?`, confirmText: 'Rimuovi', tone: 'danger' });
+    if (!ok) return;
     this.roleSaving.set(true); this.error.set(''); this.success.set('');
     this.http.delete(`/api/admin/staff/${row.id}/assegnazioni/${encodeURIComponent(area)}`).pipe(finalize(() => this.roleSaving.set(false))).subscribe({
       next: () => { this.success.set('Ruolo rimosso.'); this.load(); },
@@ -130,10 +133,16 @@ export class StaffUsersListComponent implements OnInit {
     this.http.patch(`/api/admin/staff/${row.id}`, { attivo: !row.attivo }).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Aggiornamento non riuscito.') });
   }
 
-  remove(row: StaffRow): void {
+  async remove(row: StaffRow): Promise<void> {
     if (row.is_super_admin) return;
     const label = row.username || `${row.nome ?? ''} ${row.cognome ?? ''}`.trim() || `#${row.id}`;
-    if (!confirm(`Eliminare definitivamente l'account "${label}"?\n\nQuesta azione è irreversibile: l'account verrà rimosso e non potrà essere recuperato.`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Elimina account',
+      message: `Eliminare definitivamente l'account "${label}"?\n\nQuesta azione è irreversibile: l'account verrà rimosso e non potrà essere recuperato.`,
+      confirmText: 'Elimina account',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.http.delete(`/api/admin/staff/${row.id}`).subscribe({
       next: () => { this.success.set('Account eliminato definitivamente.'); this.load(); },
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.'),

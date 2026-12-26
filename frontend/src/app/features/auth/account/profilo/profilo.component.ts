@@ -12,6 +12,7 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
 import { finalize } from 'rxjs';
 import { AuthHeaderComponent } from '../../components/auth-header/auth-header.component';
 import { extractAuthError } from '../../utils/auth-error.util';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface BadgeInfo {
   label: string;
@@ -36,6 +37,7 @@ export class ProfiloComponent {
   private readonly session = inject(SessionStore);
   private readonly areaRedirect = inject(AreaRedirectService);
   private readonly http = inject(HttpClient);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly authz = inject(AuthorizationService);
 
   readonly principal = this.session.principal;
@@ -154,9 +156,15 @@ export class ProfiloComponent {
     });
   }
 
-  requestAccountDeletion(): void {
+  async requestAccountDeletion(): Promise<void> {
     if (this.deletingAccount() || this.loggingOut() || this.refreshing()) return;
-    if (!confirm('Vuoi richiedere la cancellazione del tuo account? L’accesso verrà disattivato.')) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Cancella account',
+      message: 'Vuoi richiedere la cancellazione del tuo account? L’accesso verrà disattivato.',
+      confirmText: 'Richiedi cancellazione',
+      tone: 'danger',
+    });
+    if (!ok) return;
     this.deletingAccount.set(true);
     this.errorMessage.set(null);
     this.successMessage.set(null);

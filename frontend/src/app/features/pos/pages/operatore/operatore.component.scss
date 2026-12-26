@@ -38,3 +38,13 @@
 @media (max-width:700px){.customize-cols{grid-template-columns:1fr}}
 .category-block{margin-bottom:1rem}
 .category-title{margin:0 0 .65rem;color:#dbe5ee;font:700 1rem/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:.4rem}
+
+.staff-check{color:#f0dca0}
+.staff-note{margin:.25rem 0 1rem;padding:.7rem .9rem;border-radius:8px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);color:#f0dca0;font-size:.9rem}
+.staff-badge,.status-pill.staff{display:inline-flex;padding:.2rem .55rem;border-radius:999px;background:rgba(232,199,106,.18);color:#f0dca0;border:1px solid rgba(232,199,106,.35);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.order-badges{display:inline-flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.order-card--staff{border-color:rgba(232,199,106,.28);box-shadow:inset 0 0 0 1px rgba(232,199,106,.08)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(7,14,24,.72);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:1200}
+.modal-card{width:min(560px,100%);padding:1.25rem;border-radius:14px;border:1px solid rgba(201,168,76,.25);background:#122338;color:#e6edf3;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.modal-card h2{margin:0 0 .75rem;color:#fff;font:800 1.8rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.modal-card p{margin:0 0 .85rem;line-height:1.5}

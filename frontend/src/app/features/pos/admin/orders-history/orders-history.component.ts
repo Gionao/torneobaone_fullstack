@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
@@ -15,6 +15,13 @@ export class OrdersHistoryComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly rows = signal<any[]>([]);
+  readonly normalRows = computed(() => this.rows().filter((o) => !o.is_staff));
+  readonly staffRows = computed(() => this.rows().filter((o) => !!o.is_staff));
+  readonly staffTheoreticalTotal = computed(() =>
+    this.staffRows()
+      .filter((o) => o.status !== 'cancelled')
+      .reduce((s, o) => s + Number(o.theoretical_total ?? 0), 0));
+
   ngOnInit(): void { this.load(); }
   load(): void {
     this.loading.set(true);

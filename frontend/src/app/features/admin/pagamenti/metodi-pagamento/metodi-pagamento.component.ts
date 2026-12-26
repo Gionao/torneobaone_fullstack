@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Metodo { id: number; nome: string; descrizione: string | null; istruzioni: string | null; iban: string | null; ordine: number; attivo: boolean; }
 
@@ -17,6 +18,7 @@ interface Metodo { id: number; nome: string; descrizione: string | null; istruzi
 export class MetodiPagamentoComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   readonly rows = signal<Metodo[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -56,8 +58,9 @@ export class MetodiPagamentoComponent implements OnInit {
       error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Salvataggio non riuscito.'),
     });
   }
-  remove(m: Metodo): void {
-    if (!confirm(`Eliminare il metodo "${m.nome}"?`)) return;
+  async remove(m: Metodo): Promise<void> {
+    const ok = await this.confirmDialog.confirm({ title: 'Elimina metodo', message: `Eliminare il metodo "${m.nome}"?`, confirmText: 'Elimina', tone: 'danger' });
+    if (!ok) return;
     this.http.delete(`/api/admin/pagamenti/metodi/${m.id}`).subscribe({ next: () => this.load(), error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Eliminazione non riuscita.') });
   }
 }

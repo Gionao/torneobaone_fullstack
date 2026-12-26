@@ -1,1 +1,164 @@
 :host { display: block; }
+
+.live-container{
+  width:min(100% - 2rem, 1100px);
+  margin-inline:auto;
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 4rem;
+}
+
+.live-title{
+  margin:0 0 1.75rem;
+  color:#f0f4f8;
+  font:800 clamp(2.2rem, 6vw, 4.2rem)/.95 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+}
+
+.live-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  margin-bottom:.75rem;
+  padding:.45rem .85rem;
+  border-radius:999px;
+  border:1px solid rgba(255,110,91,.35);
+  background:rgba(255,110,91,.1);
+  color:#ffd0c6;
+  font:800 .82rem/1 'Barlow Condensed',sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.live-pill > span{
+  width:9px;height:9px;border-radius:50%;
+  background:#ff7965;
+  box-shadow:0 0 0 5px rgba(255,121,101,.14);
+  animation:livePulse 1.6s infinite;
+}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(255,121,101,.35)}
+  70%{box-shadow:0 0 0 8px rgba(255,121,101,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,121,101,0)}
+}
+
+.scoreboard{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:clamp(1rem,3vw,2rem);
+  padding:clamp(1.2rem,3vw,2rem);
+  border:1px solid rgba(201,168,76,.28);
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(201,168,76,.14), transparent 55%), #122338;
+  box-shadow:0 16px 40px rgba(0,0,0,.2);
+}
+
+.team{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.9rem;
+  min-width:0;
+  text-align:center;
+}
+.team img{
+  width:clamp(72px,10vw,140px);
+  height:clamp(72px,10vw,140px);
+  object-fit:contain;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.25));
+}
+.team-name{
+  color:#f0f4f8;
+  font:800 clamp(1.1rem,2.6vw,2rem)/1.1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+
+.score{
+  display:grid;
+  justify-items:center;
+  gap:.6rem;
+  padding:.5rem 1rem;
+  min-width:min(240px, 100%);
+}
+.score-number{
+  color:#e8c76a;
+  font:800 clamp(2.6rem,7vw,5rem)/.9 'Barlow Condensed',sans-serif;
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.phase{
+  display:inline-flex;
+  padding:.35rem .8rem;
+  border-radius:999px;
+  background:rgba(240,244,248,.08);
+  border:1px solid rgba(240,244,248,.12);
+  color:#dbe5ee;
+  font:700 .78rem/1 'Barlow Condensed',sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.events{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;
+  margin-top:1.25rem;
+}
+.events > div{
+  padding:1.1rem 1.1rem 1rem;
+  border:1px solid rgba(240,244,248,.1);
+  border-radius:14px;
+  background:#122338;
+}
+.events h3{
+  margin:0 0 .9rem;
+  padding-bottom:.7rem;
+  border-bottom:1px solid rgba(240,244,248,.1);
+  color:#f0f4f8;
+  font:800 1.25rem/1.1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+}
+.event-item{
+  padding:.65rem 0;
+  border-bottom:1px solid rgba(240,244,248,.06);
+  color:#e6edf3;
+  line-height:1.45;
+}
+.event-item:last-child{border-bottom:0;padding-bottom:0}
+.empty-msg{color:#b8c3cf;margin:0}
+
+.info{
+  margin-top:1.25rem;
+  padding:1rem 1.1rem;
+  border:1px solid rgba(240,244,248,.1);
+  border-radius:12px;
+  background:#101e2d;
+  color:#dbe5ee;
+  line-height:1.7;
+}
+.info .btn{margin-top:.25rem}
+
+.refresh{
+  margin-top:1rem;
+  color:#9aa9b8;
+  font-size:.9rem;
+}
+
+@media (max-width: 800px){
+  .scoreboard{grid-template-columns:1fr;gap:1rem;text-align:center}
+  .score{order:-1;padding-top:0}
+  .events{grid-template-columns:1fr}
+}
+.live-state{
+  padding:2rem 1.25rem;
+  border:1px solid rgba(240,244,248,.1);
+  border-radius:16px;
+  background:#122338;
+  text-align:center;
+}
+.live-state--empty{padding:2.5rem 1.25rem}
+.live-state__eyebrow{margin:0 0 .5rem;color:#e8c76a;font:700 .78rem/1.2 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.live-state h2{margin:0 0 .75rem;color:#f0f4f8;font:800 clamp(1.6rem,4vw,2.4rem)/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.live-state .empty-msg{margin:0 auto;max-width:560px}
+.live-state .btn{margin-top:1.25rem}

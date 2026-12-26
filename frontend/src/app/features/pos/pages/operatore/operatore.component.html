@@ -63,7 +63,11 @@
         <label>Tavolo<input class="input" [ngModel]="tableNumber()" (ngModelChange)="tableNumber.set($event)"></label>
         <label>Coperti<input class="input" type="number" min="1" [ngModel]="covers()" (ngModelChange)="covers.set($event)"></label>
         <label class="check"><input type="checkbox" [ngModel]="isTakeaway()" (ngModelChange)="isTakeaway.set($event)"> <span>Asporto</span></label>
+        <label class="check staff-check"><input type="checkbox" [ngModel]="isStaffOrder()" (ngModelChange)="isStaffOrder.set($event)"> <span>Ordine staff (totale € 0,00)</span></label>
       </div>
+      @if (isStaffOrder()) {
+        <p class="staff-note">Ordine staff: il totale verrà azzerato. Verrà registrato l’utente che lo crea.</p>
+      }
       @if (cart().length === 0) { <p class="muted">Nessun prodotto nel carrello.</p> }
       @else {
         <ul class="cart-list">
@@ -77,10 +81,15 @@
             </li>
           }
         </ul>
-        <p class="total">Totale prodotti: <strong>€ {{ total() | number:'1.2-2' }}</strong></p>
+        @if (isStaffOrder()) {
+          <p class="total">Totale prodotti: <strong>€ 0,00</strong> <span class="staff-badge">Ordine staff</span></p>
+          <p class="muted"><small>Valore teorico: € {{ total() | number:'1.2-2' }}</small></p>
+        } @else {
+          <p class="total">Totale prodotti: <strong>€ {{ total() | number:'1.2-2' }}</strong></p>
+        }
       }
       <div class="actions-row">
-        <button class="btn-gold" type="button" (click)="submit()" [disabled]="saving() || cart().length === 0">{{ saving() ? 'Invio…' : 'Invia ordine' }}</button>
+        <button class="btn-gold" type="button" (click)="requestSubmit()" [disabled]="saving() || cart().length === 0">{{ saving() ? 'Invio…' : 'Invia ordine' }}</button>
         <button class="btn-outline" type="button" (click)="clear()">Svuota</button>
       </div>
     </section>
@@ -92,11 +101,24 @@
     @else {
       <div class="orders-grid">
         @for (o of orders(); track o.id) {
-          <article class="order-card">
-            <div class="order-head"><strong>#{{ o.daily_number }} {{ o.customer_name || '' }}</strong><span class="status-pill pending">{{ o.status }}</span></div>
-            <p class="muted">{{ o.table_number ? ('Tavolo ' + o.table_number) : '' }} {{ o.is_takeaway ? '· Asporto' : '' }}</p>
+          <article class="order-card" [class.order-card--staff]="o.is_staff">
+            <div class="order-head">
+              <strong>#{{ o.daily_number }} {{ o.customer_name || '' }}</strong>
+              <span class="order-badges">
+                @if (o.is_staff) { <span class="status-pill staff">Staff</span> }
+                <span class="status-pill pending">{{ o.status }}</span>
+              </span>
+            </div>
+            <p class="muted">
+              {{ o.table_number ? ('Tavolo ' + o.table_number) : '' }} {{ o.is_takeaway ? '· Asporto' : '' }}
+              @if (o.is_staff && o.created_by_username) { <span>· Creato da {{ o.created_by_username }}</span> }
+            </p>
             <ul class="simple-list">@for (it of (o.items || []); track it.id) { <li><span>{{ it.quantity }}x {{ it.product_name }}</span></li> }</ul>
-            <p><strong>€ {{ o.total_amount | number:'1.2-2' }}</strong></p>
+            @if (o.is_staff) {
+              <p><strong>€ 0,00</strong> <small class="muted">(teorico € {{ (o.theoretical_total ?? 0) | number:'1.2-2' }})</small></p>
+            } @else {
+              <p><strong>€ {{ o.total_amount | number:'1.2-2' }}</strong></p>
+            }
             <div class="actions-row">
               <button class="mini" type="button" (click)="setStatus(o,'preparing')">In prep.</button>
               <button class="mini" type="button" (click)="setStatus(o,'ready')">Pronto</button>
@@ -108,4 +130,19 @@
       </div>
     }
   </section>
+
+  @if (showStaffConfirm()) {
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Conferma ordine staff">
+      <div class="modal-card">
+        <p class="eyebrow">Conferma</p>
+        <h2>Ordine staff</h2>
+        <p>Stai per creare un <strong>ordine staff</strong>. Il totale verrà azzerato (<strong>€ 0,00</strong>) e l’ordine verrà registrato a tuo nome.</p>
+        <p class="muted"><small>Valore teorico del carrello: € {{ total() | number:'1.2-2' }}</small></p>
+        <div class="actions-row">
+          <button class="btn-gold" type="button" (click)="confirmStaffSubmit()">Conferma ordine staff</button>
+          <button class="btn-outline" type="button" (click)="cancelStaffConfirm()">Annulla</button>
+        </div>
+      </div>
+    </div>
+  }
 </main>
