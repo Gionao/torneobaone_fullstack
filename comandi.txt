@@ -1,2 +1,38 @@
 avviare il FE in modo che tutti possano collagarsi dalla LAN:
  npx ng serve --host 0.0.0.0 --port 4200
+
+=== GESTIRE I CONTAINER: ===
+Avviare tutti i container:
+    docker compose start
+
+Fermare tutti i container:
+    docker compose stop
+
+Fermare ed eliminare tutti i container:
+    docker compose down
+
+Rifare la build di tutti i container:
+    docker compose up -d --build
+
+Rifare la build di un solo container:
+    docker compose up -d --build api
+
+
+ottenere l'ip pubblico dalla vm di google
+    IP=$(curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip)
+    echo $IP
+    echo "$(echo $IP | tr . -).sslip.io"
+
+aggiornare il progetto col nuovo ip
+    cd ~/torneobaone
+    IP=$(curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip)
+    sed -i "s|^DOMAIN=.*|DOMAIN=$(echo $IP | tr . -).sslip.io|" .env
+    grep '^DOMAIN=' .env
+    docker compose up -d --force-recreate caddy
+    docker compose logs --tail=30 caddy
+
+aggiornare tutte le variabili in .env col nuovo ip.
+    grep -n "sslip" .env
+
+controllare che i servizi siano ripartiti
+    docker compose ps
