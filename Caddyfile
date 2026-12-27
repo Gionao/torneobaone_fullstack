@@ -32,7 +32,7 @@
 
 		# Asset con hash: cache lunga e immutabile
 		@assets {
-			path *.js *.css *.png *.jpg *.jpeg *.gif *.svg *.ico *.webp *.avif *.woff *.woff2 *.ttf *.eot
+			path *.js *.css *.png *.jpg *.jpeg *.gif *.svg *.ico *.webp *.avif *.mp4 *.webm *.woff *.woff2 *.ttf *.eot
 		}
 		header @assets Cache-Control "public, max-age=31536000, immutable"
 
