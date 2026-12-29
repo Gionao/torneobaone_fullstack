@@ -31,7 +31,8 @@ export class PublicLayoutComponent implements OnDestroy {
     let current: ActivatedRoute | null = this.route;
     let seoData: any = null;
     while (current) {
-      if (current.snapshot.data?.['seo']) seoData = current.snapshot.data['seo'];
+      const data = current.snapshot?.data;
+      if (data?.['seo']) seoData = data['seo'];
       current = current.firstChild ?? null;
     }
     if (!seoData) return;
@@ -95,7 +96,7 @@ export class PublicLayoutComponent implements OnDestroy {
   private hasRouteParams(route: ActivatedRoute): boolean {
     let current: ActivatedRoute | null = route;
     while (current) {
-      if (Object.keys(current.snapshot.params ?? {}).length > 0) return true;
+      if (Object.keys(current.snapshot?.params ?? {}).length > 0) return true;
       current = current.firstChild ?? null;
     }
     return false;

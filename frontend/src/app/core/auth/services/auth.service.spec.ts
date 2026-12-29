@@ -74,7 +74,10 @@ describe('AuthService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    try { globalThis.localStorage?.removeItem?.('tb_has_session'); } catch { /* ignore */ }
+  });
 
   it('salva in memoria token e principal dopo il login e gestisce loading', () => {
     let result: SessionInfo | undefined;
@@ -113,6 +116,7 @@ describe('AuthService', () => {
     const fakeStorage = {
       setItem: (k: string, v: string) => storage.set(k, v),
       getItem: (k: string) => storage.get(k) ?? null,
+      removeItem: (k: string) => { storage.delete(k); },
     };
     (globalThis as Record<string, unknown>)['localStorage'] = fakeStorage;
     (globalThis as Record<string, unknown>)['sessionStorage'] = fakeStorage;
@@ -120,7 +124,13 @@ describe('AuthService', () => {
     auth.login({ identifier: 'ada@example.test', password: 'a-password' }).subscribe();
     http.expectOne('/api/auth/login').flush(captainAuthResponse);
 
-    expect(storage.size).toBe(0);
+    const values = [...storage.values()].join(' ');
+    expect(values).not.toContain('access-memory-only');
+    expect(values).not.toContain('refresh');
+    expect(storage.has('accessToken')).toBe(false);
+    expect(storage.has('token')).toBe(false);
+    // È ammesso solo un hint booleano di presenza sessione (nessun token).
+    expect([...storage.keys()]).toEqual(['tb_has_session']);
     delete (globalThis as Record<string, unknown>)['localStorage'];
     delete (globalThis as Record<string, unknown>)['sessionStorage'];
   });
@@ -234,6 +244,7 @@ describe('AuthService', () => {
   });
 
   it('completa initializing senza errori residui se il cookie iniziale manca (401)', () => {
+    globalThis.localStorage?.setItem('tb_has_session', '1');
     let completed = false;
     auth.initializeSession().subscribe(() => (completed = true));
 
@@ -245,6 +256,18 @@ describe('AuthService', () => {
     expect(auth.accessToken()).toBeNull();
     expect(store.principal()).toBeNull();
     expect(auth.error()).toBeNull();
+  });
+
+  it('non tenta il refresh al bootstrap quando non esiste un hint di sessione', () => {
+    globalThis.localStorage?.removeItem('tb_has_session');
+    let completed = false;
+    auth.initializeSession().subscribe(() => (completed = true));
+
+    http.expectNone('/api/auth/refresh');
+    expect(completed).toBe(true);
+    expect(auth.initializing()).toBe(false);
+    expect(auth.loading()).toBe(false);
+    expect(auth.accessToken()).toBeNull();
   });
 
   it('aggiorna SessionStore su /me e changePassword', () => {

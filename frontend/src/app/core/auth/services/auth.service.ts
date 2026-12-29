@@ -9,6 +9,7 @@ interface AuthResponse extends TokenResponse, SessionInfo {}
 interface OkResponse { ok: true }
 
 const AUTH = '/api/auth';
+const SESSION_HINT_KEY = 'tb_has_session';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -20,6 +21,16 @@ export class AuthService {
   private initializeInFlight: Observable<void> | null = null;
   private initializationCompleted = false;
   private generation = 0;
+
+  private hasSessionHint(): boolean {
+    try { return globalThis.localStorage?.getItem(SESSION_HINT_KEY) === '1'; } catch { return true; }
+  }
+  private setSessionHint(): void {
+    try { globalThis.localStorage?.setItem(SESSION_HINT_KEY, '1'); } catch { /* ignore */ }
+  }
+  private clearSessionHint(): void {
+    try { globalThis.localStorage?.removeItem(SESSION_HINT_KEY); } catch { /* ignore */ }
+  }
 
   readonly loading = computed(() => this.busyCount() > 0);
   readonly initializing = signal(true);
@@ -63,6 +74,12 @@ export class AuthService {
   initializeSession(): Observable<void> {
     if (this.initializationCompleted) return of(undefined);
     if (this.initializeInFlight) return this.initializeInFlight;
+    // Evita una chiamata 401 rumorosa al primo accesso quando non c'è mai stata una sessione.
+    if (!this.hasSessionHint()) {
+      this.initializationCompleted = true;
+      this.initializing.set(false);
+      return of(undefined);
+    }
     const initializing = this.refresh().pipe(
       map(() => undefined),
       catchError((error: unknown) => {
@@ -140,6 +157,7 @@ export class AuthService {
   clearSession(): void {
     this.nextGeneration();
     this.tokenState.set(null);
+    this.clearSessionHint();
     this.session.clear();
   }
 
@@ -175,6 +193,7 @@ export class AuthService {
   }
 
   private applySession(session: SessionInfo): void {
+    this.setSessionHint();
     this.session.setSession(session);
   }
 }

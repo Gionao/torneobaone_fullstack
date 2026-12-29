@@ -35,7 +35,7 @@ export class PrivateShellComponent implements OnDestroy {
   readonly area = computed<Area | null>(() => {
     const fromInput = this.shell();
     if (isArea(fromInput)) return fromInput;
-    const fromRoute = this.route.snapshot.data?.['shell'];
+    const fromRoute = this.route.snapshot?.data?.['shell'];
     if (isArea(fromRoute)) return fromRoute;
     return areaFromUrl(this.router.url);
   });
