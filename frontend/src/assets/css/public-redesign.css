@@ -41,7 +41,7 @@ body.public-home .hero {
   text-align: left;
   background: linear-gradient(90deg, rgba(7, 18, 29, .98) 0%, rgba(7, 18, 29, .83) 45%, rgba(7, 18, 29, .28) 100%),
     linear-gradient(0deg, var(--tb-canvas, #091521) 0%, transparent 35%),
-    url('../brand/pattern/strisce_diagonali_blu.png') right center / min(72vw, 900px) auto no-repeat,
+    url('../brand/pattern/strisce_diagonali_blu.svg') right center / min(72vw, 900px) auto no-repeat,
     radial-gradient(ellipse at 74% 48%, rgba(201,168,76,.23), transparent 38%), #0d1b2a;
 }
 body.public-home .hero-content { align-items: flex-start; max-width: 690px; gap: 1rem; }

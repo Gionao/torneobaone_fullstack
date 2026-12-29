@@ -20,6 +20,7 @@
 
   <section class="match-hero">
     <div class="container">
+      <h1 class="sr-only">{{ p.nome_casa }} vs {{ p.nome_osp }} - tabellino partita Torneo Baone</h1>
       <div class="match-hero-badge">
         <span class="fase-badge" [ngClass]="badgeClass(p.fase_nome)">{{ p.fase_nome }}</span>
         <span class="match-hero-date">{{ formatDate(p.data_ora) }}</span>
@@ -141,3 +142,4 @@
     </section>
   }
 }
+

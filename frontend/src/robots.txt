@@ -1,0 +1,28 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /pos
+Disallow: /capitano
+Disallow: /giocatore
+Disallow: /archivio
+Disallow: /account
+Disallow: /auth
+Disallow: /api/
+Disallow: /403
+Disallow: /iscrizione/conferma-genitore
+Disallow: /iscrizione/verifica-email
+
+# Crawler AI (consentiti)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://torneobaone.it/sitemap.xml

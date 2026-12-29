@@ -1,0 +1,14 @@
+.about-lead { font-size: 1.05rem; line-height: 1.75; color: var(--white, #f0f4f8); margin-bottom: 1rem; }
+.about-lead--secondary { color: var(--muted, #b7c3cf); }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.about-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,.14); border-radius: 12px; padding: 1.25rem; }
+.about-card h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .6rem; color: var(--white, #f0f4f8); }
+.about-card p, .about-card li, .about-card dd { color: var(--muted, #c5ced8); line-height: 1.7; }
+.about-card a { color: var(--gold, #c9a84c); }
+.about-note { margin-top: .75rem; font-size: .92rem; }
+.about-list { padding-left: 1.1rem; margin: .5rem 0 0; }
+.about-card--wide { margin-top: .5rem; }
+.about-faq { margin: 0; }
+.about-faq dt { font-weight: 700; color: var(--white, #f0f4f8); margin-top: .9rem; }
+.about-faq dd { margin: .25rem 0 0; }
+.about-updated { margin-top: 1.25rem; font-size: .85rem; color: var(--muted, #b7c3cf); }

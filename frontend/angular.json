@@ -17,7 +17,13 @@
             "tsConfig": "tsconfig.app.json",
             "polyfills": ["zone.js"],
             "inlineStyleLanguage": "scss",
-            "assets": [{ "glob": "**/*", "input": "src/assets", "output": "assets" }, "src/favicon.ico"],
+            "assets": [
+              { "glob": "**/*", "input": "src/assets", "output": "assets" },
+              "src/favicon.ico",
+              "src/robots.txt",
+              "src/sitemap.xml",
+              "src/llms.txt"
+            ],
             "styles": ["src/styles/styles.scss"]
           }
         },
