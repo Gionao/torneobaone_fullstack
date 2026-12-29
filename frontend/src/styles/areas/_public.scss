@@ -41,7 +41,7 @@ body.public-home .hero {
   text-align: left;
   background: linear-gradient(90deg, rgba(7, 18, 29, .98) 0%, rgba(7, 18, 29, .83) 45%, rgba(7, 18, 29, .28) 100%),
     linear-gradient(0deg, var(--tb-canvas, #091521) 0%, transparent 35%),
-    url('../../assets/brand/pattern/strisce_diagonali_blu.png') right center / min(72vw, 900px) auto no-repeat,
+    url('../../assets/brand/pattern/strisce_diagonali_blu.svg') right center / min(72vw, 900px) auto no-repeat,
     radial-gradient(ellipse at 74% 48%, rgba(201,168,76,.23), transparent 38%), #0d1b2a;
 }
 body.public-home .hero-content { align-items: flex-start; max-width: 690px; gap: 1rem; }
@@ -100,7 +100,7 @@ body.public-site .site-header nav { display:flex; align-items:center; gap:clamp(
 body.public-site .site-header nav a,.nav-action { color:#ced7e0; text-decoration:none; font:700 .88rem var(--tb-font-display); letter-spacing:.08em; text-transform:uppercase; transition:color .2s; }
 body.public-site .site-header nav a:hover,body.public-site .site-header nav a.active { color:#e8c76a; }
 body.public-site .nav-action--primary { padding:.7rem 1rem; border:1px solid #c9a84c; border-radius:4px; color:#e8c76a; }
-body.public-site .hero { position:relative; display:flex; min-height:min(760px,calc(100svh - 76px)); align-items:center; padding:4rem max(1.2rem,calc((100vw - 1200px)/2)); overflow:hidden; background:linear-gradient(90deg,rgba(7,18,29,.97),rgba(7,18,29,.55)),url('../../assets/brand/pattern/strisce_diagonali_blu.png') right center/auto 100% no-repeat,#0d1b2a; }
+body.public-site .hero { position:relative; display:flex; min-height:min(760px,calc(100svh - 76px)); align-items:center; padding:4rem max(1.2rem,calc((100vw - 1200px)/2)); overflow:hidden; background:linear-gradient(90deg,rgba(7,18,29,.97),rgba(7,18,29,.55)),url('../../assets/brand/pattern/strisce_diagonali_blu.svg') right center/auto 100% no-repeat,#0d1b2a; }
 body.public-site .hero-content { position:relative; display:flex; max-width:650px; flex-direction:column; align-items:flex-start; gap:.7rem; }
 body.public-site .hero-logo { width:90px; }
 body.public-site .hero-title,body.public-site .page-hero h1 { margin:.2rem 0; font:800 clamp(3.2rem,9vw,7.2rem)/.87 var(--tb-font-display); letter-spacing:.01em; }

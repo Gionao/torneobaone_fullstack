@@ -29,7 +29,7 @@ body.registration-info-page .iscr-hero::after {
   z-index: 0;
   inset: 0 0 0 auto;
   width: min(42vw, 520px);
-  background: url('../brand/pattern/strisce_diagonali_blu.png') center / cover no-repeat;
+  background: url('../brand/pattern/strisce_diagonali_blu.svg') center / cover no-repeat;
   opacity: .3;
   content: '';
   pointer-events: none;

@@ -1,0 +1,84 @@
+<main class="about-page">
+  <section class="section" style="padding-top:3rem; padding-bottom:1.5rem;">
+    <div class="container" style="max-width: 900px;">
+      <p class="eyebrow">Il torneo</p>
+      <h1 class="section-title">Chi siamo</h1>
+
+      <p class="about-lead">
+        Il <strong>Torneo Baone</strong> è un torneo di <strong>calcio a 5</strong> estivo organizzato dal
+        <strong>Patronato San Lorenzo</strong> a <strong>Baone</strong> (Padova). È un evento sportivo di comunità,
+        aperto a squadre e giocatori dai 16 anni in su, con partite, classifica, punto ristoro e serate insieme.
+      </p>
+
+      <p class="about-lead about-lead--secondary">
+        In questa pagina trovi le informazioni principali sul torneo: chi lo organizza, dove si gioca, come partecipare
+        e come contattare gli organizzatori.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container about-grid" style="max-width: 900px;">
+      <article class="about-card">
+        <h2>Che cos'è il Torneo Baone?</h2>
+        <p>Il Torneo Baone è un torneo di calcio a 5 che si svolge a Baone durante l'estate. Le squadre si sfidano in un girone, con partite, playoff e finali. L'obiettivo è vivere lo sport in modo semplice, aperto e accogliente.</p>
+      </article>
+
+      <article class="about-card">
+        <h2>Chi organizza il torneo?</h2>
+        <p>Il torneo è organizzato dal <strong>Patronato San Lorenzo</strong> di Baone. Per informazioni e iscrizioni puoi scrivere a <a href="mailto:torneobaone&#64;gmail.com">torneobaone&#64;gmail.com</a> o contattare gli organizzatori indicati nella pagina <a routerLink="/iscrizione">Iscrizione</a>.</p>
+      </article>
+
+      <article class="about-card">
+        <h2>Dove e quando si gioca?</h2>
+        <p>Le partite si giocano al <strong>Campetto di Baone</strong>. L'edizione indicata sul sito è l'<strong>estate 2027</strong>. <!-- TODO: inserire date ufficiali complete (inizio/fine) e indirizzo preciso del campetto. --></p>
+        <p class="about-note">Per date e orari aggiornati consulta il <a routerLink="/calendario">calendario partite</a>.</p>
+      </article>
+
+      <article class="about-card">
+        <h2>Chi può partecipare?</h2>
+        <p>Possono partecipare giocatori <strong>dai 16 anni in su</strong>. Le squadre si iscrivono online tramite il capitano. Per i minorenni è prevista la conferma del genitore o tutore.</p>
+      </article>
+
+      <article class="about-card">
+        <h2>Come ci si iscrive?</h2>
+        <p>Il capitano crea l'account, registra la squadra e invita i giocatori. Dopo la compilazione dei moduli e il pagamento della quota, l'iscrizione viene completata. Trovi tutti i passaggi nella pagina <a routerLink="/iscrizione">Iscrizione</a>.</p>
+      </article>
+
+      <article class="about-card">
+        <h2>Contatti e canali ufficiali</h2>
+        <p>Canali ufficiali del torneo:</p>
+        <ul class="about-list">
+          <li>Instagram: <a href="https://www.instagram.com/torneodibaone" target="_blank" rel="noopener noreferrer">torneodibaone</a></li>
+          <li>Facebook: <a href="https://www.facebook.com/share/17aeXbMUpy/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">pagina Facebook del Torneo Baone</a></li>
+          <li>Email: <a href="mailto:torneobaone&#64;gmail.com">torneobaone&#64;gmail.com</a></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container" style="max-width: 900px;">
+      <div class="about-card about-card--wide">
+        <h2>Domande frequenti sul torneo</h2>
+        <dl class="about-faq">
+          <dt>Cos'è il Torneo Baone?</dt>
+          <dd>È un torneo di calcio a 5 estivo organizzato dal Patronato San Lorenzo a Baone (PD), aperto a giocatori dai 16 anni in su.</dd>
+
+          <dt>Dove si svolge il Torneo Baone?</dt>
+          <dd>Al Campetto di Baone. Per gli orari delle partite consulta il <a routerLink="/calendario">calendario</a>.</dd>
+
+          <dt>Come posso iscrivermi al torneo di Baone?</dt>
+          <dd>Il capitano registra la squadra dalla pagina <a routerLink="/iscrizione">Iscrizione</a>, poi invita i giocatori e completa moduli e pagamento.</dd>
+
+          <dt>Chi può giocare?</dt>
+          <dd>Giocatori dai 16 anni in su. Per i minorenni serve la conferma di un genitore o tutore.</dd>
+
+          <dt>Dove trovo calendario e risultati?</dt>
+          <dd>Nel <a routerLink="/calendario">calendario</a> trovi le partite e nel dettaglio partita trovi il tabellino. La <a routerLink="/classifica">classifica</a> è aggiornata in base ai risultati.</dd>
+        </dl>
+        <p class="about-updated">Ultimo aggiornamento: {{ ultimoAggiornamento }}</p>
+      </div>
+    </div>
+  </section>
+</main>

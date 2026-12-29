@@ -4,17 +4,17 @@
 <section class="hero" aria-labelledby="home-title" [class.hero--content-ready]="contentReady()">
   <div class="hero-bg" aria-hidden="true">
     <video #heroVideo class="hero-video" [class.hero-video--ended]="videoEnded()"
-      autoplay muted playsinline preload="metadata" poster="assets/img/poster-image.jpeg"
+      autoplay muted playsinline preload="metadata" poster="assets/img/poster-image.avif" fetchpriority="high"
       (ended)="onVideoEnded()">
       <source src="assets/video/hero-home.webm" type="video/webm">
       <source src="assets/video/hero-home.mp4" type="video/mp4">
     </video>
-    <img class="hero-poster-image" src="assets/img/poster-image.avif" alt="" [class.hero-poster-image--visible]="videoEnded()">
+    <img class="hero-poster-image" src="assets/img/poster-image.avif" alt="" width="1170" height="778" [class.hero-poster-image--visible]="videoEnded()">
     <div class="hero-overlay"></div>
   </div>
 
   <div class="hero-content" [attr.aria-hidden]="!contentReady()">
-      <img src="assets/brand/loghi/png/logo_principale.avif" alt="Scudetto ufficiale del Torneo Baone" class="hero-logo" fetchpriority="high">
+      <img src="assets/brand/loghi/png/logo_principale.avif" alt="Scudetto ufficiale del Torneo Baone" class="hero-logo" width="480" height="583" fetchpriority="high">
       <h1 class="hero-title" id="home-title">
       TORNEO<br><span class="gold">CALCIO A 5</span><br>BAONE
     </h1>
@@ -56,6 +56,14 @@
 </section>
 </ng-container>
 
+<section class="section home-intro-geo" aria-labelledby="home-about-title">
+  <div class="container" style="max-width: 920px;">
+    <p class="eyebrow">Cos'è il Torneo Baone</p>
+    <h2 id="home-about-title" class="section-title">Calcio a 5 a Baone, d'estate</h2>
+    <p class="home-answer-first">Il <strong>Torneo Baone</strong> è un torneo di <strong>calcio a 5</strong> estivo organizzato dal <strong>Patronato San Lorenzo</strong> a <strong>Baone</strong> (Padova). È un evento aperto a giocatori dai <strong>16 anni in su</strong>, con partite al campetto di Baone, classifica aggiornata, foto e punto ristoro.</p>
+    <p class="home-answer-first home-answer-first--muted">Qui trovi calendario, squadre, risultati e le informazioni per iscriverti. Per i dettagli pratici vai alla pagina <a href="/iscrizione">Iscrizione</a> o scopri di più su <a href="/chi-siamo">chi organizza il torneo</a>.</p>
+  </div>
+</section>
 <ng-container *ngIf="partitaInEvidenza">
 <section class="featured-match-section" aria-labelledby="featured-match-title">
   <div class="container">
@@ -232,6 +240,37 @@
 </section>
 
 <!-- ═══════════════════════════════ SOCIAL ═══════════════════════════════ -->
+<section class="section home-faq" aria-labelledby="home-faq-title">
+  <div class="container" style="max-width: 920px;">
+    <h2 class="section-title" id="home-faq-title">Domande frequenti</h2>
+    <div class="home-faq-list">
+      <details class="home-faq-item">
+        <summary>Cos'è il Torneo Baone?</summary>
+        <p>È un torneo di calcio a 5 estivo organizzato dal Patronato San Lorenzo a Baone (Padova). Riunisce squadre e giocatori dai 16 anni in su per partite, classifica e serate di sport.</p>
+      </details>
+      <details class="home-faq-item">
+        <summary>Dove si gioca il torneo?</summary>
+        <p>Le partite si giocano al Campetto di Baone. Il calendario con date e orari è nella pagina <a href="/calendario">Calendario</a>.</p>
+      </details>
+      <details class="home-faq-item">
+        <summary>Come ci si iscrive?</summary>
+        <p>Il capitano registra la squadra dalla pagina <a href="/iscrizione">Iscrizione</a>, invita i giocatori e completa moduli e pagamento. La quota indicata è di 180 € a squadra. <!-- TODO: confermare quota definitiva --></p>
+      </details>
+      <details class="home-faq-item">
+        <summary>Chi può partecipare?</summary>
+        <p>Giocatori dai 16 anni in su. Per i minorenni è necessaria la conferma di un genitore o tutore.</p>
+      </details>
+      <details class="home-faq-item">
+        <summary>Dove vedo calendario, risultati e classifica?</summary>
+        <p>Vai su <a href="/calendario">Calendario</a> per le partite, su <a href="/classifica">Classifica</a> per punti e marcatori, e apri una partita per il tabellino.</p>
+      </details>
+      <details class="home-faq-item">
+        <summary>Come contatto gli organizzatori?</summary>
+        <p>Puoi scrivere a <a href="mailto:torneobaone&#64;gmail.com">torneobaone&#64;gmail.com</a> oppure usare i contatti nella pagina <a href="/iscrizione">Iscrizione</a>. I canali ufficiali sono anche su Instagram e Facebook.</p>
+      </details>
+    </div>
+  </div>
+</section>
 <section class="section social-section">
   <div class="container centered">
     <h2 class="section-title">Seguici sui Social</h2>

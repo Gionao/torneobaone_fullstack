@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { SquadreApi } from '@core/api/squadre.api';
+import { SeoService } from '@core/seo/seo.service';
 
 @Component({
   selector: 'app-squadra-dettaglio',
@@ -13,6 +14,7 @@ import { SquadreApi } from '@core/api/squadre.api';
 export class SquadraDettaglioComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(SquadreApi);
+  private readonly seo = inject(SeoService);
 
   id = 0;
   squadra: any = null;
@@ -55,8 +57,35 @@ export class SquadraDettaglioComponent implements OnInit {
         const logo = String(this.squadra?.logo_url ?? '').trim();
         this.logoSquadra = logo && !/^(https?:)?\/\//i.test(logo) && !logo.startsWith('/') ? `/${logo.replace(/^\/+/, '')}` : logo;
         this.loading = false;
+        this.applySeo();
       },
-      error: () => { this.error = 'Squadra non trovata'; this.loading = false; },
+      error: () => { this.error = 'Squadra non trovata'; this.loading = false; this.applySeo(); },
+    });
+  }
+
+  private applySeo(): void {
+    const nome = String(this.squadra?.nome ?? '').trim();
+    if (!nome) {
+      this.seo.update({
+        title: 'Squadra non trovata | Torneo Baone',
+        description: 'La squadra richiesta non è disponibile. Scopri tutte le squadre del Torneo Baone di calcio a 5 a Baone.',
+        path: `/squadra/${this.id}`,
+        robots: 'noindex, nofollow',
+      });
+      return;
+    }
+    const title = `${nome} - Scheda squadra | Torneo Baone`;
+    const description = `Rosa, risultati e statistiche della squadra ${nome} al Torneo Baone di calcio a 5. Scopri il percorso e le partite della squadra.`;
+    this.seo.update({
+      title: title.length > 60 ? `${nome} | Torneo Baone` : title,
+      description: description.length > 160 ? description.slice(0, 157).trimEnd() + '...' : description,
+      path: `/squadra/${this.id}`,
+      image: this.logoSquadra || undefined,
+      jsonLd: this.seo.buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Squadre', path: '/squadre' },
+        { name: nome, path: `/squadra/${this.id}` },
+      ]),
     });
   }
 

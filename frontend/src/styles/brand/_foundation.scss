@@ -85,3 +85,21 @@
 .tb-ui :where([hidden]) {
   display: none !important;
 }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.home-faq-list { display: grid; gap: .75rem; }
+.home-faq-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,.14); border-radius: 10px; padding: .9rem 1rem; }
+.home-faq-item summary { cursor: pointer; font-weight: 700; color: var(--white, #f0f4f8); }
+.home-faq-item p { margin: .6rem 0 0; color: var(--muted, #c5ced8); line-height: 1.7; }
+.home-faq-item a { color: var(--gold, #c9a84c); }

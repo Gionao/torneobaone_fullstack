@@ -1,0 +1,36 @@
+# Torneo Baone
+
+> Torneo Baone è un torneo di calcio a 5 estivo organizzato dalla parrocchia San Lorenzo a Baone (Padova), per giocatori dai 16 anni in su.
+
+Sito ufficiale: https://torneobaone.it
+Lingua: italiano
+Organizzatore: Parrocchia San Lorenzo (Baone, PD)
+Luogo: Campetto di Baone
+Sport: calcio a 5
+
+## Pagine principali
+
+- [Home](https://torneobaone.it/): panoramica del torneo, prossime partite, classifica e informazioni principali.
+- [Chi siamo](https://torneobaone.it/chi-siamo/): cos'è il Torneo Baone, chi lo organizza, dove si gioca e come partecipare.
+- [Iscrizione](https://torneobaone.it/iscrizione/): come iscrivere una squadra, requisiti, documenti utili e contatti degli organizzatori.
+- [Calendario](https://torneobaone.it/calendario/): date, orari e campi delle partite del torneo.
+- [Classifica](https://torneobaone.it/classifica/): classifica aggiornata del girone e capocannonieri.
+- [Squadre](https://torneobaone.it/squadre/): elenco delle squadre e schede con rosa e statistiche.
+- [Diretta live](https://torneobaone.it/live/): punteggio ed eventi in tempo reale quando una partita è in corso.
+- [Foto](https://torneobaone.it/foto/): foto e video delle edizioni del torneo.
+- [Menù](https://torneobaone.it/menu/): menù e prezzi del punto ristoro del torneo.
+- [Termini di servizio](https://torneobaone.it/termini/): regole d'uso del sito e dei servizi online.
+
+## Informazioni utili (solo dati presenti sul sito)
+
+- Età partecipanti: dai 16 anni in su (con conferma genitore/tutore per i minorenni).
+- Quota iscrizione squadra: €180 (come indicato nella pagina Iscrizione). <!-- TODO: confermare quota definitiva -->
+- Scadenza indicata per moduli/pagamento: 10 giugno. <!-- TODO: confermare anno/scadenza definitiva -->
+- Contatto email: torneobaone@gmail.com
+- Instagram: https://www.instagram.com/torneodibaone
+- Facebook: https://www.facebook.com/share/17aeXbMUpy/?mibextid=wwXIfr
+
+## Note
+
+- Per calendario e risultati fare riferimento alle pagine Calendario e Classifica (dati aggiornati dal sistema).
+- Alcuni dettagli (date complete, indirizzo preciso del campetto, premi, sponsor) possono richiedere conferma dell'organizzazione. <!-- TODO: completare dettagli ufficiali -->
