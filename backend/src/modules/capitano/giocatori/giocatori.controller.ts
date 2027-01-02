@@ -2,16 +2,21 @@ import { RequestHandler } from 'express';
 import { badRequest, conflict, notFound } from '../../../common/errors';
 import { randomToken, sha256 } from '../../../common/utils/tokens';
 import { query, queryOne, withTransaction } from '../../../db/pool';
-import { sendPlayerInvitation } from '../../../shared/mailer/mailer.service';
+import { sendPlayerAccountActivation, sendPlayerInvitation } from '../../../shared/mailer/mailer.service';
+import * as verificationTokens from '../../auth/verification-token.service';
 
 /** GET /api/capitano/giocatori */
 export const list: RequestHandler = async (req, res) => {
   const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
   const giocatori = await query(
-    `SELECT id, nome, cognome, email, stato_iscrizione, numero_maglia, ruolo, is_portiere,
-            email_verificata_at IS NOT NULL AS email_verificata
-       FROM giocatori WHERE id_squadra = $1 AND stato_iscrizione <> 'annullato'
-      ORDER BY numero_maglia IS NULL, numero_maglia ASC, cognome, nome`, [teamId],
+    `SELECT g.id, g.nome, g.cognome, g.email, g.stato_iscrizione, g.numero_maglia, g.ruolo, g.is_portiere,
+            g.email_verificata_at IS NOT NULL AS email_verificata,
+            (u.accesso_abilitato AND u.password_hash IS NOT NULL) AS account_attivo,
+            g.email_verificata_at
+       FROM giocatori g
+       LEFT JOIN utenti u ON u.id = g.id_utente
+      WHERE g.id_squadra = $1 AND g.stato_iscrizione <> 'annullato'
+      ORDER BY g.numero_maglia IS NULL, g.numero_maglia ASC, g.cognome, g.nome`, [teamId],
   );
   res.json({ giocatori });
 };
@@ -83,7 +88,28 @@ export const update: RequestHandler = async (req, res) => {
   res.json({ ok: true, giocatore: row });
 };
 
-/** DELETE /api/capitano/giocatori/:id — revoca un invito o annulla la posizione roster. */
+/** POST /api/capitano/giocatori/:id/account/attivazione - reinvia link attivazione account giocatore. */
+export const sendActivationLink: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('Identificativo giocatore non valido.');
+  const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
+  const g = await queryOne<any>(
+    `SELECT g.id, g.nome, g.email, g.email_verificata_at, u.accesso_abilitato, u.password_hash
+       FROM giocatori g
+       LEFT JOIN utenti u ON u.id = g.id_utente
+      WHERE g.id = $1 AND g.id_squadra = $2 AND g.stato_iscrizione <> 'annullato'`,
+    [id, teamId],
+  );
+  if (!g) throw notFound('Giocatore non trovato nella tua squadra.');
+  if (!g.email || !g.email_verificata_at) throw badRequest('Il giocatore non ha una email verificata.');
+  if (g.accesso_abilitato && g.password_hash) throw badRequest('L\'account è già attivo.');
+  await verificationTokens.invalidateAllForPlayer('attivazione_account', g.id);
+  const token = await verificationTokens.createForPlayer('attivazione_account', g.id, 24);
+  await sendPlayerAccountActivation(g.email, g.nome || 'giocatore', token);
+  res.json({ ok: true, message: 'Link di attivazione inviato.' });
+};
+
+/** DELETE /api/capitano/giocatori/:id - revoca un invito o annulla la posizione roster. */
 export const remove: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) throw badRequest('Identificativo giocatore non valido.');

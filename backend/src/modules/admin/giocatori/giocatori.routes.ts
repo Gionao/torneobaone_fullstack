@@ -12,6 +12,10 @@ router.post('/:id/consenso-minore/genera', requireCapability('torneo.players'), 
 router.get('/:id/consenso-minore/pdf', requireCapability('torneo.players'), minor.downloadMinorConsent);
 router.get('/:id/consenso-minore/whatsapp', requireCapability('torneo.players'), minor.minorConsentWhatsApp);
 router.patch('/:id/consenso-minore/stato', requireCapability('torneo.players'), minor.markMinorConsent);
+router.post('/:id/account/attivazione', requireCapability('torneo.players'), c.sendActivationLink);
+router.post('/:id/account/disabilita', requireCapability('torneo.players'), c.disableAccount);
+router.post('/:id/account/riabilita', requireCapability('torneo.players'), c.enableAccount);
+router.post('/:id/account/reset-password', requireCapability('torneo.players'), c.sendResetLink);
 router.get('/:id', requireCapability('torneo.players'), c.detail);
 router.put('/:id', requireCapability('torneo.players'), c.update);
 router.delete('/:id', requireCapability('torneo.players'), c.remove);

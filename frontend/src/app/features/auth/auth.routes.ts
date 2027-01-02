@@ -18,6 +18,8 @@ export const AUTH_ROUTES: Routes = [
       { path: 'richiedi-verifica', loadComponent: () => import('./pages/richiedi-verifica/richiedi-verifica.component').then(m => m.RichiediVerificaComponent) },
       { path: 'password-dimenticata', canActivate: [guestGuard], loadComponent: () => import('./pages/password-dimenticata/password-dimenticata.component').then(m => m.PasswordDimenticataComponent) },
       { path: 'reset-password', canActivate: [guestGuard], loadComponent: () => import('./pages/reset-password/reset-password.component').then(m => m.ResetPasswordComponent) },
+      { path: 'attiva-account', canActivate: [guestGuard], loadComponent: () => import('./pages/attiva-account/attiva-account.component').then(m => m.AttivaAccountComponent) },
+      { path: 'attiva-account-richiesta', canActivate: [guestGuard], loadComponent: () => import('./pages/attiva-account-richiesta/attiva-account-richiesta.component').then(m => m.AttivaAccountRichiestaComponent) },
     ],
   },
 ];

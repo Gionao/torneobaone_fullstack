@@ -91,6 +91,17 @@ export const sendPlayerInvitation = (to: string, nome: string, token: string) =>
     note: 'Il link è valido per 72 ore.',
   }));
 
+export const sendPlayerAccountActivation = (to: string, nome: string, token: string) =>
+  send(to, 'Attiva il tuo account giocatore', renderEmail({
+    preheader: 'Imposta la password per accedere all\'area giocatore.',
+    title: 'Attiva il tuo account',
+    intro: `Ciao ${nome}, puoi attivare il tuo account giocatore del Torneo di Baone impostando una password. Dopo l'attivazione potrai accedere all'area giocatore con la tua email.`,
+    buttonLabel: 'Attiva account',
+    buttonUrl: link('/auth/attiva-account', token),
+    note: 'Il link è valido per 24 ore.',
+    footer: 'Se non hai richiesto l\'attivazione, puoi ignorare questa email.',
+  }));
+
 export const sendParentConsent = (to: string, nome: string, nomeGiocatore: string, token: string) =>
   send(to, 'Conferma iscrizione minorenne', renderEmail({
     preheader: 'Conferma i consensi per completare l’iscrizione del minorenne.',

@@ -154,6 +154,14 @@ export class AuthService {
     return this.ok(`${AUTH}/reset-password`, input);
   }
 
+  requestPlayerActivation(email: string): Observable<void> {
+    return this.ok(`${AUTH}/player/request-activation`, { email });
+  }
+
+  activatePlayerAccount(input: PasswordResetRequest): Observable<void> {
+    return this.ok(`${AUTH}/player/activate`, input);
+  }
+
   clearSession(): void {
     this.nextGeneration();
     this.tokenState.set(null);

@@ -1,6 +1,9 @@
 import { RequestHandler } from 'express';
 import { badRequest, notFound } from '../../../common/errors';
-import { query, queryOne } from '../../../db/pool';
+import { query, queryOne, withTransaction } from '../../../db/pool';
+import { recordAudit } from '../../../shared/audit/audit';
+import * as verificationTokens from '../../auth/verification-token.service';
+import * as mailer from '../../../shared/mailer/mailer.service';
 
 function normalizeIsPortiere(ruolo: string, value: unknown): boolean {
   if (ruolo === 'Portiere') return true;
@@ -13,9 +16,14 @@ export const list: RequestHandler = async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
   const giocatori = await query(
     `SELECT g.id, g.nome, g.cognome, g.email, g.telefono, g.data_nascita, g.ruolo, g.is_portiere, g.numero_maglia,
-            g.stato_iscrizione, g.id_squadra, s.nome AS nome_squadra
+            g.stato_iscrizione, g.id_squadra, s.nome AS nome_squadra,
+            u.accesso_abilitato AS account_accesso_abilitato,
+            (u.password_hash IS NOT NULL) AS account_has_password,
+            g.email_verificata_at AS giocatore_email_verificata_at,
+            g.account_attivato_at
        FROM giocatori g
        JOIN squadre s ON s.id = g.id_squadra
+       LEFT JOIN utenti u ON u.id = g.id_utente
       WHERE ($1::int IS NULL OR g.id_squadra = $1)
         AND ($2 = '' OR g.nome ILIKE '%'||$2||'%' OR g.cognome ILIKE '%'||$2||'%' OR COALESCE(g.email,'') ILIKE '%'||$2||'%' OR s.nome ILIKE '%'||$2||'%')
       ORDER BY s.nome, g.cognome, g.nome`,
@@ -27,7 +35,13 @@ export const detail: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
   const giocatore = await queryOne(
-    `SELECT g.*, s.nome AS nome_squadra FROM giocatori g JOIN squadre s ON s.id = g.id_squadra WHERE g.id = $1`, [id]);
+    `SELECT g.*, s.nome AS nome_squadra,
+            u.accesso_abilitato AS account_accesso_abilitato,
+            (u.password_hash IS NOT NULL) AS account_has_password
+       FROM giocatori g
+       JOIN squadre s ON s.id = g.id_squadra
+       LEFT JOIN utenti u ON u.id = g.id_utente
+      WHERE g.id = $1`, [id]);
   if (!giocatore) throw notFound('Giocatore non trovato.');
   res.json({ giocatore });
 };
@@ -71,5 +85,65 @@ export const remove: RequestHandler = async (req, res) => {
   if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
   const row = await queryOne('DELETE FROM giocatori WHERE id=$1 RETURNING id', [id]);
   if (!row) throw notFound('Giocatore non trovato.');
+  res.json({ ok: true });
+};
+
+async function getPlayerForAccount(id: number) {
+  const g = await queryOne<any>(
+    `SELECT g.id, g.nome, g.cognome, g.email, g.email_verificata_at, g.id_utente, g.account_attivato_at,
+            u.accesso_abilitato, u.password_hash
+       FROM giocatori g
+       LEFT JOIN utenti u ON u.id = g.id_utente
+      WHERE g.id = $1`, [id]);
+  if (!g) throw notFound('Giocatore non trovato.');
+  return g;
+}
+
+export const sendActivationLink: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
+  const g = await getPlayerForAccount(id);
+  if (!g.email || !g.email_verificata_at) throw badRequest('Il giocatore non ha una email verificata.');
+  if (g.accesso_abilitato && g.password_hash) throw badRequest('L\'account è già attivo.');
+  await verificationTokens.invalidateAllForPlayer('attivazione_account', g.id);
+  const token = await verificationTokens.createForPlayer('attivazione_account', g.id, 24);
+  await mailer.sendPlayerAccountActivation(g.email, g.nome || 'giocatore', token);
+  await recordAudit('giocatore_account', g.id, 'UPDATE', null, { action: 'send_activation' }, (req as any).principal?.userId ?? null);
+  res.json({ ok: true });
+};
+
+export const disableAccount: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
+  const g = await getPlayerForAccount(id);
+  if (!g.id_utente) throw badRequest('Nessun account associato.');
+  await withTransaction(async (client) => {
+    await client.query('UPDATE utenti SET accesso_abilitato = FALSE, token_version = token_version + 1 WHERE id = $1', [g.id_utente]);
+    await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [g.id_utente]);
+  });
+  await recordAudit('giocatore_account', g.id, 'UPDATE', { accesso_abilitato: true }, { accesso_abilitato: false, action: 'disable' }, (req as any).principal?.userId ?? null);
+  res.json({ ok: true });
+};
+
+export const enableAccount: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
+  const g = await getPlayerForAccount(id);
+  if (!g.id_utente) throw badRequest('Nessun account associato.');
+  if (!g.password_hash) throw badRequest('Il giocatore deve prima attivare l\'account impostando la password.');
+  await query('UPDATE utenti SET accesso_abilitato = TRUE, token_version = token_version + 1 WHERE id = $1', [g.id_utente]);
+  await recordAudit('giocatore_account', g.id, 'UPDATE', { accesso_abilitato: false }, { accesso_abilitato: true, action: 'enable' }, (req as any).principal?.userId ?? null);
+  res.json({ ok: true });
+};
+
+export const sendResetLink: RequestHandler = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw badRequest('ID non valido.');
+  const g = await getPlayerForAccount(id);
+  if (!g.email || !g.accesso_abilitato || !g.password_hash) throw badRequest('Account non attivo o email mancante.');
+  await verificationTokens.invalidateAllForPlayer('reset_password', g.id);
+  const token = await verificationTokens.createForPlayer('reset_password', g.id, 1);
+  await mailer.sendPasswordReset(g.email, g.nome || 'giocatore', token);
+  await recordAudit('giocatore_account', g.id, 'UPDATE', null, { action: 'send_reset_password' }, (req as any).principal?.userId ?? null);
   res.json({ ok: true });
 };

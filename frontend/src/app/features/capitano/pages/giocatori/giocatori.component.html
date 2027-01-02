@@ -106,6 +106,9 @@
                     </span>
                   </td>
                   <td data-label="Azioni">
+                    @if (!g.account_attivo && g.email_verificata) {
+                      <button type="button" class="btn btn-sm btn-outline" (click)="sendActivation(g)" [disabled]="saving()">Invia attivazione</button>
+                    }
                     <button type="button" class="btn btn-sm btn-danger" (click)="revoke(g)" [disabled]="saving()">Rimuovi</button>
                   </td>
                 </tr>

@@ -125,6 +125,16 @@ export class GiocatoriComponent implements OnInit {
     });
   }
 
+  sendActivation(player: CapitanoGiocatore): void {
+    const team = this.team();
+    if (!team || this.saving()) return;
+    this.saving.set(true); this.error.set(''); this.success.set('');
+    this.api.sendActivation(player.id).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (res) => this.success.set(res.message || 'Link di attivazione inviato.'),
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile inviare il link di attivazione.'),
+    });
+  }
+
   statusLabel(status: string): string {
     return ({
       invitato: 'Invito inviato',

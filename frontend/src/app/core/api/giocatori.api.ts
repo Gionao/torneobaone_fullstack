@@ -21,6 +21,7 @@ export interface CapitanoGiocatore {
   numero_maglia?: number | null;
   ruolo?: string;
   is_portiere?: boolean;
+  account_attivo?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -55,5 +56,9 @@ export class GiocatoriApi {
 
   revoke(id: number): Observable<void> {
     return this.http.delete<void>(`${this.captainUrl}/giocatori/${id}`);
+  }
+
+  sendActivation(id: number): Observable<{ ok: boolean; message?: string }> {
+    return this.http.post<{ ok: boolean; message?: string }>(`${this.captainUrl}/giocatori/${id}/account/attivazione`, {});
   }
 }

@@ -21,3 +21,7 @@ router.post('/resend-verification', authLimiter, validate({ body: s.emailBody })
 router.post('/forgot-password', authLimiter, validate({ body: s.emailBody }), c.forgotPassword);
 router.post('/reset-password', authLimiter, validate({ body: s.resetPasswordBody }), c.resetPassword);
 router.post('/account-deletion-request', authLimiter, requireAuth, c.requestAccountDeletion);
+
+// attivazione account giocatore
+router.post('/player/request-activation', authLimiter, validate({ body: s.emailBody }), c.requestPlayerActivation);
+router.post('/player/activate', authLimiter, validate({ body: s.playerActivateBody }), c.activatePlayerAccount);

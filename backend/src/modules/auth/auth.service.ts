@@ -1,7 +1,7 @@
 import { PoolClient } from 'pg';
 import { env } from '../../config/env';
 import { pool, query, queryOne, withTransaction } from '../../db/pool';
-import { AppError, badRequest, unauthorized } from '../../common/errors';
+import { AppError, badRequest, conflict, forbidden, unauthorized } from '../../common/errors';
 import { randomToken } from '../../common/utils/tokens';
 import { signAccessToken, type PrincipalKind } from './jwt.service';
 import { fakeVerify, hashPassword, verifyPassword } from './password.service';
@@ -234,17 +234,30 @@ export async function resendVerification(email: string): Promise<void> {
 
 export async function forgotPassword(email: string): Promise<void> {
   const pending = await withTransaction(async (client) => {
-    const result = await client.query<{ id: number; nome: string; email: string }>(
+    const cap = await client.query<{ id: number; nome: string; email: string }>(
       `SELECT c.id, u.nome, u.email
          FROM capitani c JOIN utenti u ON u.id = c.id_utente
         WHERE lower(u.email) = lower($1) AND u.attivo AND u.accesso_abilitato
         FOR UPDATE OF u`, [email],
     );
-    const captain = result.rows[0];
-    if (!captain) return null;
-    await verificationTokens.invalidateAll('reset_password', captain.id, client);
-    const token = await verificationTokens.create('reset_password', captain.id, 1, client);
-    return { nome: captain.nome ?? '', email: captain.email, token };
+    const captain = cap.rows[0];
+    if (captain) {
+      await verificationTokens.invalidateAll('reset_password', captain.id, client);
+      const token = await verificationTokens.create('reset_password', captain.id, 1, client);
+      return { nome: captain.nome ?? '', email: captain.email, token };
+    }
+
+    const pl = await client.query<{ id: number; nome: string; email: string }>(
+      `SELECT g.id, u.nome, u.email
+         FROM giocatori g JOIN utenti u ON u.id = g.id_utente
+        WHERE lower(u.email) = lower($1) AND u.attivo AND u.accesso_abilitato AND u.password_hash IS NOT NULL
+        FOR UPDATE OF u`, [email],
+    );
+    const player = pl.rows[0];
+    if (!player) return null;
+    await verificationTokens.invalidateAllForPlayer('reset_password', player.id, client);
+    const token = await verificationTokens.createForPlayer('reset_password', player.id, 1, client);
+    return { nome: player.nome ?? '', email: player.email, token };
   });
   if (pending) void mailer.sendPasswordReset(pending.email, pending.nome, pending.token);
 }
@@ -252,23 +265,163 @@ export async function forgotPassword(email: string): Promise<void> {
 export async function resetPassword(token: string, password: string): Promise<void> {
   const hash = await hashPassword(password);
   await withTransaction(async (client) => {
-    const candidate = await verificationTokens.lookup('reset_password', token, client);
-    if (!candidate) throw badRequest('Link non valido o scaduto');
+    const candidateCap = await verificationTokens.lookup('reset_password', token, client);
+    if (candidateCap) {
+      const account = await client.query<{ user_id: number; accesso_abilitato: boolean }>(
+        `SELECT u.id AS user_id, u.accesso_abilitato
+           FROM capitani c JOIN utenti u ON u.id = c.id_utente
+          WHERE c.id = $1
+          FOR UPDATE OF u`, [candidateCap.id_capitano],
+      );
+      const user = account.rows[0];
+      if (!user) throw badRequest('Link non valido o scaduto');
+      const row = await verificationTokens.consume('reset_password', token, client);
+      await client.query('UPDATE capitani SET password_hash = $2 WHERE id = $1', [row.id_capitano, hash]);
+      await client.query(
+        'UPDATE utenti SET password_hash = $2, accesso_abilitato = $3, must_change_password = FALSE, token_version = token_version + 1 WHERE id = $1',
+        [user.user_id, hash, user.accesso_abilitato],
+      );
+      await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [user.user_id]);
+      return;
+    }
+
+    const candidatePl = await verificationTokens.lookupForPlayer('reset_password', token, client);
+    if (!candidatePl) throw badRequest('Link non valido o scaduto');
     const account = await client.query<{ user_id: number; accesso_abilitato: boolean }>(
       `SELECT u.id AS user_id, u.accesso_abilitato
-         FROM capitani c JOIN utenti u ON u.id = c.id_utente
-        WHERE c.id = $1
-        FOR UPDATE OF u`, [candidate.id_capitano],
+         FROM giocatori g JOIN utenti u ON u.id = g.id_utente
+        WHERE g.id = $1
+        FOR UPDATE OF u`, [candidatePl.id_giocatore],
     );
     const user = account.rows[0];
     if (!user) throw badRequest('Link non valido o scaduto');
-    const row = await verificationTokens.consume('reset_password', token, client);
-    await client.query('UPDATE capitani SET password_hash = $2 WHERE id = $1', [row.id_capitano, hash]);
+    await verificationTokens.consumeForPlayer('reset_password', token, client);
     await client.query(
       'UPDATE utenti SET password_hash = $2, accesso_abilitato = $3, must_change_password = FALSE, token_version = token_version + 1 WHERE id = $1',
       [user.user_id, hash, user.accesso_abilitato],
     );
+    await client.query('UPDATE giocatori SET account_attivato_at = COALESCE(account_attivato_at, now()) WHERE id = $1', [candidatePl.id_giocatore]);
     await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [user.user_id]);
+  });
+}
+
+async function activeTorneoStartDate(): Promise<string> {
+  const row = await queryOne<{ data_inizio: string | null }>(
+    'SELECT data_inizio::text AS data_inizio FROM tornei WHERE attivo = TRUE ORDER BY id DESC LIMIT 1',
+  );
+  return row?.data_inizio ?? new Date().toISOString().slice(0, 10);
+}
+
+function isMinorBirthDate(birthDate: string | null | undefined, startDate: string): boolean {
+  if (!birthDate) return false;
+  const b = new Date(`${birthDate}T00:00:00`);
+  const s = new Date(`${startDate}T00:00:00`);
+  if (Number.isNaN(b.getTime()) || Number.isNaN(s.getTime())) return false;
+  let age = s.getFullYear() - b.getFullYear();
+  if (s.getMonth() < b.getMonth() || (s.getMonth() === b.getMonth() && s.getDate() < b.getDate())) age--;
+  return age < 18;
+}
+
+/** Risposta sempre identica: non rivela se l'email esiste. */
+export async function requestPlayerActivation(email: string): Promise<void> {
+  const player = await queryOne<any>(
+    `SELECT g.id, g.nome, g.cognome, g.email, g.data_nascita, g.stato_iscrizione, g.id_utente, g.email_verificata_at,
+            u.accesso_abilitato, u.password_hash
+       FROM giocatori g
+       JOIN utenti u ON u.id = g.id_utente
+      WHERE lower(g.email) = lower($1) AND g.email_verificata_at IS NOT NULL
+      ORDER BY g.id DESC LIMIT 1`,
+    [email],
+  );
+  if (!player) return;
+  if (player.accesso_abilitato && player.password_hash) return; // gia' attivo
+  const startDate = await activeTorneoStartDate();
+  const minor = isMinorBirthDate(String(player.data_nascita ?? ''), startDate);
+  if (minor && String(player.stato_iscrizione) !== 'completo') return; // attivazione solo dopo consenso completo
+  await verificationTokens.invalidateAllForPlayer('attivazione_account', player.id);
+  const token = await verificationTokens.createForPlayer('attivazione_account', player.id, 24);
+  await mailer.sendPlayerAccountActivation(player.email, player.nome || 'giocatore', token);
+}
+
+export async function activatePlayerAccount(token: string, password: string): Promise<void> {
+  const hash = await hashPassword(password);
+  await withTransaction(async (client) => {
+    const candidate = await verificationTokens.lookupForPlayer('attivazione_account', token, client);
+    if (!candidate) throw badRequest('Link non valido o scaduto');
+
+    const playerRes = await client.query<any>(
+      `SELECT g.id, g.nome, g.cognome, g.email, g.data_nascita, g.stato_iscrizione, g.id_utente, g.email_verificata_at,
+              u.accesso_abilitato, u.password_hash
+         FROM giocatori g
+         JOIN utenti u ON u.id = g.id_utente
+        WHERE g.id = $1
+        FOR UPDATE OF u`,
+      [candidate.id_giocatore],
+    );
+    const player = playerRes.rows[0];
+    if (!player) throw badRequest('Link non valido o scaduto');
+    if (!player.email_verificata_at) throw badRequest('Email del giocatore non verificata.');
+
+    const startDate = await activeTorneoStartDate();
+    const minor = isMinorBirthDate(String(player.data_nascita ?? ''), startDate);
+    if (minor && String(player.stato_iscrizione) !== 'completo') {
+      throw forbidden('Il tuo account potrà essere attivato quando il consenso del genitore sarà completato.');
+    }
+
+    // Conflitto email con altro utente gia' abilitato al login
+    const conflictRes = await client.query<any>(
+      `SELECT id, nome, cognome, accesso_abilitato, password_hash
+         FROM utenti
+        WHERE lower(email) = lower($1) AND accesso_abilitato = TRUE AND id <> $2
+        LIMIT 1`,
+      [player.email, player.id_utente],
+    );
+    const existing = conflictRes.rows[0];
+
+    const consumed = await verificationTokens.consumeForPlayer('attivazione_account', token, client);
+    if (!consumed?.id_giocatore) throw badRequest('Link non valido o scaduto');
+
+    if (existing) {
+      const sameName = String(existing.nome ?? '').trim().toLowerCase() === String(player.nome ?? '').trim().toLowerCase()
+        && String(existing.cognome ?? '').trim().toLowerCase() === String(player.cognome ?? '').trim().toLowerCase();
+      if (!sameName) {
+        throw conflict('Questa email è già usata da un altro account: contatta gli organizzatori.');
+      }
+      // collega profilo giocatore all'utente esistente (stesso nome/cognome)
+      const oldUserId = player.id_utente;
+      await client.query('UPDATE giocatori SET id_utente = $2, account_attivato_at = COALESCE(account_attivato_at, now()) WHERE id = $1', [player.id, existing.id]);
+      await client.query(`INSERT INTO utenti_ruoli (id_utente, ruolo) VALUES ($1, 'giocatore') ON CONFLICT DO NOTHING`, [existing.id]);
+      // rimuovi utente orfano solo se non referenziato da altri profili/ruoli
+      if (oldUserId && oldUserId !== existing.id) {
+        await client.query(`DELETE FROM utenti_ruoli WHERE id_utente = $1 AND ruolo = 'giocatore'`, [oldUserId]);
+        const refs = await client.query<{ n: number }>(
+          `SELECT (
+             (SELECT COUNT(*) FROM utenti_ruoli WHERE id_utente = $1)
+           + (SELECT COUNT(*) FROM admin WHERE id_utente = $1)
+           + (SELECT COUNT(*) FROM capitani WHERE id_utente = $1)
+           + (SELECT COUNT(*) FROM giocatori WHERE id_utente = $1)
+          )::int AS n`,
+          [oldUserId],
+        );
+        if ((refs.rows[0]?.n ?? 1) === 0) {
+          await client.query('DELETE FROM utenti WHERE id = $1', [oldUserId]);
+        }
+      }
+      await verificationTokens.invalidateAllForPlayer('attivazione_account', player.id, client);
+      await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [existing.id]);
+      return;
+    }
+
+    // nessun conflitto: attiva l'account del giocatore
+    await client.query(
+      `UPDATE utenti SET password_hash = $2, accesso_abilitato = TRUE, email_verificata_at = COALESCE(email_verificata_at, $3),
+         must_change_password = FALSE, token_version = token_version + 1
+       WHERE id = $1`,
+      [player.id_utente, hash, player.email_verificata_at],
+    );
+    await client.query('UPDATE giocatori SET account_attivato_at = COALESCE(account_attivato_at, now()) WHERE id = $1', [player.id]);
+    await verificationTokens.invalidateAllForPlayer('attivazione_account', player.id, client);
+    await client.query('UPDATE auth_refresh_tokens SET revoked_at = now() WHERE subject_id = $1 AND revoked_at IS NULL', [player.id_utente]);
   });
 }
 

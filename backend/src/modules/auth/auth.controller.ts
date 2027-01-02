@@ -40,3 +40,13 @@ export const requestAccountDeletion: RequestHandler = async (req, res) => {
   res.clearCookie(COOKIE, { ...refreshCookieOptions(), maxAge: undefined });
   res.json({ ok: true });
 };
+
+export const requestPlayerActivation: RequestHandler = async (req, res) => {
+  await auth.requestPlayerActivation(req.body.email);
+  res.json({ ok: true });
+};
+
+export const activatePlayerAccount: RequestHandler = async (req, res) => {
+  await auth.activatePlayerAccount(req.body.token, req.body.password);
+  res.json({ ok: true });
+};
