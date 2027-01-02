@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
+import { AuthorizationService } from '@core/auth/services/authorization.service';
 
 interface Partita {
   id: number; casa_nome: string; ospite_nome: string; fase_nome: string;
@@ -25,11 +26,14 @@ export class RisultatoComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly authz = inject(AuthorizationService);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly error = signal('');
   readonly partita = signal<Partita | null>(null);
+  readonly canEditRisultato = this.authz.hasAnyCapability(['partite.manage', 'partite.risultato']);
+  readonly canEditEventi = this.authz.hasAnyCapability(['partite.manage', 'partite.eventi']);
 
   readonly form = this.fb.group({
     gol_casa: [null as number | null],

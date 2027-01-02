@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import { badRequest, notFound } from '../../../common/errors';
 import { query, queryOne, withTransaction } from '../../../db/pool';
+import { recordAudit } from '../../../shared/audit/audit';
 
 async function recalcClassifica(): Promise<void> {
   await withTransaction(async (client) => {
@@ -114,6 +115,8 @@ export const remove: RequestHandler = async (req, res) => {
 export const setResult: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
   const b = req.body ?? {};
+  const before = await queryOne('SELECT * FROM partite WHERE id = $1', [id]);
+  if (!before) throw notFound('Partita non trovata.');
   const row = await queryOne(
     `UPDATE partite SET gol_casa=$2, gol_osp=$3, shootout_casa=$4, shootout_osp=$5, giocata=$6
       WHERE id=$1 RETURNING *`,
@@ -123,6 +126,7 @@ export const setResult: RequestHandler = async (req, res) => {
      b.shootout_osp === '' || b.shootout_osp == null ? null : Number(b.shootout_osp),
      b.giocata !== false]);
   if (!row) throw notFound('Partita non trovata.');
+  await recordAudit('partita', id, 'UPDATE', before, row, (req as any).principal?.userId ?? null);
   await recalcClassifica();
   res.json({ partita: row });
 };
@@ -151,12 +155,18 @@ export const addEvent: RequestHandler = async (req, res) => {
      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
     [idPartita, b.id_giocatore ? Number(b.id_giocatore) : null, b.nome_libero || null, idSquadra, tipo,
      b.minuto === '' || b.minuto == null ? null : Number(b.minuto), b.note || null]);
+  if (!row) throw notFound('Partita non trovata.');
+  await recordAudit('evento_partita', Number((row as any).id), 'CREATE', null, row, (req as any).principal?.userId ?? null);
   res.status(201).json({ evento: row });
 };
 
 export const removeEvent: RequestHandler = async (req, res) => {
   const eventoId = Number(req.params.eventoId);
-  const row = await queryOne('DELETE FROM eventi_partita WHERE id=$1 AND id_partita=$2 RETURNING id', [eventoId, Number(req.params.id)]);
+  const idPartita = Number(req.params.id);
+  const before = await queryOne('SELECT * FROM eventi_partita WHERE id=$1 AND id_partita=$2', [eventoId, idPartita]);
+  if (!before) throw notFound('Evento non trovato.');
+  const row = await queryOne('DELETE FROM eventi_partita WHERE id=$1 AND id_partita=$2 RETURNING id', [eventoId, idPartita]);
   if (!row) throw notFound('Evento non trovato.');
+  await recordAudit('evento_partita', eventoId, 'DELETE', before, null, (req as any).principal?.userId ?? null);
   res.json({ ok: true });
 };

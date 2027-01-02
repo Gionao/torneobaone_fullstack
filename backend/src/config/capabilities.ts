@@ -6,13 +6,13 @@ export const ROLE_CAPABILITIES: Record<Sector, Record<string, readonly string[]>
     amministratore: [
       'admin.dashboard', 'torneo.teams', 'torneo.players', 'torneo.registrations',
       'torneo.payments', 'torneo.payment_methods', 'torneo.staff',
-      'partite.manage', 'partite.delete',
+      'partite.manage', 'partite.delete', 'partite.eventi', 'partite.risultato', 'partite.voti',
     ],
     segreteria: ['admin.dashboard', 'torneo.teams', 'torneo.players', 'torneo.registrations', 'torneo.payments'],
   },
   partite: {
-    gestore: ['partite.manage', 'partite.delete', 'partite.staff'],
-    telecronista: ['partite.limited'],
+    gestore: ['partite.manage', 'partite.delete', 'partite.staff', 'partite.eventi', 'partite.risultato', 'partite.voti'],
+    telecronista: ['partite.limited', 'partite.eventi', 'partite.risultato', 'partite.voti'],
   },
   pos: {
     amministratore: ['pos.admin', 'pos.operator', 'pos.bar', 'pos.kitchen', 'pos.menu', 'pos.coupons', 'pos.users', 'pos.statistics', 'pos.history'],

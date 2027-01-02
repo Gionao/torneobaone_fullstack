@@ -20,9 +20,13 @@ describe('capability', () => {
   it("amministratore torneo gestisce le partite senza assegnazione 'partite'", () => {
     expect(hasCapability(staff({ torneo: { role: 'amministratore', stationName: null } }), 'partite.delete')).toBe(true);
   });
-  it('telecronista: solo partite.limited, niente delete', () => {
+  it('telecronista: puo inserire eventi/risultato/voti ma non gestire calendario o eliminare partite', () => {
     const p = staff({ partite: { role: 'telecronista', stationName: null } });
     expect(hasCapability(p, 'partite.limited')).toBe(true);
+    expect(hasCapability(p, 'partite.eventi')).toBe(true);
+    expect(hasCapability(p, 'partite.risultato')).toBe(true);
+    expect(hasCapability(p, 'partite.voti')).toBe(true);
+    expect(hasCapability(p, 'partite.manage')).toBe(false);
     expect(hasCapability(p, 'partite.delete')).toBe(false);
     expect(availableAreas(p)).toEqual(['admin']);
   });

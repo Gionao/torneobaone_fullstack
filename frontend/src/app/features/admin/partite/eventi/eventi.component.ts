@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
+import { AuthorizationService } from '@core/auth/services/authorization.service';
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
 interface Partita {
@@ -29,6 +30,7 @@ export class EventiComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly authz = inject(AuthorizationService);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -36,6 +38,8 @@ export class EventiComponent implements OnInit {
   readonly partita = signal<Partita | null>(null);
   readonly eventi = signal<Evento[]>([]);
   readonly giocatori = signal<Giocatore[]>([]);
+  readonly canEditEventi = this.authz.hasAnyCapability(['partite.manage', 'partite.eventi']);
+  readonly canEditRisultato = this.authz.hasAnyCapability(['partite.manage', 'partite.risultato']);
 
   readonly form = this.fb.group({
     tipo: ['gol', Validators.required],

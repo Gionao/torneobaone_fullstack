@@ -15,8 +15,8 @@ const adminHomeGuard: CanActivateFn = () => {
 
 /**
  * Area amministrazione = settori `torneo` + `partite`.
- * Il telecronista (partite.limited) usa le stesse rotte /admin/partite ma con azioni ridotte:
- * niente delete, UI e guard filtrati per capability (non serve più una sezione /telecronista separata).
+ * Il telecronista usa le stesse rotte /admin/partite con azioni ridotte:
+ * puo' inserire eventi/risultato (e voti, B07) con capability dedicate, senza creare/modificare/eliminare partite.
  */
 export const ADMIN_ROUTES: Routes = [
   {
@@ -62,9 +62,9 @@ export const ADMIN_ROUTES: Routes = [
           loadComponent: () => import('./partite/partita-form/partita-form.component').then(m => m.PartitaFormComponent) },
         { path: ':id/modifica', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
           loadComponent: () => import('./partite/partita-form/partita-form.component').then(m => m.PartitaFormComponent) },
-        { path: ':id/risultato', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
+        { path: ':id/risultato', canActivate: [capabilityGuard], data: { cap: ['partite.manage', 'partite.risultato'] },
           loadComponent: () => import('./partite/risultato/risultato.component').then(m => m.RisultatoComponent) },
-        { path: ':id/eventi', canActivate: [capabilityGuard], data: { cap: 'partite.manage' },
+        { path: ':id/eventi', canActivate: [capabilityGuard], data: { cap: ['partite.manage', 'partite.eventi'] },
           loadComponent: () => import('./partite/eventi/eventi.component').then(m => m.EventiComponent) },
       ]},
 

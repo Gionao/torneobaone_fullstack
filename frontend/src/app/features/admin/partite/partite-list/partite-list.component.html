@@ -29,7 +29,11 @@
         <td class="actions">
           @if (canManage) {
             <a class="link-action" [routerLink]="['/admin/partite', r.id, 'modifica']">Modifica</a>
+          }
+          @if (canRisultato) {
             <a class="link-action" [routerLink]="['/admin/partite', r.id, 'risultato']">Risultato</a>
+          }
+          @if (canEventi) {
             <a class="link-action" [routerLink]="['/admin/partite', r.id, 'eventi']">Eventi</a>
           }
           @if (canDelete) {

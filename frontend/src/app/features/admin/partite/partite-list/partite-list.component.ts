@@ -30,6 +30,8 @@ export class PartiteListComponent implements OnInit {
   readonly error = signal('');
   readonly canManage = this.authz.hasCapability('partite.manage');
   readonly canDelete = this.authz.hasCapability('partite.delete');
+  readonly canRisultato = this.authz.hasAnyCapability(['partite.manage', 'partite.risultato']);
+  readonly canEventi = this.authz.hasAnyCapability(['partite.manage', 'partite.eventi']);
   ngOnInit(): void { this.load(); }
   load(): void {
     this.loading.set(true);

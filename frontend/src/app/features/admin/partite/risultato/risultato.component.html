@@ -47,8 +47,12 @@
     </label>
 
     <div class="actions-row full">
-      <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva risultato' }}</button>
-      <a [routerLink]="['/admin/partite', p.id, 'eventi']" class="btn-outline">Vai agli eventi</a>
+      @if (canEditRisultato) {
+        <button type="submit" class="btn-gold" [disabled]="saving()">{{ saving() ? 'Salvataggio...' : 'Salva risultato' }}</button>
+      }
+      @if (canEditEventi) {
+        <a [routerLink]="['/admin/partite', p.id, 'eventi']" class="btn-outline">Vai agli eventi</a>
+      }
     </div>
   </form>
 </div>

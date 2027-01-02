@@ -6,7 +6,11 @@
       <p *ngIf="partita() as p">{{ p.casa_nome }} <span class="score" *ngIf="p.gol_casa !== null">{{ p.gol_casa }} - {{ p.gol_osp }}</span><span class="score muted" *ngIf="p.gol_casa === null">vs</span> {{ p.ospite_nome }} <span class="muted">· {{ p.fase_nome }}</span></p>
     </div>
     <div class="header-actions">
-      <a *ngIf="partita() as p" [routerLink]="['/admin/partite', p.id, 'risultato']" class="btn-outline">Risultato</a>
+      @if (partita(); as p) {
+        @if (canEditRisultato) {
+          <a [routerLink]="['/admin/partite', p.id, 'risultato']" class="btn-outline">Risultato</a>
+        }
+      }
       <a routerLink="/admin/partite" class="btn-outline">Elenco</a>
     </div>
   </div>
@@ -23,7 +27,7 @@
   </div>
 
   <div class="layout" *ngIf="!loading() && partita() as p">
-    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="add()">
+    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="add()" *ngIf="canEditEventi">
       <h2 class="full section-title">Aggiungi evento</h2>
 
       <label>Tipo
@@ -73,7 +77,9 @@
             <span class="event-player">{{ giocatoreLabel(ev) }}</span>
             <span class="event-team muted">{{ ev.squadra_nome }}</span>
           </div>
-          <button type="button" class="btn-danger" (click)="remove(ev)">Rimuovi</button>
+          @if (canEditEventi) {
+            <button type="button" class="btn-danger" (click)="remove(ev)">Rimuovi</button>
+          }
         </div>
       </div>
     </div>
