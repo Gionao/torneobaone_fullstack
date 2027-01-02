@@ -45,7 +45,12 @@ body.public-home .hero {
     radial-gradient(ellipse at 74% 48%, rgba(201,168,76,.23), transparent 38%), #0d1b2a;
 }
 body.public-home .hero-content { align-items: flex-start; max-width: 690px; gap: 1rem; }
-body.public-home .hero-logo { width: clamp(76px, 10.8vw, 119px); margin-bottom: .3rem; filter: drop-shadow(0 12px 30px rgba(0,0,0,.3)); }
+body.public-home .hero-logo {
+  width: clamp(140px, 22vw, 260px);
+  height: auto;
+  margin-bottom: .3rem;
+  filter: drop-shadow(0 12px 30px rgba(0,0,0,.3));
+}
 body.public-home .hero-title { max-width: 10ch; font-size: clamp(3.2rem, 10vw, 7.6rem); line-height: .86; letter-spacing: -.015em; }
 body.public-home .hero-title .gold { color: #e8c76a; -webkit-text-stroke: 0; }
 body.public-home .hero-sub { color: #d0d8df; letter-spacing: .11em; }
@@ -102,7 +107,6 @@ body.public-site .site-header nav a:hover,body.public-site .site-header nav a.ac
 body.public-site .nav-action--primary { padding:.7rem 1rem; border:1px solid #c9a84c; border-radius:4px; color:#e8c76a; }
 body.public-site .hero { position:relative; display:flex; min-height:min(760px,calc(100svh - 76px)); align-items:center; padding:4rem max(1.2rem,calc((100vw - 1200px)/2)); overflow:hidden; background:linear-gradient(90deg,rgba(7,18,29,.97),rgba(7,18,29,.55)),url('../../assets/brand/pattern/strisce_diagonali_blu.svg') right center/auto 100% no-repeat,#0d1b2a; }
 body.public-site .hero-content { position:relative; display:flex; max-width:650px; flex-direction:column; align-items:flex-start; gap:.7rem; }
-body.public-site .hero-logo { width:90px; }
 body.public-site .hero-title,body.public-site .page-hero h1 { margin:.2rem 0; font:800 clamp(3.2rem,9vw,7.2rem)/.87 var(--tb-font-display); letter-spacing:.01em; }
 body.public-site .hero-title .gold,body.public-site .page-hero h1 em { color:#e8c76a; font-style:normal; }
 body.public-site .eyebrow { color:#e8c76a; font-size:.72rem; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }

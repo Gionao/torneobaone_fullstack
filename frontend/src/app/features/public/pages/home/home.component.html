@@ -9,13 +9,15 @@
       <source src="assets/video/hero-home.webm" type="video/webm">
       <source src="assets/video/hero-home.mp4" type="video/mp4">
     </video>
-    <img class="hero-poster-image" src="assets/img/poster-image.avif" alt="" width="1170" height="778" [class.hero-poster-image--visible]="videoEnded()">
+    <img class="hero-poster-image" src="assets/img/poster-image.avif" alt="Foto sfondo" width="1170" height="778" [class.hero-poster-image--visible]="videoEnded()">
     <div class="hero-overlay"></div>
   </div>
 
   <div class="hero-content" [attr.aria-hidden]="!contentReady()">
-      <img src="assets/brand/loghi/png/logo_principale.avif" alt="Scudetto ufficiale del Torneo Baone" class="hero-logo" width="480" height="583" fetchpriority="high">
-      <h1 class="hero-title" id="home-title">
+    <img src="assets/brand/loghi/png/logo_principale.avif"
+     alt="Scudetto ufficiale del Torneo Baone"
+     class="hero-logo" width="480" height="150" fetchpriority="high">
+    <h1 class="hero-title" id="home-title">
       TORNEO<br><span class="gold">CALCIO A 5</span><br>BAONE
     </h1>
     <p class="hero-sub">Campetto di Baone &bull; Estate 2027</p>
