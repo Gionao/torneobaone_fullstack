@@ -26,6 +26,11 @@
     </span>
   </div>
 
+  <div class="warning-banner" *ngIf="!loading() && daCorreggere().length" role="status">
+    <strong>{{ daCorreggere().length }} eventi da correggere</strong>
+    <span> (giocatore mancante o non coerente con la partita). {{ daCorreggerePartita().length ? 'Correggi quelli di questa partita qui sotto.' : 'Apri la partita interessata per correggerli.' }}</span>
+  </div>
+
   <div class="layout" *ngIf="!loading() && partita() as p">
     <form class="panel form-grid" [formGroup]="form" (ngSubmit)="add()" *ngIf="canEditEventi">
       <h2 class="full section-title">Aggiungi evento</h2>
@@ -42,15 +47,15 @@
         </select>
       </label>
 
-      <label>Giocatore (rosa)
-        <select class="input" formControlName="id_giocatore">
-          <option [ngValue]="null">— Nessuno / nome libero —</option>
-          <option *ngFor="let g of giocatoriFiltrati()" [ngValue]="g.id">{{ g.cognome }} {{ g.nome }}</option>
-        </select>
+      <label>Cerca giocatore
+        <input class="input" type="search" [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Cerca per nome..." />
       </label>
 
-      <label>Nome libero (se non in rosa)
-        <input class="input" type="text" formControlName="nome_libero" placeholder="Es. Nome Cognome" />
+      <label>Giocatore (obbligatorio)
+        <select class="input" formControlName="id_giocatore">
+          <option [ngValue]="null">Seleziona giocatore</option>
+          <option *ngFor="let g of giocatoriFiltrati()" [ngValue]="g.id">{{ g.cognome }} {{ g.nome }}{{ g.is_portiere ? ' (Portiere)' : '' }}</option>
+        </select>
       </label>
 
       <label>Minuto
@@ -74,12 +79,34 @@
           <div class="event-main">
             <span class="event-min">{{ ev.minuto != null ? ev.minuto + "'" : '—' }}</span>
             <span class="event-type" [attr.data-tipo]="ev.tipo">{{ labelTipo(ev.tipo) }}</span>
-            <span class="event-player">{{ giocatoreLabel(ev) }}</span>
+            <span class="event-player">{{ giocatoreLabel(ev) }} <small *ngIf="isDaCorreggere(ev)" class="muted">(da correggere)</small></span>
             <span class="event-team muted">{{ ev.squadra_nome }}</span>
           </div>
           @if (canEditEventi) {
             <button type="button" class="btn-danger" (click)="remove(ev)">Rimuovi</button>
           }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="!loading() && daCorreggerePartita().length" style="margin-top:1rem;">
+    <h2 class="section-title">Eventi da correggere (questa partita)</h2>
+    <div class="events-list">
+      <div class="event-row" *ngFor="let ev of daCorreggerePartita()">
+        <div class="event-main">
+          <span class="event-min">{{ ev.minuto != null ? ev.minuto + "'" : '-' }}</span>
+          <span class="event-type" [attr.data-tipo]="ev.tipo">{{ labelTipo(ev.tipo) }}</span>
+          <span class="event-player">{{ giocatoreLabel(ev) }}</span>
+          <span class="event-team muted">{{ ev.squadra_nome || ('Squadra #' + ev.id_squadra) }}</span>
+          <small class="muted">(partita #{{ ev.id_partita }})</small>
+        </div>
+        <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+          <select class="input" [ngModel]="fixDraft()[ev.id] ?? null" (ngModelChange)="setFixDraft(ev.id, $event)" [ngModelOptions]="{standalone: true}">
+            <option [ngValue]="null">Seleziona giocatore</option>
+            <option *ngFor="let g of giocatoriPartita()" [ngValue]="g.id">{{ g.cognome }} {{ g.nome }}{{ g.is_portiere ? ' (Portiere)' : '' }}</option>
+          </select>
+          <button type="button" class="btn-outline" (click)="fixEvent(ev)" [disabled]="saving()">Salva</button>
         </div>
       </div>
     </div>
