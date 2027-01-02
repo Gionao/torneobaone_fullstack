@@ -33,6 +33,7 @@ export class GiocatoreFormComponent implements OnInit {
     telefono: [''],
     data_nascita: [''],
     ruolo: ['Giocatore'],
+    is_portiere: [false],
     numero_maglia: ['' as string | number],
     id_squadra: [0, [Validators.required]],
     stato_iscrizione: ['invitato'],
@@ -40,6 +41,7 @@ export class GiocatoreFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.http.get<{ squadre: SquadraOpt[] }>('/api/admin/squadre').subscribe({ next: (r) => this.squadre.set(r.squadre ?? []) });
+    this.form.controls.ruolo.valueChanges.subscribe((ruolo) => this.syncPortiere(ruolo));
     const raw = this.route.snapshot.paramMap.get('id');
     const id = raw ? Number(raw) : null;
     if (id && Number.isSafeInteger(id) && id > 0) {
@@ -51,12 +53,28 @@ export class GiocatoreFormComponent implements OnInit {
           this.form.patchValue({
             nome: g.nome ?? '', cognome: g.cognome ?? '', email: g.email ?? '', telefono: g.telefono ?? '',
             data_nascita: g.data_nascita ? String(g.data_nascita).slice(0, 10) : '',
-            ruolo: g.ruolo ?? 'Giocatore', numero_maglia: g.numero_maglia ?? '',
+            ruolo: g.ruolo ?? 'Giocatore', is_portiere: !!g.is_portiere, numero_maglia: g.numero_maglia ?? '',
             id_squadra: g.id_squadra ?? 0, stato_iscrizione: g.stato_iscrizione ?? 'invitato',
           });
+          this.syncPortiere(g.ruolo ?? 'Giocatore');
         },
         error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile caricare il giocatore.'),
       });
+    } else {
+      this.syncPortiere(this.form.controls.ruolo.value);
+    }
+  }
+
+  private syncPortiere(ruolo: string): void {
+    const ctrl = this.form.controls.is_portiere;
+    if (ruolo === 'Portiere') {
+      ctrl.setValue(true, { emitEvent: false });
+      ctrl.disable({ emitEvent: false });
+    } else if (ruolo === 'Giocatore') {
+      ctrl.setValue(false, { emitEvent: false });
+      ctrl.disable({ emitEvent: false });
+    } else {
+      ctrl.enable({ emitEvent: false });
     }
   }
 
@@ -64,7 +82,9 @@ export class GiocatoreFormComponent implements OnInit {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving.set(true); this.error.set('');
     const v = this.form.getRawValue();
-    const payload = { ...v, id_squadra: Number(v.id_squadra), numero_maglia: v.numero_maglia === '' ? null : Number(v.numero_maglia) };
+    const ruolo = String(v.ruolo ?? 'Giocatore');
+    const is_portiere = ruolo === 'Portiere' ? true : ruolo === 'Capitano' ? !!v.is_portiere : false;
+    const payload = { ...v, ruolo, is_portiere, id_squadra: Number(v.id_squadra), numero_maglia: v.numero_maglia === '' ? null : Number(v.numero_maglia) };
     const id = this.id();
     const req = id ? this.http.put(`/api/admin/giocatori/${id}`, payload) : this.http.post('/api/admin/giocatori', payload);
     req.pipe(finalize(() => this.saving.set(false))).subscribe({

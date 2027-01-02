@@ -32,6 +32,12 @@
           <option value="Capitano">Capitano</option>
         </select>
       </label>
+      @if (form.controls.ruolo.value === 'Capitano') {
+        <label class="check">
+          <input type="checkbox" formControlName="is_portiere">
+          <span>Gioca in porta (portiere)</span>
+        </label>
+      }
       <label>Stato iscrizione
         <select class="input" formControlName="stato_iscrizione">
           <option value="invitato">Invitato</option>

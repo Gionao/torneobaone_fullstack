@@ -59,3 +59,8 @@ Riepilogo vitest: `Test Files 2 failed | 5 passed (7)`, `Tests 1 failed | 31 pas
 - `AGENTS.md` (copiato da `fantacalcio-opencode/AGENTS.md` in radice)
 
 Nessun file di codice applicativo modificato.
+
+## Ruoli giocatore (A3)
+- `giocatori.ruolo` (DB enum testuale in CHECK: `Giocatore|Portiere|Capitano`, default `Giocatore`) è usato per: ordinamento pubblico squadra (`backend/src/modules/public/squadre/squadre.controller.ts`, CASE ruolo), create/update/list admin (`backend/src/modules/admin/giocatori/giocatori.controller.ts`), form admin (`frontend/src/app/features/admin/giocatori/giocatore-form/*`), label/liste admin (`giocatori-list`). Il valore `Capitano` identifica il capitano come giocatore in rosa ma impediva di marcarlo anche portiere.
+- `giocatori.ruolo_roster` (VARCHAR(20), default `giocatore`, migrazione 0003) **non risulta usato** in `backend/src` né `frontend/src` (solo nello schema). Non rimosso/modificato.
+- Fonte unica per "è portiere": nuovo campo `giocatori.is_portiere` BOOLEAN (migrazione 0018) con backfill da `ruolo='Portiere'` e trigger `sync_giocatori_is_portiere` (Portiere => true; Giocatore => false; Capitano => flag esplicito). Il backend normalizza in create/update e lo espone nelle API; frontend mostra etichetta "Portiere" e checkbox "Gioca in porta" per il ruolo Capitano.

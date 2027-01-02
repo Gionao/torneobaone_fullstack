@@ -2,11 +2,17 @@ import { RequestHandler } from 'express';
 import { badRequest, notFound } from '../../../common/errors';
 import { query, queryOne } from '../../../db/pool';
 
+function normalizeIsPortiere(ruolo: string, value: unknown): boolean {
+  if (ruolo === 'Portiere') return true;
+  if (ruolo === 'Capitano') return value === true || value === 'true' || value === 1;
+  return false;
+}
+
 export const list: RequestHandler = async (req, res) => {
   const squadraId = Number(req.query.squadraId ?? req.query.id_squadra);
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
   const giocatori = await query(
-    `SELECT g.id, g.nome, g.cognome, g.email, g.telefono, g.data_nascita, g.ruolo, g.numero_maglia,
+    `SELECT g.id, g.nome, g.cognome, g.email, g.telefono, g.data_nascita, g.ruolo, g.is_portiere, g.numero_maglia,
             g.stato_iscrizione, g.id_squadra, s.nome AS nome_squadra
        FROM giocatori g
        JOIN squadre s ON s.id = g.id_squadra
@@ -32,11 +38,13 @@ export const create: RequestHandler = async (req, res) => {
   const cognome = String(b.cognome ?? '').trim();
   const idSquadra = Number(b.id_squadra ?? b.squadraId);
   if (!nome || !cognome || !Number.isSafeInteger(idSquadra) || idSquadra < 1) throw badRequest('Nome, cognome e squadra sono obbligatori.');
+  const ruolo = String(b.ruolo ?? 'Giocatore');
+  const isPortiere = normalizeIsPortiere(ruolo, b.is_portiere);
   const row = await queryOne(
-    `INSERT INTO giocatori (id_squadra, nome, cognome, email, telefono, data_nascita, ruolo, numero_maglia, stato_iscrizione)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+    `INSERT INTO giocatori (id_squadra, nome, cognome, email, telefono, data_nascita, ruolo, is_portiere, numero_maglia, stato_iscrizione)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
     [idSquadra, nome, cognome, b.email || null, b.telefono || null, b.data_nascita || null,
-     String(b.ruolo ?? 'Giocatore'), b.numero_maglia ?? null, String(b.stato_iscrizione ?? 'invitato')]);
+     ruolo, isPortiere, b.numero_maglia ?? null, String(b.stato_iscrizione ?? 'invitato')]);
   res.status(201).json({ giocatore: row });
 };
 
@@ -47,11 +55,13 @@ export const update: RequestHandler = async (req, res) => {
   const nome = String(b.nome ?? '').trim();
   const cognome = String(b.cognome ?? '').trim();
   if (!nome || !cognome) throw badRequest('Nome e cognome sono obbligatori.');
+  const ruolo = String(b.ruolo ?? 'Giocatore');
+  const isPortiere = normalizeIsPortiere(ruolo, b.is_portiere);
   const row = await queryOne(
-    `UPDATE giocatori SET nome=$2, cognome=$3, email=$4, telefono=$5, data_nascita=$6, ruolo=$7, numero_maglia=$8, stato_iscrizione=COALESCE($9, stato_iscrizione)
+    `UPDATE giocatori SET nome=$2, cognome=$3, email=$4, telefono=$5, data_nascita=$6, ruolo=$7, is_portiere=$8, numero_maglia=$9, stato_iscrizione=COALESCE($10, stato_iscrizione)
       WHERE id=$1 RETURNING *`,
     [id, nome, cognome, b.email || null, b.telefono || null, b.data_nascita || null,
-     String(b.ruolo ?? 'Giocatore'), b.numero_maglia ?? null, b.stato_iscrizione ?? null]);
+     ruolo, isPortiere, b.numero_maglia ?? null, b.stato_iscrizione ?? null]);
   if (!row) throw notFound('Giocatore non trovato.');
   res.json({ giocatore: row });
 };

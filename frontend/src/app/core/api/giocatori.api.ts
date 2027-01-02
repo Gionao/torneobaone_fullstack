@@ -19,6 +19,8 @@ export interface CapitanoGiocatore {
   stato_iscrizione: string;
   email_verificata: boolean;
   numero_maglia?: number | null;
+  ruolo?: string;
+  is_portiere?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -45,6 +47,10 @@ export class GiocatoriApi {
 
   updateNumeroMaglia(id: number, numeroMaglia: number | null): Observable<{ ok: boolean; giocatore: CapitanoGiocatore }> {
     return this.http.put<{ ok: boolean; giocatore: CapitanoGiocatore }>(`${this.captainUrl}/giocatori/${id}`, { numero_maglia: numeroMaglia });
+  }
+
+  updateIsPortiere(id: number, isPortiere: boolean): Observable<{ ok: boolean; giocatore: CapitanoGiocatore }> {
+    return this.http.put<{ ok: boolean; giocatore: CapitanoGiocatore }>(`${this.captainUrl}/giocatori/${id}`, { is_portiere: isPortiere });
   }
 
   revoke(id: number): Observable<void> {

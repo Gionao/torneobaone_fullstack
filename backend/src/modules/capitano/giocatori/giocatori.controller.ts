@@ -8,7 +8,7 @@ import { sendPlayerInvitation } from '../../../shared/mailer/mailer.service';
 export const list: RequestHandler = async (req, res) => {
   const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
   const giocatori = await query(
-    `SELECT id, nome, cognome, email, stato_iscrizione, numero_maglia,
+    `SELECT id, nome, cognome, email, stato_iscrizione, numero_maglia, ruolo, is_portiere,
             email_verificata_at IS NOT NULL AS email_verificata
        FROM giocatori WHERE id_squadra = $1 AND stato_iscrizione <> 'annullato'
       ORDER BY numero_maglia IS NULL, numero_maglia ASC, cognome, nome`, [teamId],
@@ -57,17 +57,27 @@ export const update: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) throw badRequest('Identificativo giocatore non valido.');
   const teamId = Number(res.locals.captainTeam?.id ?? (req.principal as any)?.squadraId);
+
+  const hasNumero = Object.prototype.hasOwnProperty.call(req.body ?? {}, 'numero_maglia');
   const raw = req.body?.numero_maglia;
   const numeroMaglia = (raw === null || raw === '' || raw === undefined) ? null : Number(raw);
-  if (numeroMaglia !== null && (!Number.isInteger(numeroMaglia) || numeroMaglia < 0 || numeroMaglia > 99)) {
+  if (hasNumero && numeroMaglia !== null && (!Number.isInteger(numeroMaglia) || numeroMaglia < 0 || numeroMaglia > 99)) {
     throw badRequest('Numero maglia non valido (0-99).');
   }
 
+  const hasIsPortiere = Object.prototype.hasOwnProperty.call(req.body ?? {}, 'is_portiere');
+  const isPortiere = req.body?.is_portiere === true || req.body?.is_portiere === 'true' || req.body?.is_portiere === 1;
+
   const row = await queryOne(
-    `UPDATE giocatori SET numero_maglia = $3
+    `UPDATE giocatori
+        SET numero_maglia = CASE WHEN $3::boolean THEN $4::smallint ELSE numero_maglia END,
+            is_portiere = CASE
+              WHEN $5::boolean THEN CASE WHEN ruolo = 'Capitano' THEN $6::boolean ELSE is_portiere END
+              ELSE is_portiere
+            END
       WHERE id = $1 AND id_squadra = $2 AND stato_iscrizione <> 'annullato'
-      RETURNING id, nome, cognome, email, stato_iscrizione, numero_maglia, email_verificata_at IS NOT NULL AS email_verificata`,
-    [id, teamId, numeroMaglia],
+      RETURNING id, nome, cognome, email, stato_iscrizione, numero_maglia, ruolo, is_portiere, email_verificata_at IS NOT NULL AS email_verificata`,
+    [id, teamId, hasNumero, numeroMaglia, hasIsPortiere, isPortiere],
   );
   if (!row) throw notFound('Giocatore non trovato nella tua squadra.');
   res.json({ ok: true, giocatore: row });

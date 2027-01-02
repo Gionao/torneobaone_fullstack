@@ -9,7 +9,7 @@
     @else if (rows().length === 0) { <div class="empty-state"><strong>Nessun giocatore trovato</strong></div> }
     @else { <div class="table-scroll"><table><thead><tr><th>Giocatore</th><th>Squadra</th><th>Ruolo</th><th>Stato</th><th>Email</th><th></th></tr></thead><tbody>
       @for (r of rows(); track r.id) { <tr>
-        <td><strong>{{ r.nome }} {{ r.cognome }}</strong>@if (r.numero_maglia) { <small> #{{ r.numero_maglia }}</small> }</td>
+        <td><strong>{{ r.nome }} {{ r.cognome }}</strong>@if (r.numero_maglia) { <small> #{{ r.numero_maglia }}</small> }@if (r.is_portiere) { <small> · Portiere</small> }</td>
         <td>{{ r.nome_squadra }}</td><td>{{ r.ruolo }}</td>
         <td><span class="status-pill" [class.complete]="r.stato_iscrizione==='completo'" [class.cancelled]="r.stato_iscrizione==='annullato'">{{ statusLabel(r.stato_iscrizione) }}</span></td>
         <td>{{ r.email || '—' }}</td>

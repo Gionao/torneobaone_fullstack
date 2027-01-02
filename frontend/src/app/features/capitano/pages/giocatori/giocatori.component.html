@@ -80,8 +80,17 @@
             <tbody>
               @for (g of giocatori(); track g.id) {
                 <tr>
-                  <td data-label="Nome"><strong>{{ g.nome }} {{ g.cognome }}</strong></td>
-                  <td data-label="Email" class="email-cell">{{ g.email || '—' }}</td>
+                  <td data-label="Nome">
+                    <strong>{{ g.nome }} {{ g.cognome }}</strong>
+                    @if (g.is_portiere) { <span class="state-pill ok" style="margin-left:.35rem;">Portiere</span> }
+                    @if (g.ruolo === 'Capitano') {
+                      <label style="display:block; margin-top:.35rem; font-size:.85rem;">
+                        <input type="checkbox" [checked]="!!g.is_portiere" (change)="togglePortiere(g, $any($event.target).checked)" [disabled]="saving()">
+                        Gioca in porta
+                      </label>
+                    }
+                  </td>
+                  <td data-label="Email" class="email-cell">{{ g.email || '-' }}</td>
                   <td data-label="Maglia">
                     <div class="number-cell">
                       <input class="tb-input tb-input--sm number-input" type="number" min="0" max="99" inputmode="numeric"

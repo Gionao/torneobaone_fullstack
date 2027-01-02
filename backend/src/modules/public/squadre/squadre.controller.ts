@@ -39,10 +39,11 @@ export const detail: RequestHandler = async (req, res) => {
 
   const [giocatori, partite, marcatori, classifica, capitano] = await Promise.all([
     query(
-      `SELECT id, nome, cognome, numero_maglia, ruolo
+      `SELECT id, nome, cognome, numero_maglia, ruolo, is_portiere
          FROM giocatori
         WHERE id_squadra = $1 AND stato_iscrizione <> 'annullato'
-        ORDER BY CASE ruolo WHEN 'Capitano' THEN 0 WHEN 'Portiere' THEN 1 ELSE 2 END,
+        ORDER BY CASE ruolo WHEN 'Capitano' THEN 0 ELSE 1 END,
+                 CASE WHEN is_portiere THEN 0 ELSE 1 END,
                  numero_maglia IS NULL, numero_maglia, cognome, nome`,
       [id],
     ),

@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ConfirmDialogService } from '@shared/ui/confirm-dialog/confirm-dialog.service';
 
-interface Row { id: number; nome: string; cognome: string; email: string | null; ruolo: string; numero_maglia: number | null; stato_iscrizione: string; nome_squadra: string; id_squadra: number; }
+interface Row { id: number; nome: string; cognome: string; email: string | null; ruolo: string; is_portiere?: boolean; numero_maglia: number | null; stato_iscrizione: string; nome_squadra: string; id_squadra: number; }
 
 @Component({
   selector: 'app-giocatori-list',

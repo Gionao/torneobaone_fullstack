@@ -98,6 +98,16 @@ export class GiocatoriComponent implements OnInit {
     });
   }
 
+  togglePortiere(player: CapitanoGiocatore, value: boolean): void {
+    const team = this.team();
+    if (!team || this.saving()) return;
+    this.saving.set(true); this.error.set(''); this.success.set('');
+    this.api.updateIsPortiere(player.id, value).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: () => { this.success.set(`Ruolo portiere aggiornato per ${player.nome} ${player.cognome}.`); this.loadPlayers(team.id); },
+      error: (err) => this.error.set(err?.error?.message ?? err?.error?.error?.message ?? 'Impossibile aggiornare il ruolo portiere.'),
+    });
+  }
+
   async revoke(player: CapitanoGiocatore): Promise<void> {
     const team = this.team();
     if (!team || this.saving()) return;
