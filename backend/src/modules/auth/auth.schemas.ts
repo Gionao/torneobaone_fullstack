@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_GIOCATORI_PREVISTI } from '../../config/torneo';
 
 const password = z.string().min(10, 'Almeno 10 caratteri').max(128);
 
@@ -18,7 +19,8 @@ export const registerCaptainBody = z.object({
   nome_squadra: z.string().trim().min(1).max(80),
   colore_squadra: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).default('#1a3a5c'),
   logo_url: z.string().trim().max(255).optional().or(z.literal('')),
-  numero_giocatori_previsto: z.coerce.number().int().min(1).max(9),
+  // "oltre al capitano" (il capitano non e' contato qui): totale squadra = previsto + capitano <= MAX_GIOCATORI_SQUADRA
+  numero_giocatori_previsto: z.coerce.number().int().min(1).max(MAX_GIOCATORI_PREVISTI),
   accetta_regolamento: z.literal(true),
   accetta_privacy: z.literal(true),
   accetta_foto: z.boolean().optional().default(false),

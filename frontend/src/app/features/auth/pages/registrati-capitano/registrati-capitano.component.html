@@ -34,8 +34,8 @@
             <input id="register-squadra" class="tb-input" type="text" formControlName="nome_squadra" maxlength="80"
                    [attr.aria-invalid]="nomeSquadraError() !== null" [attr.aria-describedby]="nomeSquadraError() ? 'register-squadra-error' : null">
           </app-form-field>
-          <app-form-field label="Numero giocatori previsti" forId="register-numero" [required]="true" [error]="numeroGiocatoriError()" hint="Da 1 a 9.">
-            <input id="register-numero" class="tb-input" type="number" min="1" max="9" formControlName="numero_giocatori_previsto"
+          <app-form-field label="Numero giocatori previsti" forId="register-numero" [required]="true" [error]="numeroGiocatoriError()" [hint]="'Da 1 a ' + maxGiocatoriPrevisti + ' (oltre al capitano).'">
+            <input id="register-numero" class="tb-input" type="number" min="1" [max]="maxGiocatoriPrevisti" formControlName="numero_giocatori_previsto"
                    [attr.aria-invalid]="numeroGiocatoriError() !== null" [attr.aria-describedby]="numeroGiocatoriError() ? 'register-numero-error' : 'register-numero-hint'">
           </app-form-field>
         </div>

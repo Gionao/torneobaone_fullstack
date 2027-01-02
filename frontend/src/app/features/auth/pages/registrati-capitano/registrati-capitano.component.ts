@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/services/auth.service';
+import { APP_CONFIG } from '@core/config/app.config';
 import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FormFieldComponent } from '@shared/ui/form-field/form-field.component';
@@ -32,6 +33,7 @@ export class RegistratiCapitanoComponent {
   private readonly auth = inject(AuthService);
 
   readonly passwordHint = `Almeno ${PASSWORD_MIN_LENGTH} caratteri.`;
+  readonly maxGiocatoriPrevisti = APP_CONFIG.maxGiocatoriPrevisti;
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
@@ -48,7 +50,7 @@ export class RegistratiCapitanoComponent {
       indirizzo: ['', [Validators.maxLength(255)]],
       nome_squadra: ['', [Validators.required, Validators.maxLength(80)]],
       colore_squadra: ['#1a3a5c', [Validators.required]],
-      numero_giocatori_previsto: [8, [Validators.required, Validators.min(1), Validators.max(9)]],
+      numero_giocatori_previsto: [8, [Validators.required, Validators.min(1), Validators.max(APP_CONFIG.maxGiocatoriPrevisti)]],
       accetta_regolamento: [false, [Validators.requiredTrue]],
       accetta_privacy: [false, [Validators.requiredTrue]],
       accetta_foto: [false],
@@ -66,7 +68,7 @@ export class RegistratiCapitanoComponent {
   numeroGiocatoriError(): string | null {
     const c = this.form.controls.numero_giocatori_previsto;
     if (!c.touched && !c.dirty) return null;
-    if (c.hasError('required') || c.hasError('min') || c.hasError('max')) return 'Inserisci un numero tra 1 e 9.';
+    if (c.hasError('required') || c.hasError('min') || c.hasError('max')) return `Inserisci un numero tra 1 e ${this.maxGiocatoriPrevisti}.`;
     return null;
   }
   passwordError(): string | null { return passwordFieldError(this.form.controls.password); }
